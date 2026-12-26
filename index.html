@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Столбцы Работа — подработка, работа и мастера</title>
 <meta name="theme-color" content="#F7F6F3">
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@400;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -220,12 +224,14 @@ button{font-family:inherit;cursor:pointer}
 
 /* FLOATING */
 .floating{position:fixed;right:12px;bottom:86px;z-index:70;display:flex;flex-direction:column;gap:10px}
-.float-btn{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(17,17,17,.12);transition:transform .2s var(--ease),border-color .2s}
+.float-btn{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(17,17,17,.12);transition:transform .2s var(--ease),border-color .2s;position:relative}
 .float-btn:hover{border-color:var(--orange);transform:translateY(-2px)}
 .float-btn:active{transform:scale(.94)}
 .float-btn svg{width:19px;height:19px;stroke:var(--orange-deep);fill:none;stroke-width:2;stroke-linecap:round}
 .float-btn.primary{background:var(--orange);border-color:var(--orange)}
 .float-btn.primary svg{stroke:#111}
+.notif-dot{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:#b42318;color:#fff;font-size:10px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff}
+.notif-dot.show{display:inline-flex}
 
 /* BOTTOM */
 .bottom{position:fixed;bottom:0;left:0;right:0;z-index:80;padding:10px 12px 14px;background:rgba(247,246,243,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;gap:10px}
@@ -339,6 +345,29 @@ button{font-family:inherit;cursor:pointer}
 .badge.rejected{background:#fdecec;color:#b42318}
 .badge.urgent{background:rgba(255,106,0,.15);color:var(--orange-deep)}
 .badge.reported{background:#fdecec;color:#b42318;border:1px solid #f5c2c2}
+
+/* Уведомления и Telegram-привязка в профиле */
+.tg-box{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:16px;
+  padding:13px;display:flex;flex-direction:column;gap:8px;
+}
+.tg-code-row{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.tg-code-pill{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;font-weight:800;padding:6px 12px;border-radius:10px;
+  background:#fff;border:1px solid var(--line-2);color:var(--text);
+}
+.notif-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:15px;
+  padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.18s;
+}
+.notif-card.unread{border-left:4px solid var(--orange);background:var(--surface-2)}
+.notif-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.notif-card-title{font-size:14px;font-weight:800}
+.notif-card-time{font-size:11px;color:var(--muted-2)}
+.notif-card-body{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
 
 /* Группировка входящих откликов */
 .inc-group{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface-2)}
@@ -689,7 +718,7 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div>
         <h4>Связь</h4>
-        <p>Телеграм: @your_nick</p>
+        <p>Телеграм: @stolbtsyworkbot</p>
         <p>Столбцы, Столбцовский район</p>
       </div>
     </div>
@@ -703,6 +732,10 @@ button{font-family:inherit;cursor:pointer}
 <div class="floating">
   <button class="float-btn primary" onclick="openOrderModal()" aria-label="Разместить заявку">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button class="float-btn" id="btnFloatNotif" onclick="openNotificationsTab()" aria-label="Уведомления">
+    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="notif-dot" id="floatNotifDot">0</span>
   </button>
   <button class="float-btn" onclick="handleMasterClick()" aria-label="К заявкам">
     <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
@@ -955,6 +988,7 @@ button{font-family:inherit;cursor:pointer}
 
     <div class="profile-tab-list" id="profileTabs">
       <button class="ptab active" data-tab="edit" type="button">Настройки</button>
+      <button class="ptab" data-tab="notifications" type="button" id="tabNotifsBtn">Уведомления</button>
       <button class="ptab" data-tab="jobs" type="button">Мои заявки</button>
       <button class="ptab" data-tab="responses" type="button">Мои отклики</button>
       <button class="ptab" data-tab="incoming" type="button" id="tabIncomingBtn">Входящие</button>
@@ -1055,12 +1089,33 @@ button{font-family:inherit;cursor:pointer}
           <textarea id="pBio" placeholder="Опыт, инструмент и т.д."></textarea>
         </div>
 
+        <div class="tg-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
+              <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
+            </div>
+            <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
+          </div>
+          <div class="tg-code-row" id="tgLinkRow" style="display:none">
+            <span class="tg-code-pill" id="tgLinkCode"></span>
+            <a id="tgLinkHref" href="#" target="_blank" rel="noopener" class="btn-pill success">Открыть бота</a>
+          </div>
+          <label class="check" style="margin-top:2px">
+            <input type="checkbox" id="pNotifyTg"> Присылать уведомления в Telegram
+          </label>
+          <label class="check">
+            <input type="checkbox" id="pNotifyPush"> Разрешить браузерные уведомления (PWA)
+          </label>
+        </div>
+
         <div id="profileMsg"></div>
         <button class="btn-save-main" type="submit" id="btnSaveProfile">Сохранить изменения</button>
         <button class="btn-logout-quiet" type="button" id="btnLogoutAsk">Выйти из аккаунта</button>
       </form>
     </div>
 
+    <div id="pane-notifications" style="display:none"></div>
     <div id="pane-jobs" style="display:none"></div>
     <div id="pane-responses" style="display:none"></div>
     <div id="pane-incoming" style="display:none"></div>
@@ -1198,6 +1253,7 @@ button{font-family:inherit;cursor:pointer}
 <script>
 const SUPABASE_URL = 'https://adnsbncugzcovhimwdxw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wQlmZ5paBH0ks7k53W1IPw_swiDfeUX';
+const TG_BOT_USERNAME = 'stolbtsyworkbot';
 
 const { createClient } = window.supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1225,6 +1281,8 @@ const ROLE_HINTS = {
 let currentUser = null;
 let currentProfile = null;
 let currentJobs = [];
+let notificationsCache = [];
+let unsubNotifications = null;
 let state = {kind:'all', category:'all', district:'all', when:'all', age:'all', teenOnly:false, mine:false};
 let authMode = 'login';
 let payMode = 'fixed';
@@ -1264,6 +1322,33 @@ function handleMasterClick(){
     }
   }
   if(!currentUser) showToast('Войдите, чтобы откликаться на заявки');
+}
+
+function openNotificationsTab(){
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы смотреть уведомления'); return; }
+  openProfile();
+  switchProfileTab('notifications');
+}
+
+/* PWA + Browser notifications */
+async function registerPwa(){
+  if(!('serviceWorker' in navigator)) return;
+  try{
+    await navigator.serviceWorker.register('./sw.js', { scope:'./' });
+  }catch(_){}
+}
+
+async function triggerLocalPush(title, body, tag){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  if(currentProfile && currentProfile.notify_push === false) return;
+  try{
+    const reg = await navigator.serviceWorker?.getRegistration?.();
+    if(reg?.active){
+      reg.active.postMessage({ type:'SHOW_NOTIFICATION', title, body, tag });
+      return;
+    }
+    new Notification(title, { body, icon:'./icon-192.png', tag });
+  }catch(_){}
 }
 
 /* Свечение за пальцем / курсором */
@@ -1548,7 +1633,7 @@ $('profileTabs').addEventListener('click', e => {
 
 function switchProfileTab(name){
   document.querySelectorAll('#profileTabs .ptab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  ['edit','jobs','responses','incoming'].forEach(n => {
+  ['edit','notifications','jobs','responses','incoming'].forEach(n => {
     const pane = $('pane-'+n);
     const active = (n === name);
     pane.style.display = active ? 'block' : 'none';
@@ -1558,6 +1643,7 @@ function switchProfileTab(name){
       pane.classList.add('pane-anim');
     }
   });
+  if(name === 'notifications') renderNotificationsPane();
   if(name === 'jobs') renderMyJobs();
   if(name === 'responses') renderMyResponses();
   if(name === 'incoming') renderIncoming();
@@ -1582,6 +1668,51 @@ function syncProfileTeenUI(ageValue, consentValue){
 
 $('pAge').addEventListener('input', () => syncProfileTeenUI($('pAge').value, $('pParentConsent').checked));
 
+function syncTelegramProfileUI(p){
+  const linked = Boolean(p?.telegram_chat_id);
+  $('tgStatusText').textContent = linked
+    ? `Привязан (chat_id: ${p.telegram_chat_id})`
+    : 'Не привязан';
+  $('pNotifyTg').checked = p?.notify_tg !== false;
+  $('pNotifyPush').checked = p?.notify_push !== false && ('Notification' in window) && Notification.permission === 'granted';
+
+  if(p?.tg_link_code){
+    const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`;
+    $('tgLinkRow').style.display = 'flex';
+    $('tgLinkCode').textContent = p.tg_link_code;
+    $('tgLinkHref').href = url;
+  } else {
+    $('tgLinkRow').style.display = 'none';
+  }
+}
+
+$('btnLinkTelegram').addEventListener('click', async () => {
+  if(!currentUser) return;
+  const code = 'SW_' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const { error } = await sb.from('profiles').update({ tg_link_code: code }).eq('id', currentUser.id);
+  if(error){ showToast(error.message); return; }
+
+  currentProfile = { ...(currentProfile || {}), tg_link_code: code };
+  syncTelegramProfileUI(currentProfile);
+  const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(code)}`;
+  window.open(url, '_blank', 'noopener');
+  showToast('Код привязки создан — нажмите Start в боте');
+});
+
+$('pNotifyPush').addEventListener('change', async e => {
+  if(!currentUser) return;
+  if(e.target.checked && 'Notification' in window){
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){
+      e.target.checked = false;
+      showToast('Разрешение на уведомления не выдано');
+      return;
+    }
+  }
+  await sb.from('profiles').update({ notify_push: e.target.checked }).eq('id', currentUser.id);
+  currentProfile = { ...(currentProfile || {}), notify_push: e.target.checked };
+});
+
 function openProfile(){
   $('modalProfile').classList.add('open');
   const p = currentProfile || {};
@@ -1599,12 +1730,14 @@ function openProfile(){
   $('pBio').value = p.bio || '';
   $('profileJuniorBadge').innerHTML = renderJuniorBadge(p);
   syncProfileTeenUI(p.age, p.teen_parent_consent);
+  syncTelegramProfileUI(p);
   $('profileMsg').innerHTML = '';
 
   const saveBtn = $('btnSaveProfile');
   saveBtn.classList.remove('saved');
   saveBtn.textContent = 'Сохранить изменения';
   updateIncomingCounter();
+  updateNotifCounter();
   switchProfileTab('edit');
 }
 
@@ -1635,6 +1768,8 @@ $('profileForm').addEventListener('submit', async e => {
     district: $('pDistrict').value.trim(),
     categories: $('pCategories').value.split(',').map(s=>s.trim()).filter(Boolean),
     bio: $('pBio').value.trim(),
+    notify_tg: Boolean($('pNotifyTg').checked),
+    notify_push: Boolean($('pNotifyPush').checked),
   };
 
   const saveBtn = $('btnSaveProfile');
@@ -1663,6 +1798,112 @@ $('profileForm').addEventListener('submit', async e => {
   updateHeader();
   updateMinePill();
 });
+
+// ---------- УВЕДОМЛЕНИЯ (REALTIME + ЛЕНТА) ----------
+function updateNotifCounter(){
+  const unread = notificationsCache.filter(n => !n.is_read).length;
+  const btn = $('tabNotifsBtn');
+  if(btn){
+    btn.innerHTML = unread > 0
+      ? `Уведомления <span class="ptab-badge">${unread}</span>`
+      : 'Уведомления';
+  }
+  const dot = $('floatNotifDot');
+  if(dot){
+    dot.textContent = String(unread);
+    dot.classList.toggle('show', unread > 0);
+  }
+}
+
+async function loadNotifications(){
+  if(!currentUser){
+    notificationsCache = [];
+    updateNotifCounter();
+    return;
+  }
+  const { data, error } = await sb.from('notifications')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .order('created_at', { ascending:false })
+    .limit(40);
+  if(error) return;
+  notificationsCache = data || [];
+  updateNotifCounter();
+}
+
+function subscribeNotificationsRealtime(){
+  if(unsubNotifications){
+    unsubNotifications();
+    unsubNotifications = null;
+  }
+  if(!currentUser) return;
+
+  const ch = sb.channel(`user-notifs-${currentUser.id}`)
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'notifications',
+      filter: `user_id=eq.${currentUser.id}`
+    }, async (payload) => {
+      const row = payload.new;
+      if(!row) return;
+      notificationsCache = [row, ...notificationsCache];
+      updateNotifCounter();
+      showToast(row.title || 'Новое уведомление');
+      await triggerLocalPush(row.title || 'Столбцы Работа', row.body || '', row.id || `n-${Date.now()}`);
+      if($('pane-notifications').style.display === 'block') renderNotificationsPane();
+      await updateIncomingCounter();
+    })
+    .subscribe();
+
+  unsubNotifications = () => sb.removeChannel(ch);
+}
+
+function renderNotificationsPane(){
+  const el = $('pane-notifications');
+  if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите, чтобы смотреть уведомления</p>'; return; }
+  const unread = notificationsCache.filter(n => !n.is_read).length;
+
+  const head = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="font-size:12px;color:var(--muted);font-weight:700">Непрочитанных: ${unread}</span>
+      ${unread > 0 ? '<button type="button" class="btn-pill" onclick="markAllNotificationsRead()">Прочитать все</button>' : ''}
+    </div>
+  `;
+
+  if(!notificationsCache.length){
+    el.innerHTML = head + '<p style="color:var(--muted)">Уведомлений пока нет</p>';
+    return;
+  }
+
+  el.innerHTML = head + notificationsCache.map(n => {
+    const dt = n.created_at ? new Date(n.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+    return `
+      <div class="notif-card ${n.is_read ? '' : 'unread'}" onclick="markNotificationRead('${n.id}')">
+        <div class="notif-card-top">
+          <div class="notif-card-title">${esc(n.title || 'Уведомление')}</div>
+          <span class="notif-card-time">${esc(dt)}</span>
+        </div>
+        ${n.body ? `<div class="notif-card-body">${esc(n.body)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+window.markNotificationRead = async function(id){
+  await sb.from('notifications').update({ is_read:true }).eq('id', id);
+  notificationsCache = notificationsCache.map(n => n.id === id ? { ...n, is_read:true } : n);
+  updateNotifCounter();
+  renderNotificationsPane();
+};
+
+window.markAllNotificationsRead = async function(){
+  if(!currentUser) return;
+  await sb.from('notifications').update({ is_read:true }).eq('user_id', currentUser.id).eq('is_read', false);
+  notificationsCache = notificationsCache.map(n => ({ ...n, is_read:true }));
+  updateNotifCounter();
+  renderNotificationsPane();
+};
 
 /* Выход */
 $('btnLogoutAsk').onclick = () => $('modalLogout').classList.add('open');
@@ -1758,7 +1999,10 @@ async function refreshUser(){
 
   if(!currentUser){
     currentProfile = null;
+    notificationsCache = [];
+    if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
     updateHeader();
+    updateNotifCounter();
     $('adminSection').style.display = 'none';
     $('adminList').innerHTML = '';
     updateMinePill();
@@ -1771,6 +2015,8 @@ async function refreshUser(){
   updateHeader();
   updateMinePill();
   await updateIncomingCounter();
+  await loadNotifications();
+  subscribeNotificationsRealtime();
   await loadJobs();
   await renderAdmin();
 }
@@ -2472,6 +2718,7 @@ window.adminRejectJob = async function(id){
 };
 
 (async function init(){
+  registerPwa();
   syncPayUI();
   observeReveals();
   const { data: { session } } = await sb.auth.getSession();
