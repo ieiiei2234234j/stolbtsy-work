@@ -77,9 +77,22 @@ button{font-family:inherit;cursor:pointer}
 .marquee-track span::after{content:'·';margin-left:28px;color:var(--orange)}
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* Плавное появление при скролле */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
-.reveal.in{opacity:1;transform:translateY(0)}
+/* Очень плавное выплывание при скролле */
+.reveal{
+  opacity:0;
+  transform:translate3d(0,30px,0) scale(.985);
+  filter:blur(4px);
+  transition:
+    opacity .85s cubic-bezier(.16,1,.3,1),
+    transform .85s cubic-bezier(.16,1,.3,1),
+    filter .85s cubic-bezier(.16,1,.3,1);
+  will-change:opacity,transform;
+}
+.reveal.in{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+  filter:blur(0);
+}
 
 /* FILTERS */
 .filters{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin:32px 0 0;box-shadow:var(--shadow)}
@@ -239,19 +252,33 @@ button{font-family:inherit;cursor:pointer}
 .badge.rejected{background:#fdecec;color:#b42318}
 .admin-title{margin:36px 0 12px;font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800}
 
-/* Современный профиль */
-.role-segmented{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
-  background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;
+/* Разделённые карточки ролей */
+.role-cards{display:flex;flex-direction:column;gap:8px}
+.role-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;text-align:left;padding:12px 14px;border-radius:14px;
+  background:#fff;border:1px solid var(--line-2);color:var(--text);
+  transition:border-color .2s,background .2s,transform .18s var(--ease),box-shadow .2s;
 }
-.role-opt{
-  border:none;background:transparent;border-radius:10px;padding:10px 6px;
-  font-size:12px;font-weight:700;color:var(--muted);transition:.2s;text-align:center;line-height:1.2;
+.role-card:hover{border-color:var(--orange)}
+.role-card:active{transform:scale(.98)}
+.rc-left{display:flex;flex-direction:column;gap:2px}
+.rc-title{font-size:13px;font-weight:800;line-height:1.2}
+.rc-sub{font-size:11px;color:var(--muted);line-height:1.3}
+.rc-dot{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--line-2);background:#fff;position:relative;transition:.2s;
 }
-.role-opt:hover{color:var(--text)}
-.role-opt.active{
-  background:#111;color:#fff;box-shadow:0 4px 12px rgba(17,17,17,.14);
+.role-card.active{
+  background:#111;border-color:#111;color:#fff;
+  box-shadow:0 8px 20px rgba(17,17,17,.14);
 }
+.role-card.active .rc-sub{color:rgba(255,255,255,.72)}
+.role-card.active .rc-dot{border-color:var(--orange);background:var(--orange)}
+.role-card.active .rc-dot::after{
+  content:'';position:absolute;inset:5px;border-radius:50%;background:#111;
+}
+
 .phone-box{
   display:flex;align-items:center;gap:0;
   border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s;
@@ -295,14 +322,6 @@ button{font-family:inherit;cursor:pointer}
   font-size:12px;font-weight:700;color:var(--muted-2);padding:6px 12px;border-radius:999px;transition:.2s;
 }
 .btn-logout-quiet:hover{color:#b42318;background:#fdecec}
-.logout-confirm{
-  background:#fdecec;border:1px solid #f5c2c2;border-radius:14px;padding:12px;
-  display:flex;flex-direction:column;gap:8px;animation:paneIn .22s var(--ease) both;
-}
-.logout-confirm p{font-size:12px;font-weight:700;color:#b42318}
-.logout-confirm-actions{display:flex;gap:8px}
-.logout-confirm-actions button{flex:1;padding:9px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line-2);background:#fff;color:var(--text)}
-.logout-confirm-actions .danger{background:#b42318;border-color:#b42318;color:#fff}
 
 @media(max-width:720px){
   .hero{padding:36px 0 24px}
@@ -315,10 +334,9 @@ button{font-family:inherit;cursor:pointer}
   .modal .row{grid-template-columns:1fr}
   .phone-box{flex-direction:column;align-items:stretch}
   .phone-box select{width:100%;border-right:none !important;border-bottom:1px solid var(--line) !important}
-  .role-segmented{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
-  .reveal,.modal,.modal-bg,.pane-anim,.finger-glow{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important}
+  .reveal,.modal,.modal-bg,.pane-anim,.finger-glow{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important;filter:none !important}
 }
 </style>
 </head>
@@ -759,12 +777,30 @@ button{font-family:inherit;cursor:pointer}
         <div class="field">
           <label>Кто вы на сайте</label>
           <input type="hidden" id="pRole" value="customer">
-          <div class="role-segmented" id="roleSegmented">
-            <button type="button" class="role-opt" data-role="customer">Ищу людей</button>
-            <button type="button" class="role-opt" data-role="master">Ищу подработку</button>
-            <button type="button" class="role-opt" data-role="both">И то, и другое</button>
+          <div class="role-cards" id="roleSegmented">
+            <button type="button" class="role-card" data-role="customer">
+              <span class="rc-left">
+                <span class="rc-title">Ищу людей</span>
+                <span class="rc-sub">Создаёт заявки и выбирает исполнителей</span>
+              </span>
+              <span class="rc-dot"></span>
+            </button>
+            <button type="button" class="role-card" data-role="master">
+              <span class="rc-left">
+                <span class="rc-title">Ищу подработку</span>
+                <span class="rc-sub">Откликается на задачи и зарабатывает</span>
+              </span>
+              <span class="rc-dot"></span>
+            </button>
+            <button type="button" class="role-card" data-role="both">
+              <span class="rc-left">
+                <span class="rc-title">И то, и другое</span>
+                <span class="rc-sub">И публикует заявки, и берёт подработки</span>
+              </span>
+              <span class="rc-dot"></span>
+            </button>
           </div>
-          <div class="field-hint" id="pRoleHint">Создаёт заявки и выбирает исполнителей.</div>
+          <div class="field-hint" id="pRoleHint" style="display:none"></div>
         </div>
 
         <div class="field">
@@ -806,13 +842,6 @@ button{font-family:inherit;cursor:pointer}
         <div id="profileMsg"></div>
         <button class="btn-save-main" type="submit" id="btnSaveProfile">Сохранить изменения</button>
         <button class="btn-logout-quiet" type="button" id="btnLogoutAsk">Выйти из аккаунта</button>
-        <div class="logout-confirm" id="logoutConfirmBox" style="display:none">
-          <p>Точно выйти из аккаунта? Несохранённые правки сбросятся.</p>
-          <div class="logout-confirm-actions">
-            <button type="button" id="btnLogoutCancel">Отмена</button>
-            <button type="button" class="danger" id="btnLogoutConfirm">Да, выйти</button>
-          </div>
-        </div>
       </form>
     </div>
 
@@ -847,6 +876,19 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+<div class="modal-bg" id="modalLogout" style="z-index:130">
+  <div class="modal" style="max-width:360px;text-align:center">
+    <div style="width:48px;height:48px;border-radius:14px;background:#fdecec;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px">↪</div>
+    <div class="modal-title" style="font-size:18px;margin-bottom:8px">Выйти из аккаунта?</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Несохранённые изменения в профиле сбросятся. Вы всегда сможете войти снова.</p>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn-pill" id="btnLogoutCancel" style="flex:1;padding:12px">Отмена</button>
+      <button type="button" class="btn-pill" id="btnLogoutConfirm" style="flex:1;padding:12px;background:#b42318;border-color:#b42318;color:#fff">Да, выйти</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -874,16 +916,11 @@ function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2400); }
 
 function closeModal(type){
-  const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile', terms:'modalTerms' };
-  const bg = $(map[type]);
-  bg.classList.remove('open');
-  if(type === 'profile') $('logoutConfirmBox').style.display = 'none';
+  const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile', terms:'modalTerms', logout:'modalLogout' };
+  $(map[type]).classList.remove('open');
 }
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => {
-  if(e.target === bg){
-    bg.classList.remove('open');
-    $('logoutConfirmBox').style.display = 'none';
-  }
+  if(e.target === bg) bg.classList.remove('open');
 }));
 
 function openTerms(){ $('modalTerms').classList.add('open'); }
@@ -1021,12 +1058,12 @@ function setRoleUI(role){
   const r = ROLE_HINTS[role] ? role : 'customer';
   $('pRole').value = r;
   $('pRoleHint').textContent = ROLE_HINTS[r];
-  document.querySelectorAll('#roleSegmented .role-opt').forEach(btn => {
+  document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.role === r);
   });
 }
 
-document.querySelectorAll('#roleSegmented .role-opt').forEach(btn => {
+document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
   btn.addEventListener('click', () => setRoleUI(btn.dataset.role));
 });
 
@@ -1167,7 +1204,6 @@ $('pAge').addEventListener('input', () => syncProfileTeenUI($('pAge').value, $('
 
 function openProfile(){
   $('modalProfile').classList.add('open');
-  $('logoutConfirmBox').style.display = 'none';
   const p = currentProfile || {};
   $('pName').value = p.name || '';
   const parsed = splitCisPhone(p.phone || '');
@@ -1248,16 +1284,16 @@ $('profileForm').addEventListener('submit', async e => {
   updateMinePill();
 });
 
-/* Подтверждение выхода из аккаунта */
+/* Отдельное окно подтверждения выхода из аккаунта */
 $('btnLogoutAsk').onclick = () => {
-  const box = $('logoutConfirmBox');
-  box.style.display = box.style.display === 'none' ? 'flex' : 'none';
+  $('modalLogout').classList.add('open');
 };
 $('btnLogoutCancel').onclick = () => {
-  $('logoutConfirmBox').style.display = 'none';
+  closeModal('logout');
 };
 $('btnLogoutConfirm').onclick = async () => {
   await sb.auth.signOut();
+  closeModal('logout');
   closeModal('profile');
   showToast('Вы вышли из аккаунта');
   await refreshUser();
@@ -1450,7 +1486,7 @@ function renderJobs(){
       const age = ageLabel(j);
       const left = timeLeft(j);
       return `
-      <article class="job reveal ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 45, 220)}ms">
+      <article class="job reveal ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 55, 260)}ms">
         <button class="job-report" onclick="reportJob('${j.id}')" title="Пожаловаться">⚑</button>
         <div class="job-top">
           <span class="job-cat">${esc(j.category || '')}</span>
