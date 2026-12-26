@@ -74,6 +74,9 @@ button{font-family:inherit;cursor:pointer}
 .field select,.field input,.field textarea{width:100%;padding:11px 12px;border-radius:12px;background:#fff;border:1px solid var(--line-2);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.2s}
 .field select:focus,.field input:focus,.field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
 .field textarea{resize:none;height:76px}
+.field-hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+.phone-row{display:grid;grid-template-columns:146px 1fr;gap:8px}
+@media(max-width:520px){.phone-row{grid-template-columns:1fr}}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pill{padding:7px 14px;border-radius:999px;border:1px solid var(--line-2);font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.02em;text-transform:uppercase;font-weight:800;color:var(--muted);cursor:pointer;transition:.2s;background:#fff}
 .pill:hover{border-color:var(--orange);color:var(--orange-deep)}
@@ -204,6 +207,9 @@ button{font-family:inherit;cursor:pointer}
   .header-in{height:auto;padding:10px 0;flex-wrap:wrap}
   .f-row{grid-template-columns:1fr}
 }
+@media(max-width:520px){
+  .modal .row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -237,7 +243,7 @@ button{font-family:inherit;cursor:pointer}
   <section class="hero wrap">
     <div class="hero-kicker">Столбцы · Столбцовский район · соседние города</div>
     <h1>Подработка <em>и мастера</em> в одном месте</h1>
-    <p>Заказчики публикуют задачи, мастера откликаются. Фильтры по категории, району, времени и оплате — без бесконечного листания чатов.</p>
+    <p>Заказчики публикуют задачи, мастера откликаются. Фильтры по категории, городу, времени и оплате — без бесконечного листания чатов.</p>
     <a href="#jobsList" class="hero-cta">
       Смотреть заявки
       <span class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -274,14 +280,15 @@ button{font-family:inherit;cursor:pointer}
           </select>
         </div>
         <div class="field">
-          <label>Район</label>
+          <label>Город / посёлок</label>
           <select id="fDistrict">
-            <option value="all">Все районы</option>
+            <option value="all">Все места</option>
             <option>Столбцы</option>
             <option>Столбцовский район</option>
             <option>Несвиж</option>
             <option>Дзержинск</option>
             <option>Кореличи</option>
+            <option>Минск</option>
             <option>Другое</option>
           </select>
         </div>
@@ -335,7 +342,7 @@ button{font-family:inherit;cursor:pointer}
         </div>
         <div class="how-card">
           <div class="how-num">2</div>
-          <b>Мастер откликается</b>
+          <b>Исполнитель откликается</b>
           <span>Видит подходящие задачи по фильтрам и нажимает «Откликнуться». Заказчик получает уведомление.</span>
         </div>
         <div class="how-card">
@@ -349,7 +356,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="cta">
       <div>
         <h2>Нужны люди на сегодня?</h2>
-        <p>Оставьте заявку — мастера из Столбцов и района увидят её сразу и откликнутся.</p>
+        <p>Оставьте заявку — исполнители из Столбцов и района увидят её сразу и откликнутся.</p>
       </div>
       <button class="btn-pill" onclick="openOrderModal()">Оставить заявку</button>
     </div>
@@ -387,7 +394,7 @@ button{font-family:inherit;cursor:pointer}
         <h4>Разделы</h4>
         <a href="#jobsList">Заявки</a>
         <a href="#" onclick="openOrderModal();return false;">Оставить заявку</a>
-        <a href="#" onclick="openAuth();return false;">Стать мастером</a>
+        <a href="#" onclick="openAuth();return false;">Ищу подработку</a>
         <a href="#" onclick="openTerms();return false;">Условия</a>
       </div>
       <div>
@@ -447,13 +454,14 @@ button{font-family:inherit;cursor:pointer}
           </select>
         </div>
         <div class="field">
-          <label>Район</label>
+          <label>Город / посёлок</label>
           <select id="oDistrict">
             <option>Столбцы</option>
             <option>Столбцовский район</option>
             <option>Несвиж</option>
             <option>Дзержинск</option>
             <option>Кореличи</option>
+            <option>Минск</option>
             <option>Другое</option>
           </select>
         </div>
@@ -508,8 +516,8 @@ button{font-family:inherit;cursor:pointer}
         <b>Памятка для заказчика:</b> убедитесь, что задача безопасна для 14–17 лет. Заявка пройдёт модерацию; согласие родителей и условия работы фиксируются сторонами.
       </div>
       <div class="field">
-        <label>Контакт (телефон или Telegram)</label>
-        <input type="text" id="oContact" required placeholder="+375 ... или @nickname">
+        <label>Контакт (телефон СНГ или Telegram)</label>
+        <input type="text" id="oContact" required placeholder="+375291234567 или @nickname">
       </div>
       <div class="field">
         <label>Дополнительно</label>
@@ -520,7 +528,7 @@ button{font-family:inherit;cursor:pointer}
       </label>
       <div id="orderMsg"></div>
       <button class="btn-pill primary" type="submit" style="width:100%;padding:13px;font-size:14px">Опубликовать заявку</button>
-      <div class="modal-note">Заявка уйдёт на модерацию. После проверки появится в ленте и мастера смогут откликнуться.</div>
+      <div class="modal-note">Заявка уйдёт на модерацию. После проверки появится в ленте и исполнители смогут откликнуться.</div>
     </form>
   </div>
 </div>
@@ -617,17 +625,31 @@ button{font-family:inherit;cursor:pointer}
           <input type="text" id="pName">
         </div>
         <div class="field">
-          <label>Телефон</label>
-          <input type="text" id="pPhone" placeholder="+375 ...">
+          <label>Телефон (только СНГ)</label>
+          <div class="phone-row">
+            <select id="pPhoneCode" aria-label="Код страны СНГ">
+              <option value="375" data-len="9">🇧🇾 +375 (BY)</option>
+              <option value="7" data-len="10">🇷🇺/🇰🇿 +7 (RU/KZ)</option>
+              <option value="998" data-len="9">🇺🇿 +998 (UZ)</option>
+              <option value="996" data-len="9">🇰🇬 +996 (KG)</option>
+              <option value="992" data-len="9">🇹🇯 +992 (TJ)</option>
+              <option value="374" data-len="8">🇦🇲 +374 (AM)</option>
+              <option value="994" data-len="9">🇦🇿 +994 (AZ)</option>
+              <option value="373" data-len="8">🇲🇩 +373 (MD)</option>
+            </select>
+            <input type="tel" id="pPhone" inputmode="numeric" autocomplete="tel-national" placeholder="291234567">
+          </div>
+          <div class="field-hint" id="pPhoneHint">Только цифры. Для Беларуси: ровно 9 цифр после +375.</div>
         </div>
         <div class="row">
           <div class="field">
-            <label>Роль</label>
+            <label>Кто вы на сайте</label>
             <select id="pRole">
-              <option value="customer">Заказчик</option>
-              <option value="master">Мастер</option>
-              <option value="both">Заказчик и мастер</option>
+              <option value="customer">Ищу людей</option>
+              <option value="master">Ищу подработку</option>
+              <option value="both">И то, и другое</option>
             </select>
+            <div class="field-hint" id="pRoleHint">Создаёт заявки и выбирает исполнителей.</div>
           </div>
           <div class="field">
             <label>Возраст</label>
@@ -639,8 +661,16 @@ button{font-family:inherit;cursor:pointer}
         </label>
         <div class="row">
           <div class="field">
-            <label>Район</label>
-            <input type="text" id="pDistrict" placeholder="Столбцы">
+            <label>Город / посёлок</label>
+            <input type="text" id="pDistrict" list="cisCitiesList" placeholder="Столбцы">
+            <datalist id="cisCitiesList">
+              <option value="Столбцы">
+              <option value="Столбцовский район">
+              <option value="Несвиж">
+              <option value="Дзержинск">
+              <option value="Кореличи">
+              <option value="Минск">
+            </datalist>
           </div>
           <div class="field">
             <label>Категории (через запятую)</label>
@@ -699,6 +729,12 @@ const SUPABASE_KEY = 'sb_publishable_wQlmZ5paBH0ks7k53W1IPw_swiDfeUX';
 const { createClient } = window.supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const ROLE_HINTS = {
+  customer: 'Создаёт заявки и выбирает исполнителей.',
+  master: 'Откликается на задачи и зарабатывает.',
+  both: 'И публикует заявки, и берёт подработки.'
+};
+
 let currentUser = null;
 let currentProfile = null;
 let currentJobs = [];
@@ -733,6 +769,48 @@ function renderJuniorBadge(profile){
   }
   return '';
 }
+
+function syncRoleHint(){
+  const hint = $('pRoleHint');
+  if(hint) hint.textContent = ROLE_HINTS[$('pRole').value] || '';
+}
+
+function getPhoneRule(){
+  const opt = $('pPhoneCode').selectedOptions[0];
+  return {
+    code: opt ? opt.value : '375',
+    len: opt ? Number(opt.dataset.len || 9) : 9,
+    label: opt ? opt.textContent.trim() : '+375'
+  };
+}
+
+function syncPhoneInput(){
+  const rule = getPhoneRule();
+  const digits = $('pPhone').value.replace(/\D/g, '').slice(0, rule.len);
+  $('pPhone').value = digits;
+  $('pPhone').maxLength = rule.len;
+  $('pPhoneHint').textContent = `Только цифры. Формат ${rule.label}: ровно ${rule.len} цифр после кода.`;
+}
+
+function splitCisPhone(rawPhone){
+  const digits = (rawPhone || '').replace(/\D/g, '');
+  const codes = ['998','996','992','375','374','994','373','7'];
+  for(const code of codes){
+    if(digits.startsWith(code)){
+      const rest = digits.slice(code.length);
+      const opt = Array.from($('pPhoneCode').options).find(o => o.value === code);
+      const maxLen = opt ? Number(opt.dataset.len || 10) : 10;
+      if(rest.length <= maxLen + 1){
+        return { code, number: rest.slice(0, maxLen) };
+      }
+    }
+  }
+  return { code: '375', number: digits.slice(0, 9) };
+}
+
+$('pRole').addEventListener('change', syncRoleHint);
+$('pPhoneCode').addEventListener('change', syncPhoneInput);
+$('pPhone').addEventListener('input', syncPhoneInput);
 
 // ---------- OAuth ----------
 async function loginWithTelegram(){
@@ -850,8 +928,14 @@ function openProfile(){
   $('modalProfile').classList.add('open');
   const p = currentProfile || {};
   $('pName').value = p.name || '';
-  $('pPhone').value = p.phone || '';
+  const parsedPhone = splitCisPhone(p.phone || '');
+  $('pPhoneCode').value = parsedPhone.code;
+  $('pPhone').value = parsedPhone.number;
+  syncPhoneInput();
+
   $('pRole').value = p.role || 'customer';
+  syncRoleHint();
+
   $('pAge').value = p.age || '';
   $('pDistrict').value = p.district || '';
   $('pCategories').value = (p.categories || []).join(', ');
@@ -865,12 +949,24 @@ function openProfile(){
 $('profileForm').addEventListener('submit', async e => {
   e.preventDefault();
   if(!currentUser) return;
+
+  const rule = getPhoneRule();
+  const phoneDigits = $('pPhone').value.replace(/\D/g, '');
+  let normalizedPhone = '';
+  if(phoneDigits){
+    if(phoneDigits.length !== rule.len){
+      showMsg($('profileMsg'), `Введите ровно ${rule.len} цифр номера для ${rule.label}`);
+      return;
+    }
+    normalizedPhone = `+${rule.code}${phoneDigits}`;
+  }
+
   const age = $('pAge').value ? Number($('pAge').value) : null;
   const teenConsent = isTeenAge(age) ? Boolean($('pParentConsent').checked) : false;
 
   const payload = {
     name: $('pName').value.trim(),
-    phone: $('pPhone').value.trim(),
+    phone: normalizedPhone,
     role: $('pRole').value,
     age,
     teen_parent_consent: teenConsent,
@@ -1225,7 +1321,7 @@ async function renderIncoming(){
   el.innerHTML = data.map(r => `
     <div class="list-item">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <h4>${esc(r.jobs?.title || 'Заявка')} — ${esc(r.profiles?.name || 'Мастер')}</h4>
+        <h4>${esc(r.jobs?.title || 'Заявка')} — ${esc(r.profiles?.name || 'Исполнитель')}</h4>
         <div style="display:flex;gap:6px;align-items:center">
           ${renderJuniorBadge(r.profiles)}
           <span class="badge ${r.status}">${r.status}</span>
