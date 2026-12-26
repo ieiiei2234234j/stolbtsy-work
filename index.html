@@ -66,9 +66,9 @@ button{font-family:inherit;cursor:pointer}
 .hero-kicker{font-family:'Inter',sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted-2);text-transform:uppercase;margin-bottom:18px;padding:0 8px}
 .hero h1{
   font-family:'Unbounded',sans-serif;
-  font-size:clamp(28px,6.8vw,72px);
-  font-weight:800;letter-spacing:-.03em;line-height:1.05;
-  margin-bottom:20px;color:var(--text);padding:0 6px;overflow:visible;
+  font-size:clamp(34px,9.2vw,82px);
+  font-weight:800;letter-spacing:-.04em;line-height:1.02;
+  margin-bottom:14px;color:var(--text);padding:0 4px;overflow:visible;
 }
 .hero h1 em{
   display:inline-block;padding-right:.06em;
@@ -76,7 +76,13 @@ button{font-family:inherit;cursor:pointer}
   background:linear-gradient(135deg,#111 0%, #ff8a3d 55%, var(--orange) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.hero p{margin:0 auto;max-width:560px;font-size:15px;line-height:1.6;color:var(--muted);padding:0 6px}
+.hero p{
+  margin:0 auto;max-width:440px;
+  font-size:13px;line-height:1.5;color:var(--muted);padding:0 12px;
+}
+@media(min-width:720px){
+  .hero p{font-size:14px;max-width:500px}
+}
 .hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:26px;background:var(--orange);color:#111;border:none;padding:15px 24px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:var(--orange-glow);transition:transform .25s var(--ease),background .2s,color .2s}
 .hero-cta:hover{background:#111;color:#fff;transform:translateY(-2px)}
 .hero-cta:active{transform:scale(.97)}
@@ -140,7 +146,7 @@ button{font-family:inherit;cursor:pointer}
 .job:hover{border-color:var(--line-2);transform:translateY(-2px)}
 .job.urgent{border-color:var(--orange)}
 .job.urgent::before{content:'СРОЧНО';position:absolute;top:-10px;right:16px;background:var(--orange);color:#111;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
-.job-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding-right:20px}
+.job-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .job-cat{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--orange-deep)}
 .job-time{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted-2)}
 .job-title{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px}
@@ -153,8 +159,18 @@ button{font-family:inherit;cursor:pointer}
 .job-pay small{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted-2);margin-left:3px}
 .job-btn{background:transparent;border:1px solid var(--orange);color:var(--orange-deep);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;transition:.2s;flex-shrink:0}
 .job-btn:hover{background:var(--orange);color:#111}
-.job-report{position:absolute;top:14px;right:14px;background:none;border:none;font-size:12px;color:var(--muted-2);cursor:pointer}
-.job-report:hover{color:var(--orange-deep)}
+.job-report{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--bg);border:1px solid var(--line);border-radius:999px;
+  padding:4px 9px;font-size:11px;font-weight:700;color:var(--muted);
+  cursor:pointer;transition:.2s;flex-shrink:0;
+}
+.job-report:hover{border-color:#f5c2c2;background:#fdecec;color:#b42318}
+.report-alert{
+  margin:0 0 10px;padding:9px 11px;border-radius:11px;
+  background:#fdecec;border:1px solid #f5c2c2;color:#b42318;
+  font-size:12px;font-weight:700;line-height:1.4;
+}
 .empty{text-align:center;padding:36px 16px;border:1px dashed var(--line-2);border-radius:18px;color:var(--muted);font-size:14px;background:var(--surface)}
 
 /* TEEN / JUNIOR CALLOUTS */
@@ -1069,6 +1085,41 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- МОДАЛКА ЖАЛОБЫ -->
+<div class="modal-bg" id="modalReport" style="z-index:135">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Модерация</div>
+        <div class="modal-title" style="font-size:19px">Пожаловаться на заявку</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('report')">×</button>
+    </div>
+    <form id="reportForm" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field">
+        <label>Причина жалобы</label>
+        <select id="rReason" required>
+          <option value="Спам или реклама">Спам или реклама</option>
+          <option value="Подозрение на обман / мошенничество">Подозрение на обман / мошенничество</option>
+          <option value="Небезопасно для 14–17 лет">Небезопасно для 14–17 лет</option>
+          <option value="Неверный номер или контакты">Неверный номер или контакты</option>
+          <option value="Оскорбления / нарушения">Оскорбления / нарушения</option>
+          <option value="Другое">Другое</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Комментарий (по желанию)</label>
+        <textarea id="rComment" maxlength="300" placeholder="Опишите коротко, что не так с заявкой"></textarea>
+      </div>
+      <div id="reportMsg"></div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-pill" onclick="closeModal('report')" style="flex:1;padding:12px">Отмена</button>
+        <button type="submit" class="btn-pill danger" style="flex:1;padding:12px;background:#b42318;border-color:#b42318;color:#fff">Отправить жалобу</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1107,6 +1158,7 @@ let payMode = 'fixed';
 let paySplit = 'per_person';
 let adminTab = 'pending';
 let pendingDeleteJobId = null;
+let pendingReportJobId = null;
 
 const $ = id => document.getElementById(id);
 function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1114,7 +1166,7 @@ function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600); }
 
 function closeModal(type){
-  const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile', terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob' };
+  const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile', terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob', report:'modalReport' };
   $(map[type]).classList.remove('open');
 }
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => {
@@ -1559,6 +1611,37 @@ $('btnDeleteJobConfirm').onclick = async () => {
   if($('pane-incoming').style.display === 'block') await renderIncoming();
 };
 
+/* Жалоба на заявку (отдельное окно с причиной и комментарием) */
+window.openReportModal = function(jobId){
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; }
+  pendingReportJobId = jobId;
+  $('rReason').value = 'Спам или реклама';
+  $('rComment').value = '';
+  $('reportMsg').innerHTML = '';
+  $('modalReport').classList.add('open');
+};
+
+$('reportForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!pendingReportJobId) return;
+  const reason = $('rReason').value;
+  const comment = $('rComment').value.trim();
+  const fullReason = comment ? `${reason} — ${comment}` : reason;
+
+  const { data: job } = await sb.from('jobs').select('description').eq('id', pendingReportJobId).single();
+  const base = (job?.description || '').replace(/\n?\[жалоба:.*\]$/m, '');
+  const updatedDesc = `${base}\n[жалоба:${fullReason}]`;
+
+  const { error } = await sb.from('jobs').update({ reported: true, description: updatedDesc }).eq('id', pendingReportJobId);
+  if(error){ showMsg($('reportMsg'), error.message); return; }
+
+  pendingReportJobId = null;
+  closeModal('report');
+  showToast('Жалоба отправлена модератору');
+  await loadJobs();
+  await renderAdmin();
+});
+
 async function refreshUser(){
   const { data: { user } } = await sb.auth.getUser();
   currentUser = user || null;
@@ -1728,7 +1811,7 @@ $('orderForm').addEventListener('submit', async e => {
 
 function parseJobMeta(desc){
   let text = desc || '';
-  let mode = null, workers = 1, split = 'per_person', reason = null;
+  let mode = null, workers = 1, split = 'per_person', reason = null, reportReason = null;
   const m = text.match(/^\[pay:(hourly|daily|fixed|negotiable):(\d+):(per_person|total)\]\n?/);
   if(m){
     mode = m[1];
@@ -1736,12 +1819,17 @@ function parseJobMeta(desc){
     split = m[3];
     text = text.slice(m[0].length);
   }
-  const rm = text.match(/\n?\[причина:(.*)\]$/);
+  const rm = text.match(/\n?\[причина:(.*)\]/);
   if(rm){
     reason = rm[1].trim();
-    text = text.replace(/\n?\[причина:.*\]$/, '');
+    text = text.replace(/\n?\[причина:.*\]/, '');
   }
-  return { mode, workers, split, reason, cleanDesc: text.trim() };
+  const rep = text.match(/\n?\[жалоба:(.*)\]/);
+  if(rep){
+    reportReason = rep[1].trim();
+    text = text.replace(/\n?\[жалоба:.*\]/, '');
+  }
+  return { mode, workers, split, reason, reportReason, cleanDesc: text.trim() };
 }
 
 function formatJobPay(j, meta){
@@ -1830,10 +1918,12 @@ function renderJobs(){
         : null;
       return `
       <article class="job reveal ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 55, 260)}ms">
-        <button class="job-report" onclick="reportJob('${j.id}')" title="Пожаловаться">⚑</button>
         <div class="job-top">
           <span class="job-cat">${esc(j.category || '')}</span>
-          <span class="job-time">${esc(j.when_text || '')}</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="job-time">${esc(j.when_text || '')}</span>
+            <button class="job-report" type="button" onclick="openReportModal('${j.id}')" title="Пожаловаться на заявку">⚑ Жалоба</button>
+          </div>
         </div>
         <div class="job-title">${esc(j.title)}</div>
         <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
@@ -1921,13 +2011,6 @@ window.respondJob = async function(jobId){
     return;
   }
   showToast('Отклик отправлен');
-};
-
-window.reportJob = async function(jobId){
-  if(!currentUser){ openAuth(); return; }
-  const { error } = await sb.from('jobs').update({ reported: true }).eq('id', jobId);
-  if(error){ showToast(error.message); return; }
-  showToast('Жалоба отправлена модератору');
 };
 
 // ---------- МОИ ЗАЯВКИ ----------
@@ -2121,12 +2204,16 @@ async function renderAdmin(){
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
           <h4 style="font-size:17px;font-weight:800">${esc(j.title)}</h4>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${j.reported ? '<span class="badge reported">Жалоба</span>' : ''}
+            ${j.reported || meta.reportReason ? '<span class="badge reported">Жалоба</span>' : ''}
             ${j.is_urgent ? '<span class="badge urgent">Срочно</span>' : ''}
             ${jobAllowsTeens(j) ? '<span class="badge-junior">14–17 ок</span>' : ''}
             <span class="badge ${j.status}">${esc(stText)}</span>
           </div>
         </div>
+
+        ${j.reported || meta.reportReason
+          ? `<div class="report-alert">Жалоба: ${esc(meta.reportReason || 'причина не указана')}</div>`
+          : ''}
 
         <div class="admin-grid">
           <div class="admin-kv"><span>Категория</span><b>${esc(j.category || '—')}</b></div>
