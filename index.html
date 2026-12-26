@@ -1164,6 +1164,35 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- МОДАЛКА ОТКЛИКА -->
+<div class="modal-bg" id="modalRespond" style="z-index:135">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Отклик на заявку</div>
+        <div class="modal-title" id="respJobTitle" style="font-size:18px">Откликнуться</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('respond')">×</button>
+    </div>
+    <form id="respondForm" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field">
+        <label>Сообщение заказчику (по желанию)</label>
+        <textarea id="respMessage" maxlength="300" placeholder="Когда готовы выйти, есть ли опыт или свой инструмент. Можно оставить пустым."></textarea>
+      </div>
+      <div class="teen-banner" style="background:var(--surface-2);border-color:var(--line)">
+        <span style="color:var(--muted)">
+          <b>Писать не обязательно.</b> После отправки заказчик получит ваш отклик и профиль. Обычно ответ приходит в ближайшее время — как только он нажмёт «Принять», откроются контакты для связи.
+        </span>
+      </div>
+      <div id="respMsg"></div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-pill" onclick="closeModal('respond')" style="flex:1;padding:12px">Отмена</button>
+        <button type="submit" class="btn-pill primary" id="btnRespSubmit" style="flex:1;padding:12px">Откликнуться</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1203,6 +1232,7 @@ let paySplit = 'per_person';
 let adminTab = 'pending';
 let pendingDeleteJobId = null;
 let pendingReportJobId = null;
+let pendingRespondJobId = null;
 
 const $ = id => document.getElementById(id);
 function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1210,7 +1240,11 @@ function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600); }
 
 function closeModal(type){
-  const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile', terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob', report:'modalReport' };
+  const map = {
+    order:'modalOrder', auth:'modalAuth', profile:'modalProfile',
+    terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob',
+    report:'modalReport', respond:'modalRespond'
+  };
   $(map[type]).classList.remove('open');
 }
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => {
@@ -2123,23 +2157,44 @@ function resetFilters(){
   renderJobs();
 }
 
-window.respondJob = async function(jobId){
-  if(!currentUser){ openAuth(); return; }
-  const message = prompt('Короткое сообщение заказчику:');
-  if(message === null) return;
+// ---------- ОТКЛИК НА ЗАЯВКУ (МОДАЛКА В СТИЛЕ САЙТА) ----------
+window.respondJob = function(jobId){
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы откликаться на заявки'); return; }
+  pendingRespondJobId = jobId;
+  const job = currentJobs.find(j => String(j.id) === String(jobId));
+  $('respJobTitle').textContent = job?.title ? job.title : 'Откликнуться';
+  $('respMessage').value = '';
+  $('respMsg').innerHTML = '';
+  $('btnRespSubmit').disabled = false;
+  $('modalRespond').classList.add('open');
+};
+
+$('respondForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!pendingRespondJobId || !currentUser) return;
+
+  const btn = $('btnRespSubmit');
+  btn.disabled = true;
+  const message = $('respMessage').value.trim();
+
   const { error } = await sb.from('responses').insert({
-    job_id: jobId,
+    job_id: pendingRespondJobId,
     master_id: currentUser.id,
-    message: message.trim() || 'Готов выполнить',
+    message: message || 'Готов выполнить',
     status: 'sent'
   });
+
+  btn.disabled = false;
   if(error){
-    if(error.code === '23505') showToast('Вы уже откликались');
-    else showToast(error.message);
+    if(error.code === '23505') showMsg($('respMsg'), 'Вы уже откликались на эту заявку');
+    else showMsg($('respMsg'), error.message);
     return;
   }
-  showToast('Отклик отправлен');
-};
+
+  pendingRespondJobId = null;
+  closeModal('respond');
+  showToast('Отклик отправлен! Ожидайте ответа заказчика');
+});
 
 // ---------- МОИ ЗАЯВКИ ----------
 async function renderMyJobs(){
