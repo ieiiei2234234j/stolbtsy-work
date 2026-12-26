@@ -71,12 +71,10 @@ button{font-family:inherit;cursor:pointer}
 .f-row{display:grid;gap:12px;grid-template-columns:1fr}
 @media(min-width:720px){.f-row{grid-template-columns:repeat(4,1fr)}}
 .field label{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase;display:block;margin-bottom:6px}
-.field select,.field input,.field textarea{width:100%;padding:11px 12px;border-radius:12px;background:#fff;border:1px solid var(--line-2);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.2s}
+.field select,.field input,.field textarea{width:100%;padding:11px 12px;border-radius:14px;background:#fff;border:1px solid var(--line-2);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:.2s}
 .field select:focus,.field input:focus,.field textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
 .field textarea{resize:none;height:76px}
 .field-hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
-.phone-row{display:grid;grid-template-columns:146px 1fr;gap:8px}
-@media(max-width:520px){.phone-row{grid-template-columns:1fr}}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pill{padding:7px 14px;border-radius:999px;border:1px solid var(--line-2);font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.02em;text-transform:uppercase;font-weight:800;color:var(--muted);cursor:pointer;transition:.2s;background:#fff}
 .pill:hover{border-color:var(--orange);color:var(--orange-deep)}
@@ -202,6 +200,64 @@ button{font-family:inherit;cursor:pointer}
 .badge.done{background:#f0f0f0;color:#555}
 .badge.rejected{background:#fdecec;color:#b42318}
 .admin-title{margin:36px 0 12px;font-family:'Unbounded',sans-serif;font-size:18px;font-weight:800}
+
+/* Современный профиль */
+.role-segmented{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;
+}
+.role-opt{
+  border:none;background:transparent;border-radius:10px;padding:10px 6px;
+  font-size:12px;font-weight:700;color:var(--muted);transition:.2s;text-align:center;line-height:1.2;
+}
+.role-opt:hover{color:var(--text)}
+.role-opt.active{
+  background:#111;color:#fff;box-shadow:0 4px 12px rgba(17,17,17,.14);
+}
+.phone-box{
+  display:flex;align-items:center;gap:0;
+  border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s;
+}
+.phone-box:focus-within{
+  border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15);
+}
+.phone-box select{
+  border:none !important;border-right:1px solid var(--line) !important;
+  border-radius:0 !important;box-shadow:none !important;
+  width:152px;flex-shrink:0;background:var(--surface-2);font-weight:700;font-size:13px;padding:12px 10px;
+}
+.phone-box input{
+  border:none !important;border-radius:0 !important;box-shadow:none !important;
+  font-weight:700;letter-spacing:.03em;font-size:15px;padding:12px 14px;
+}
+.phone-preview{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  font-size:12px;font-weight:700;color:var(--muted);
+  background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+}
+.phone-preview.ok{color:#067647;background:#eaf8ee;border-color:#bfe8cd}
+.age-perk{
+  margin-top:6px;font-size:12px;line-height:1.4;color:var(--muted);
+  background:var(--bg);border:1px dashed var(--line-2);border-radius:10px;padding:7px 10px;transition:.2s;
+}
+.age-perk.teen{
+  background:rgba(255,106,0,.08);border:1px solid rgba(255,106,0,.35);color:#9a3b00;font-weight:600;
+}
+.btn-save-main{
+  width:100%;padding:14px 20px;border-radius:999px;border:none;
+  background:var(--orange);color:#111;font-size:14px;font-weight:800;
+  transition:.25s;box-shadow:0 8px 24px rgba(255,106,0,.25);
+}
+.btn-save-main:hover{background:#111;color:#fff;transform:translateY(-1px)}
+.btn-save-main.saved{
+  background:#12B76A;color:#fff;box-shadow:0 8px 24px rgba(18,183,106,.28);
+}
+.btn-logout-quiet{
+  display:block;margin:4px auto 0;background:none;border:none;
+  font-size:12px;font-weight:700;color:var(--muted-2);padding:6px 12px;border-radius:999px;transition:.2s;
+}
+.btn-logout-quiet:hover{color:#b42318;background:#fdecec}
+
 @media(max-width:720px){
   .hero{padding:40px 0 24px}
   .header-in{height:auto;padding:10px 0;flex-wrap:wrap}
@@ -209,6 +265,8 @@ button{font-family:inherit;cursor:pointer}
 }
 @media(max-width:520px){
   .modal .row{grid-template-columns:1fr}
+  .phone-box{flex-direction:column;align-items:stretch}
+  .phone-box select{width:100%;border-right:none !important;border-bottom:1px solid var(--line) !important}
 }
 </style>
 </head>
@@ -619,46 +677,54 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <div id="pane-edit">
-      <form id="profileForm" style="display:flex;flex-direction:column;gap:12px">
+      <form id="profileForm" style="display:flex;flex-direction:column;gap:14px">
         <div class="field">
           <label>Имя</label>
-          <input type="text" id="pName">
+          <input type="text" id="pName" placeholder="Как к вам обращаться">
         </div>
+
         <div class="field">
-          <label>Телефон (только СНГ)</label>
-          <div class="phone-row">
+          <label>Телефон (СНГ)</label>
+          <div class="phone-box">
             <select id="pPhoneCode" aria-label="Код страны СНГ">
-              <option value="375" data-len="9">🇧🇾 +375 (BY)</option>
-              <option value="7" data-len="10">🇷🇺/🇰🇿 +7 (RU/KZ)</option>
-              <option value="998" data-len="9">🇺🇿 +998 (UZ)</option>
-              <option value="996" data-len="9">🇰🇬 +996 (KG)</option>
-              <option value="992" data-len="9">🇹🇯 +992 (TJ)</option>
-              <option value="374" data-len="8">🇦🇲 +374 (AM)</option>
-              <option value="994" data-len="9">🇦🇿 +994 (AZ)</option>
-              <option value="373" data-len="8">🇲🇩 +373 (MD)</option>
+              <option value="375" data-country="BY" data-len="9" data-ph="29 123-45-67">🇧🇾 +375 BY</option>
+              <option value="7" data-country="RU" data-len="10" data-ph="999 123-45-67">🇷🇺 +7 RU</option>
+              <option value="7" data-country="KZ" data-len="10" data-ph="701 123-45-67">🇰🇿 +7 KZ</option>
+              <option value="998" data-country="UZ" data-len="9" data-ph="90 123-45-67">🇺🇿 +998 UZ</option>
+              <option value="996" data-country="KG" data-len="9" data-ph="700 123-456">🇰🇬 +996 KG</option>
+              <option value="992" data-country="TJ" data-len="9" data-ph="90 123-4567">🇹🇯 +992 TJ</option>
+              <option value="374" data-country="AM" data-len="8" data-ph="77 123-456">🇦🇲 +374 AM</option>
+              <option value="994" data-country="AZ" data-len="9" data-ph="50 123-45-67">🇦🇿 +994 AZ</option>
+              <option value="373" data-country="MD" data-len="8" data-ph="69 123-456">🇲🇩 +373 MD</option>
             </select>
-            <input type="tel" id="pPhone" inputmode="numeric" autocomplete="tel-national" placeholder="291234567">
+            <input type="tel" id="pPhone" inputmode="numeric" autocomplete="tel-national" placeholder="29 123-45-67">
           </div>
-          <div class="field-hint" id="pPhoneHint">Только цифры. Для Беларуси: ровно 9 цифр после +375.</div>
+          <div class="phone-preview" id="pPhonePreview">Введите 9 цифр номера</div>
         </div>
-        <div class="row">
-          <div class="field">
-            <label>Кто вы на сайте</label>
-            <select id="pRole">
-              <option value="customer">Ищу людей</option>
-              <option value="master">Ищу подработку</option>
-              <option value="both">И то, и другое</option>
-            </select>
-            <div class="field-hint" id="pRoleHint">Создаёт заявки и выбирает исполнителей.</div>
+
+        <div class="field">
+          <label>Кто вы на сайте</label>
+          <input type="hidden" id="pRole" value="customer">
+          <div class="role-segmented" id="roleSegmented">
+            <button type="button" class="role-opt" data-role="customer">Ищу людей</button>
+            <button type="button" class="role-opt" data-role="master">Ищу подработку</button>
+            <button type="button" class="role-opt" data-role="both">И то, и другое</button>
           </div>
-          <div class="field">
-            <label>Возраст</label>
-            <input type="number" id="pAge" min="14" max="70" placeholder="Например, 17">
+          <div class="field-hint" id="pRoleHint">Создаёт заявки и выбирает исполнителей.</div>
+        </div>
+
+        <div class="field">
+          <label>Возраст</label>
+          <input type="number" id="pAge" min="14" max="70" placeholder="Укажите реальный возраст">
+          <div class="age-perk" id="pAgePerk">
+            Честный возраст выгоднее: для <b>14–17 лет</b> открывается отдельная витрина задач и бейдж <b>Юниор 14–17</b> — без риска блокировки.
           </div>
         </div>
+
         <label class="check" id="pParentField" style="display:none">
           <input type="checkbox" id="pParentConsent"> Согласие родителей/законных представителей подтверждено (нужно для бейджа Юниор 14–17)
         </label>
+
         <div class="row">
           <div class="field">
             <label>Город / посёлок</label>
@@ -677,15 +743,15 @@ button{font-family:inherit;cursor:pointer}
             <input type="text" id="pCategories" placeholder="Грузчики, Уборка">
           </div>
         </div>
+
         <div class="field">
           <label>О себе</label>
           <textarea id="pBio" placeholder="Опыт, инструмент и т.д."></textarea>
         </div>
+
         <div id="profileMsg"></div>
-        <div style="display:flex;gap:8px">
-          <button class="btn-pill" type="button" id="btnLogout" style="flex:1">Выйти</button>
-          <button class="btn-pill primary" type="submit" style="flex:1">Сохранить</button>
-        </div>
+        <button class="btn-save-main" type="submit" id="btnSaveProfile">Сохранить изменения</button>
+        <button class="btn-logout-quiet" type="button" id="btnLogout">Выйти из аккаунта</button>
       </form>
     </div>
 
@@ -770,26 +836,45 @@ function renderJuniorBadge(profile){
   return '';
 }
 
-function syncRoleHint(){
-  const hint = $('pRoleHint');
-  if(hint) hint.textContent = ROLE_HINTS[$('pRole').value] || '';
+function formatPhonePretty(digits, country){
+  const d = digits;
+  if(country === 'RU' || country === 'KZ'){
+    return [d.slice(0,3), d.slice(3,6), d.slice(6,8), d.slice(8,10)].filter(Boolean).join(' ').replace(/ (\d{2}) (\d{2})$/, ' $1-$2');
+  }
+  if(country === 'AM' || country === 'MD'){
+    return [d.slice(0,2), d.slice(2,5), d.slice(5,8)].filter(Boolean).join(' ').replace(/ (\d{3})$/, '-$1');
+  }
+  return [d.slice(0,2), d.slice(2,5), d.slice(5,7), d.slice(7,9)].filter(Boolean).join(' ').replace(/ (\d{2}) (\d{2})$/, ' $1-$2');
 }
 
 function getPhoneRule(){
   const opt = $('pPhoneCode').selectedOptions[0];
   return {
     code: opt ? opt.value : '375',
+    country: opt ? opt.dataset.country : 'BY',
     len: opt ? Number(opt.dataset.len || 9) : 9,
-    label: opt ? opt.textContent.trim() : '+375'
+    ph: opt ? opt.dataset.ph : '29 123-45-67'
   };
 }
 
 function syncPhoneInput(){
   const rule = getPhoneRule();
   const digits = $('pPhone').value.replace(/\D/g, '').slice(0, rule.len);
-  $('pPhone').value = digits;
-  $('pPhone').maxLength = rule.len;
-  $('pPhoneHint').textContent = `Только цифры. Формат ${rule.label}: ровно ${rule.len} цифр после кода.`;
+  const pretty = formatPhonePretty(digits, rule.country);
+  $('pPhone').value = pretty;
+  $('pPhone').placeholder = rule.ph;
+
+  const preview = $('pPhonePreview');
+  if(!digits.length){
+    preview.className = 'phone-preview';
+    preview.textContent = `Введите ${rule.len} цифр номера`;
+  } else if(digits.length < rule.len){
+    preview.className = 'phone-preview';
+    preview.textContent = `Ещё ${rule.len - digits.length} цифр · +${rule.code} ${pretty}`;
+  } else {
+    preview.className = 'phone-preview ok';
+    preview.textContent = `Готово: +${rule.code} ${pretty}`;
+  }
 }
 
 function splitCisPhone(rawPhone){
@@ -798,17 +883,31 @@ function splitCisPhone(rawPhone){
   for(const code of codes){
     if(digits.startsWith(code)){
       const rest = digits.slice(code.length);
-      const opt = Array.from($('pPhoneCode').options).find(o => o.value === code);
-      const maxLen = opt ? Number(opt.dataset.len || 10) : 10;
-      if(rest.length <= maxLen + 1){
-        return { code, number: rest.slice(0, maxLen) };
+      if(code === '7'){
+        const isKz = /^[67]/.test(rest);
+        return { country: isKz ? 'KZ' : 'RU', number: rest.slice(0, 10) };
       }
+      const opt = Array.from($('pPhoneCode').options).find(o => o.value === code);
+      const maxLen = opt ? Number(opt.dataset.len || 9) : 9;
+      return { country: opt ? opt.dataset.country : 'BY', number: rest.slice(0, maxLen) };
     }
   }
-  return { code: '375', number: digits.slice(0, 9) };
+  return { country: 'BY', number: digits.slice(0, 9) };
 }
 
-$('pRole').addEventListener('change', syncRoleHint);
+function setRoleUI(role){
+  const r = ROLE_HINTS[role] ? role : 'customer';
+  $('pRole').value = r;
+  $('pRoleHint').textContent = ROLE_HINTS[r];
+  document.querySelectorAll('#roleSegmented .role-opt').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.role === r);
+  });
+}
+
+document.querySelectorAll('#roleSegmented .role-opt').forEach(btn => {
+  btn.addEventListener('click', () => setRoleUI(btn.dataset.role));
+});
+
 $('pPhoneCode').addEventListener('change', syncPhoneInput);
 $('pPhone').addEventListener('input', syncPhoneInput);
 
@@ -918,23 +1017,30 @@ function syncProfileTeenUI(ageValue, consentValue){
   $('pParentField').style.display = isTeen ? 'flex' : 'none';
   $('profileTeenBanner').style.display = isTeen ? 'flex' : 'none';
   $('pParentConsent').checked = Boolean(consentValue);
+
+  const perk = $('pAgePerk');
+  if(isTeen){
+    perk.className = 'age-perk teen';
+    perk.innerHTML = 'Отлично! Честный возраст открывает витрину <b>«Для 14–17»</b> и бейдж <b>Юниор 14–17</b>.';
+  } else {
+    perk.className = 'age-perk';
+    perk.innerHTML = 'Честный возраст выгоднее: для <b>14–17 лет</b> открывается отдельная витрина задач и бейдж <b>Юниор 14–17</b> — без риска блокировки.';
+  }
 }
 
-$('pAge').addEventListener('input', () => {
-  syncProfileTeenUI($('pAge').value, $('pParentConsent').checked);
-});
+$('pAge').addEventListener('input', () => syncProfileTeenUI($('pAge').value, $('pParentConsent').checked));
 
 function openProfile(){
   $('modalProfile').classList.add('open');
   const p = currentProfile || {};
   $('pName').value = p.name || '';
-  const parsedPhone = splitCisPhone(p.phone || '');
-  $('pPhoneCode').value = parsedPhone.code;
-  $('pPhone').value = parsedPhone.number;
+  const parsed = splitCisPhone(p.phone || '');
+  const opt = Array.from($('pPhoneCode').options).find(o => o.dataset.country === parsed.country);
+  if(opt) opt.selected = true;
+  $('pPhone').value = parsed.number;
   syncPhoneInput();
 
-  $('pRole').value = p.role || 'customer';
-  syncRoleHint();
+  setRoleUI(p.role || 'customer');
 
   $('pAge').value = p.age || '';
   $('pDistrict').value = p.district || '';
@@ -943,6 +1049,10 @@ function openProfile(){
   $('profileJuniorBadge').innerHTML = renderJuniorBadge(p);
   syncProfileTeenUI(p.age, p.teen_parent_consent);
   $('profileMsg').innerHTML = '';
+
+  const saveBtn = $('btnSaveProfile');
+  saveBtn.classList.remove('saved');
+  saveBtn.textContent = 'Сохранить изменения';
   switchProfileTab('edit');
 }
 
@@ -955,7 +1065,7 @@ $('profileForm').addEventListener('submit', async e => {
   let normalizedPhone = '';
   if(phoneDigits){
     if(phoneDigits.length !== rule.len){
-      showMsg($('profileMsg'), `Введите ровно ${rule.len} цифр номера для ${rule.label}`);
+      showMsg($('profileMsg'), `Введите ровно ${rule.len} цифр номера для +${rule.code} (${rule.country})`);
       return;
     }
     normalizedPhone = `+${rule.code}${phoneDigits}`;
@@ -974,9 +1084,28 @@ $('profileForm').addEventListener('submit', async e => {
     categories: $('pCategories').value.split(',').map(s=>s.trim()).filter(Boolean),
     bio: $('pBio').value.trim(),
   };
+
+  const saveBtn = $('btnSaveProfile');
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Сохраняем...';
+
   const { error } = await sb.from('profiles').update(payload).eq('id', currentUser.id);
-  if(error){ showMsg($('profileMsg'), error.message); return; }
-  showMsg($('profileMsg'), 'Сохранено', true);
+  saveBtn.disabled = false;
+
+  if(error){
+    saveBtn.textContent = 'Сохранить изменения';
+    showMsg($('profileMsg'), error.message);
+    return;
+  }
+
+  $('profileMsg').innerHTML = '';
+  saveBtn.classList.add('saved');
+  saveBtn.textContent = 'Сохранено ✓';
+  setTimeout(() => {
+    saveBtn.classList.remove('saved');
+    saveBtn.textContent = 'Сохранить изменения';
+  }, 2200);
+
   currentProfile = { ...currentProfile, ...payload };
   $('profileJuniorBadge').innerHTML = renderJuniorBadge(currentProfile);
   updateHeader();
