@@ -36,7 +36,7 @@ body{
 }
 .finger-glow.active{opacity:1}
 
-h1,h2,h3{font-weight:800;letter-spacing:-.04em;line-height:.98}
+h1,h2,h3{font-weight:800;letter-spacing:-.04em;line-height:1.03}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
@@ -60,8 +60,18 @@ button{font-family:inherit;cursor:pointer}
 /* HERO */
 .hero{padding:48px 0 34px;text-align:center;position:relative}
 .hero-kicker{font-family:'Inter',sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted-2);text-transform:uppercase;margin-bottom:18px;padding:0 8px}
-.hero h1{font-family:'Unbounded',sans-serif;font-size:clamp(32px,7.6vw,76px);font-weight:800;letter-spacing:-.04em;line-height:.98;margin-bottom:20px;color:var(--text)}
-.hero h1 em{font-style:italic;font-weight:400;background:linear-gradient(135deg,#111 0%, #ff8a3d 55%, var(--orange) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1{
+  font-family:'Unbounded',sans-serif;
+  font-size:clamp(28px,6.8vw,72px);
+  font-weight:800;letter-spacing:-.03em;line-height:1.05;
+  margin-bottom:20px;color:var(--text);padding:0 6px;overflow:visible;
+}
+.hero h1 em{
+  display:inline-block;padding-right:.06em;
+  font-style:italic;font-weight:400;
+  background:linear-gradient(135deg,#111 0%, #ff8a3d 55%, var(--orange) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
 .hero p{margin:0 auto;max-width:560px;font-size:15px;line-height:1.6;color:var(--muted);padding:0 6px}
 .hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:26px;background:var(--orange);color:#111;border:none;padding:15px 24px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:var(--orange-glow);transition:transform .25s var(--ease),background .2s,color .2s}
 .hero-cta:hover{background:#111;color:#fff;transform:translateY(-2px)}
@@ -136,8 +146,8 @@ button{font-family:inherit;cursor:pointer}
 .job-meta .age{color:var(--orange-deep);border-color:rgba(255,106,0,.4);background:rgba(255,106,0,.06)}
 .job-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 .job-pay{font-family:'Bebas Neue',sans-serif;font-size:26px;font-weight:400;letter-spacing:.02em;color:var(--text);line-height:1}
-.job-pay small{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted-2);margin-left:2px}
-.job-btn{background:transparent;border:1px solid var(--orange);color:var(--orange-deep);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;transition:.2s}
+.job-pay small{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted-2);margin-left:3px}
+.job-btn{background:transparent;border:1px solid var(--orange);color:var(--orange-deep);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;transition:.2s;flex-shrink:0}
 .job-btn:hover{background:var(--orange);color:#111}
 .job-report{position:absolute;top:14px;right:14px;background:none;border:none;font-size:12px;color:var(--muted-2);cursor:pointer}
 .job-report:hover{color:var(--orange-deep)}
@@ -218,8 +228,26 @@ button{font-family:inherit;cursor:pointer}
 .msg.err{background:#fdecec;color:#b42318;border:1px solid #f5c2c2}
 .msg.ok{background:#eaf8ee;color:#067647;border:1px solid #bfe8cd}
 .check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.45}
-.check input{margin-top:2px}
+.check input{margin-top:2px;flex-shrink:0}
 .check a{color:var(--orange-deep);text-decoration:underline}
+
+/* Блок оплаты и работников */
+.pay-box{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.pay-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pay-mode{
+  padding:8px 6px;border-radius:10px;border:1px solid var(--line-2);background:#fff;
+  font-size:11px;font-weight:800;color:var(--muted);transition:.2s;text-align:center;
+}
+.pay-mode.active{background:#111;border-color:#111;color:#fff}
+.pay-split{display:grid;grid-template-columns:1.2fr .8fr;gap:8px}
+.split-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
+.split-btn{border:none;background:transparent;border-radius:9px;padding:7px 8px;font-size:11px;font-weight:800;color:var(--muted);transition:.2s}
+.split-btn.active{background:var(--orange);color:#111}
+.pay-summary{font-size:12px;font-weight:700;color:var(--orange-deep)}
+
+/* Контакты */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.contact-hint{font-size:11px;color:var(--muted-2);margin-top:4px}
 
 .toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,10px);background:#111;border:none;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:200;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -269,23 +297,16 @@ button{font-family:inherit;cursor:pointer}
   width:20px;height:20px;border-radius:50%;flex-shrink:0;
   border:2px solid var(--line-2);background:#fff;position:relative;transition:.2s;
 }
-.role-card.active{
-  background:#111;border-color:#111;color:#fff;
-  box-shadow:0 8px 20px rgba(17,17,17,.14);
-}
+.role-card.active{background:#111;border-color:#111;color:#fff;box-shadow:0 8px 20px rgba(17,17,17,.14)}
 .role-card.active .rc-sub{color:rgba(255,255,255,.72)}
 .role-card.active .rc-dot{border-color:var(--orange);background:var(--orange)}
-.role-card.active .rc-dot::after{
-  content:'';position:absolute;inset:5px;border-radius:50%;background:#111;
-}
+.role-card.active .rc-dot::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#111}
 
 .phone-box{
   display:flex;align-items:center;gap:0;
   border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s;
 }
-.phone-box:focus-within{
-  border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15);
-}
+.phone-box:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
 .phone-box select{
   border:none !important;border-right:1px solid var(--line) !important;
   border-radius:0 !important;box-shadow:none !important;
@@ -305,18 +326,14 @@ button{font-family:inherit;cursor:pointer}
   margin-top:6px;font-size:12px;line-height:1.4;color:var(--muted);
   background:var(--bg);border:1px dashed var(--line-2);border-radius:10px;padding:7px 10px;transition:.2s;
 }
-.age-perk.teen{
-  background:rgba(255,106,0,.08);border:1px solid rgba(255,106,0,.35);color:#9a3b00;font-weight:600;
-}
+.age-perk.teen{background:rgba(255,106,0,.08);border:1px solid rgba(255,106,0,.35);color:#9a3b00;font-weight:600}
 .btn-save-main{
   width:100%;padding:14px 20px;border-radius:999px;border:none;
   background:var(--orange);color:#111;font-size:14px;font-weight:800;
   transition:transform .2s var(--ease),background .25s,color .25s,box-shadow .25s;box-shadow:0 8px 24px rgba(255,106,0,.25);
 }
 .btn-save-main:hover{background:#111;color:#fff;transform:translateY(-1px)}
-.btn-save-main.saved{
-  background:#12B76A;color:#fff;box-shadow:0 8px 24px rgba(18,183,106,.28);
-}
+.btn-save-main.saved{background:#12B76A;color:#fff;box-shadow:0 8px 24px rgba(18,183,106,.28)}
 .btn-logout-quiet{
   display:block;margin:4px auto 0;background:none;border:none;
   font-size:12px;font-weight:700;color:var(--muted-2);padding:6px 12px;border-radius:999px;transition:.2s;
@@ -331,7 +348,8 @@ button{font-family:inherit;cursor:pointer}
   .f-row{grid-template-columns:1fr}
 }
 @media(max-width:520px){
-  .modal .row{grid-template-columns:1fr}
+  .modal .row,.contact-grid,.pay-split{grid-template-columns:1fr}
+  .pay-modes{grid-template-columns:repeat(2,1fr)}
   .phone-box{flex-direction:column;align-items:stretch}
   .phone-box select{width:100%;border-right:none !important;border-bottom:1px solid var(--line) !important}
 }
@@ -383,8 +401,8 @@ button{font-family:inherit;cursor:pointer}
 
   <div class="marquee">
     <div class="marquee-track">
-      <span>ГРУЗЧИКИ</span><span>ПОКОС</span><span>РЕМОНТ</span><span>УБОРКА</span><span>ПЕРЕЕЗД</span><span>ПОМОЩЬ ПО ДОМУ</span><span>КУРЬЕР</span><span>РАЗНОЕ</span>
-      <span>ГРУЗЧИКИ</span><span>ПОКОС</span><span>РЕМОНТ</span><span>УБОРКА</span><span>ПЕРЕЕЗД</span><span>ПОМОЩЬ ПО ДОМУ</span><span>КУРЬЕР</span><span>РАЗНОЕ</span>
+      <span>ГРУЗЧИКИ</span><span>ПОДСОБНЫЙ РАБОЧИЙ</span><span>ПОКОС</span><span>РЕМОНТ</span><span>УБОРКА</span><span>ПЕРЕЕЗД</span><span>ПОМОЩЬ ПО ДОМУ</span><span>КУРЬЕР</span>
+      <span>ГРУЗЧИКИ</span><span>ПОДСОБНЫЙ РАБОЧИЙ</span><span>ПОКОС</span><span>РЕМОНТ</span><span>УБОРКА</span><span>ПЕРЕЕЗД</span><span>ПОМОЩЬ ПО ДОМУ</span><span>КУРЬЕР</span>
     </div>
   </div>
 
@@ -400,12 +418,13 @@ button{font-family:inherit;cursor:pointer}
           <select id="fCategory">
             <option value="all">Все категории</option>
             <option>Грузчики</option>
-            <option>Покос</option>
-            <option>Ремонт</option>
-            <option>Уборка</option>
-            <option>Переезд</option>
+            <option>Подсобный рабочий</option>
+            <option>Покос и триммер</option>
+            <option>Ремонт и отделка</option>
+            <option>Уборка и вывоз</option>
+            <option>Переезд и сборка</option>
             <option>Помощь по дому</option>
-            <option>Курьер</option>
+            <option>Курьер и доставка</option>
             <option>Другое</option>
           </select>
         </div>
@@ -415,6 +434,13 @@ button{font-family:inherit;cursor:pointer}
             <option value="all">Все места</option>
             <option>Столбцы</option>
             <option>Столбцовский район</option>
+            <option>Новый Свержень</option>
+            <option>Старый Свержень</option>
+            <option>Рубежевичи</option>
+            <option>Николаевщина</option>
+            <option>Деревная</option>
+            <option>Налибоки</option>
+            <option>Заямное</option>
             <option>Несвиж</option>
             <option>Дзержинск</option>
             <option>Кореличи</option>
@@ -574,12 +600,13 @@ button{font-family:inherit;cursor:pointer}
           <label>Категория</label>
           <select id="oCategory">
             <option>Грузчики</option>
-            <option>Покос</option>
-            <option>Ремонт</option>
-            <option>Уборка</option>
-            <option>Переезд</option>
+            <option>Подсобный рабочий</option>
+            <option>Покос и триммер</option>
+            <option>Ремонт и отделка</option>
+            <option>Уборка и вывоз</option>
+            <option>Переезд и сборка</option>
             <option>Помощь по дому</option>
-            <option>Курьер</option>
+            <option>Курьер и доставка</option>
             <option>Другое</option>
           </select>
         </div>
@@ -588,12 +615,20 @@ button{font-family:inherit;cursor:pointer}
           <select id="oDistrict">
             <option>Столбцы</option>
             <option>Столбцовский район</option>
+            <option>Новый Свержень</option>
+            <option>Старый Свержень</option>
+            <option>Рубежевичи</option>
+            <option>Николаевщина</option>
+            <option>Деревная</option>
+            <option>Налибоки</option>
+            <option>Заямное</option>
             <option>Несвиж</option>
             <option>Дзержинск</option>
             <option>Кореличи</option>
             <option>Минск</option>
-            <option>Другое</option>
+            <option value="__custom">Вписать свой...</option>
           </select>
+          <input type="text" id="oDistrictCustom" maxlength="50" placeholder="Введите населённый пункт" style="display:none;margin-top:8px">
         </div>
       </div>
       <div class="row">
@@ -607,10 +642,43 @@ button{font-family:inherit;cursor:pointer}
           </select>
         </div>
         <div class="field">
-          <label>Оплата, BYN</label>
-          <input type="number" id="oPay" min="0" placeholder="Например, 30">
+          <label>Актуально</label>
+          <select id="oExpire">
+            <option value="today">До конца дня</option>
+            <option value="24h">24 часа</option>
+            <option value="3d">3 дня</option>
+            <option value="week">7 дней</option>
+          </select>
         </div>
       </div>
+
+      <!-- Оплата и работники -->
+      <div class="field">
+        <label>Оплата и количество работников</label>
+        <div class="pay-box">
+          <div class="pay-modes" id="payModes">
+            <button type="button" class="pay-mode" data-mode="hourly">За час</button>
+            <button type="button" class="pay-mode" data-mode="daily">За день</button>
+            <button type="button" class="pay-mode active" data-mode="fixed">Фикс</button>
+            <button type="button" class="pay-mode" data-mode="negotiable">Договорная</button>
+          </div>
+          <div class="pay-split" id="payAmountRow">
+            <input type="number" id="oPay" min="0" max="99999" placeholder="Сумма, BYN">
+            <select id="oWorkers" aria-label="Количество работников">
+              <option value="1">1 работник</option>
+              <option value="2">2 работника</option>
+              <option value="3">3 работника</option>
+              <option value="4">4+ работников</option>
+            </select>
+          </div>
+          <div class="split-toggle" id="paySplitToggle">
+            <button type="button" class="split-btn active" data-split="per_person">На каждого</button>
+            <button type="button" class="split-btn" data-split="total">На всех вместе</button>
+          </div>
+          <div class="pay-summary" id="paySummary">Итого: договорная оплата</div>
+        </div>
+      </div>
+
       <div class="row">
         <div class="field">
           <label>Нужен возраст</label>
@@ -629,15 +697,6 @@ button{font-family:inherit;cursor:pointer}
             <input type="number" id="oAgeMax" min="14" max="70" placeholder="до">
           </div>
         </div>
-        <div class="field">
-          <label>Актуально</label>
-          <select id="oExpire">
-            <option value="today">До конца дня</option>
-            <option value="24h">24 часа</option>
-            <option value="3d">3 дня</option>
-            <option value="week">7 дней</option>
-          </select>
-        </div>
       </div>
       <label class="check">
         <input type="checkbox" id="oAllowsTeens"> <b>Можно 14–17 лет</b> — заявки с допуском подростков быстрее находят исполнителей на покос, курьерку, уборку и помощь по дому
@@ -645,10 +704,21 @@ button{font-family:inherit;cursor:pointer}
       <div class="teen-banner" id="oTeenHint" style="display:none">
         <b>Памятка для заказчика:</b> убедитесь, что задача безопасна для 14–17 лет. Заявка пройдёт модерацию; согласие родителей и условия работы фиксируются сторонами.
       </div>
-      <div class="field">
-        <label>Контакт (телефон СНГ или Telegram)</label>
-        <input type="text" id="oContact" required placeholder="+375291234567 или @nickname">
+
+      <!-- Отдельные контакты: телефон (цифры + лимит) и Telegram -->
+      <div class="contact-grid">
+        <div class="field">
+          <label>Телефон (только цифры)</label>
+          <input type="tel" id="oPhoneDigits" inputmode="numeric" maxlength="12" placeholder="375291234567">
+          <div class="contact-hint">От 7 до 12 цифр, без пробелов</div>
+        </div>
+        <div class="field">
+          <label>Личка Telegram</label>
+          <input type="text" id="oTelegram" maxlength="33" placeholder="@username">
+          <div class="contact-hint">Необязательно, если есть телефон</div>
+        </div>
       </div>
+
       <div class="field">
         <label>Дополнительно</label>
         <textarea id="oDesc" placeholder="Адрес, детали, что важно знать"></textarea>
@@ -822,6 +892,10 @@ button{font-family:inherit;cursor:pointer}
             <datalist id="cisCitiesList">
               <option value="Столбцы">
               <option value="Столбцовский район">
+              <option value="Новый Свержень">
+              <option value="Старый Свержень">
+              <option value="Рубежевичи">
+              <option value="Николаевщина">
               <option value="Несвиж">
               <option value="Дзержинск">
               <option value="Кореличи">
@@ -830,7 +904,7 @@ button{font-family:inherit;cursor:pointer}
           </div>
           <div class="field">
             <label>Категории (через запятую)</label>
-            <input type="text" id="pCategories" placeholder="Грузчики, Уборка">
+            <input type="text" id="pCategories" placeholder="Грузчики, Подсобный рабочий">
           </div>
         </div>
 
@@ -876,10 +950,16 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА (МИНИМАЛИСТИЧНЫЙ SVG) -->
 <div class="modal-bg" id="modalLogout" style="z-index:130">
   <div class="modal" style="max-width:360px;text-align:center">
-    <div style="width:48px;height:48px;border-radius:14px;background:#fdecec;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:22px">↪</div>
+    <div style="width:52px;height:52px;border-radius:16px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+    </div>
     <div class="modal-title" style="font-size:18px;margin-bottom:8px">Выйти из аккаунта?</div>
     <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Несохранённые изменения в профиле сбросятся. Вы всегда сможете войти снова.</p>
     <div style="display:flex;gap:10px">
@@ -909,6 +989,8 @@ let currentProfile = null;
 let currentJobs = [];
 let state = {category:'all', district:'all', when:'all', age:'all', teenOnly:false, mine:false};
 let authMode = 'login';
+let payMode = 'fixed';
+let paySplit = 'per_person';
 
 const $ = id => document.getElementById(id);
 function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1069,6 +1151,57 @@ document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
 
 $('pPhoneCode').addEventListener('change', syncPhoneInput);
 $('pPhone').addEventListener('input', syncPhoneInput);
+
+/* Оплата, работники, город, контакты в форме заявки */
+function syncPayUI(){
+  const workers = $('oWorkers').value;
+  const workersText = workers === '4' ? '4+ чел.' : `${workers} чел.`;
+  const splitText = paySplit === 'per_person' ? 'на каждого' : 'на всех';
+
+  $('payAmountRow').style.display = payMode === 'negotiable' ? 'none' : 'grid';
+  $('paySplitToggle').style.display = payMode === 'negotiable' ? 'none' : 'grid';
+
+  const price = Number($('oPay').value || 0);
+  if(payMode === 'negotiable' || !price){
+    $('paySummary').textContent = `Итого: договорная · ${workersText}`;
+    return;
+  }
+  const unit = payMode === 'hourly' ? 'BYN/час' : payMode === 'daily' ? 'BYN/день' : 'BYN';
+  $('paySummary').textContent = `Итого: ${price} ${unit} · ${splitText} · ${workersText}`;
+}
+
+document.querySelectorAll('#payModes .pay-mode').forEach(btn => {
+  btn.addEventListener('click', () => {
+    payMode = btn.dataset.mode;
+    document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b === btn));
+    syncPayUI();
+  });
+});
+document.querySelectorAll('#paySplitToggle .split-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    paySplit = btn.dataset.split;
+    document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b === btn));
+    syncPayUI();
+  });
+});
+$('oPay').addEventListener('input', syncPayUI);
+$('oWorkers').addEventListener('change', syncPayUI);
+
+$('oDistrict').addEventListener('change', () => {
+  const custom = $('oDistrict').value === '__custom';
+  $('oDistrictCustom').style.display = custom ? 'block' : 'none';
+  if(custom) $('oDistrictCustom').focus();
+});
+
+$('oPhoneDigits').addEventListener('input', () => {
+  $('oPhoneDigits').value = $('oPhoneDigits').value.replace(/\D/g, '').slice(0, 12);
+});
+$('oTelegram').addEventListener('input', () => {
+  let v = $('oTelegram').value.replace(/\s+/g, '');
+  if(v && !v.startsWith('@')) v = '@' + v;
+  v = v.replace(/[^@a-zA-Z0-9_]/g, '').slice(0, 33);
+  $('oTelegram').value = v;
+});
 
 // ---------- OAuth ----------
 async function loginWithTelegram(){
@@ -1342,6 +1475,8 @@ function openOrderModal(){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы оставить заявку'); return; }
   $('orderMsg').innerHTML = '';
   $('oTeenHint').style.display = 'none';
+  $('oDistrictCustom').style.display = $('oDistrict').value === '__custom' ? 'block' : 'none';
+  syncPayUI();
   $('modalOrder').classList.add('open');
 }
 
@@ -1377,6 +1512,22 @@ $('orderForm').addEventListener('submit', async e => {
   const title = $('oTitle').value.trim();
   if(!title){ showMsg($('orderMsg'), 'Введите название'); return; }
 
+  const phoneDigits = $('oPhoneDigits').value.replace(/\D/g, '');
+  const tgHandle = $('oTelegram').value.trim();
+  if(phoneDigits && (phoneDigits.length < 7 || phoneDigits.length > 12)){
+    showMsg($('orderMsg'), 'Телефон должен содержать от 7 до 12 цифр');
+    return;
+  }
+  if(!phoneDigits && !tgHandle){
+    showMsg($('orderMsg'), 'Укажите телефон или личку Telegram');
+    return;
+  }
+
+  const districtSelect = $('oDistrict').value;
+  const district = districtSelect === '__custom'
+    ? ($('oDistrictCustom').value.trim() || 'Другое')
+    : districtSelect;
+
   const allowsTeens = Boolean($('oAllowsTeens').checked);
   const ageVal = $('oAge').value;
   let ageMin = null, ageMax = null;
@@ -1391,17 +1542,25 @@ $('orderForm').addEventListener('submit', async e => {
     ageMin = 14;
   }
 
-  const contact = $('oContact').value.trim();
-  if(contact){ await sb.from('profiles').update({ phone: contact }).eq('id', currentUser.id); }
+  const workersCount = Number($('oWorkers').value || 1);
+  const priceVal = payMode === 'negotiable' || !$('oPay').value ? null : Number($('oPay').value);
+  const payTag = `[pay:${payMode}:${workersCount}:${paySplit}]`;
+  const contactLine = [phoneDigits ? `+${phoneDigits}` : '', tgHandle].filter(Boolean).join(' · ');
+  const baseDesc = $('oDesc').value.trim();
+  const fullDesc = [payTag, contactLine ? `Контакт: ${contactLine}` : '', baseDesc].filter(Boolean).join('\n');
+
+  if(phoneDigits){
+    await sb.from('profiles').update({ phone: `+${phoneDigits}` }).eq('id', currentUser.id);
+  }
 
   const payload = {
     user_id: currentUser.id,
     title,
-    description: $('oDesc').value.trim(),
+    description: fullDesc,
     category: $('oCategory').value,
-    district: $('oDistrict').value,
-    price: $('oPay').value ? Number($('oPay').value) : null,
-    price_type: $('oPay').value ? 'fixed' : 'negotiable',
+    district,
+    price: priceVal,
+    price_type: priceVal ? payMode : 'negotiable',
     when_text: $('oWhen').value,
     age_min: ageMin,
     age_max: ageMax,
@@ -1415,12 +1574,37 @@ $('orderForm').addEventListener('submit', async e => {
   if(error){ showMsg($('orderMsg'), error.message); return; }
 
   $('orderForm').reset();
+  payMode = 'fixed';
+  paySplit = 'per_person';
+  document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === 'fixed'));
+  document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b.dataset.split === 'per_person'));
+  $('oDistrictCustom').style.display = 'none';
   $('oTeenHint').style.display = 'none';
+  syncPayUI();
   closeModal('order');
   showToast('Заявка отправлена на модерацию');
   await loadJobs();
   await renderAdmin();
 });
+
+function parseJobMeta(desc){
+  const text = desc || '';
+  const m = text.match(/^\[pay:(hourly|daily|fixed|negotiable):(\d+):(per_person|total)\]\n?/);
+  if(!m) return { mode:null, workers:1, split:'per_person', cleanDesc:text };
+  return {
+    mode: m[1],
+    workers: Number(m[2] || 1),
+    split: m[3],
+    cleanDesc: text.slice(m[0].length)
+  };
+}
+
+function formatJobPay(j, meta){
+  const mode = meta.mode || j.price_type || 'fixed';
+  if(mode === 'negotiable' || !j.price) return 'Договорная';
+  const suffix = mode === 'hourly' ? 'BYN/час' : mode === 'daily' ? 'BYN/день' : 'BYN';
+  return `${esc(j.price)} <small>${suffix}</small>`;
+}
 
 async function loadJobs(){
   const { data, error } = await sb.from('jobs')
@@ -1485,6 +1669,10 @@ function renderJobs(){
     list.innerHTML = filtered.map((j, idx) => {
       const age = ageLabel(j);
       const left = timeLeft(j);
+      const meta = parseJobMeta(j.description || '');
+      const workersBadge = meta.workers > 1
+        ? `${meta.workers === 4 ? '4+' : meta.workers} чел. · ${meta.split === 'per_person' ? 'на каждого' : 'на всех'}`
+        : null;
       return `
       <article class="job reveal ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 55, 260)}ms">
         <button class="job-report" onclick="reportJob('${j.id}')" title="Пожаловаться">⚑</button>
@@ -1493,15 +1681,16 @@ function renderJobs(){
           <span class="job-time">${esc(j.when_text || '')}</span>
         </div>
         <div class="job-title">${esc(j.title)}</div>
-        <div class="job-desc">${esc(j.description || '')}</div>
+        <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
         <div class="job-meta">
           <span>${esc(j.district || '')}</span>
+          ${workersBadge ? `<span>${workersBadge}</span>` : ''}
           ${age ? `<span class="age">${age}</span>` : ''}
           ${left ? `<span>${left}</span>` : ''}
           <span>Модерация пройдена</span>
         </div>
         <div class="job-foot">
-          <div class="job-pay">${j.price_type === 'negotiable' || !j.price ? 'Договорная' : esc(j.price) + ' <small>BYN</small>'}</div>
+          <div class="job-pay">${formatJobPay(j, meta)}</div>
           <button class="job-btn" onclick="respondJob('${j.id}')">Откликнуться</button>
         </div>
       </article>
@@ -1679,7 +1868,7 @@ async function renderAdmin(){
         <span class="badge ${j.status}">${j.status}</span>
       </div>
       <div class="meta">${esc(j.category || '')} · ${esc(j.district || '')} · ${esc(j.when_text || '')}${jobAllowsTeens(j) ? ' · 14–17 ок' : ''} · от ${esc(j.profiles?.name || '—')}</div>
-      <div class="meta">${esc(j.description || '')}</div>
+      <div class="meta">${esc(parseJobMeta(j.description || '').cleanDesc)}</div>
       <div style="display:flex;gap:8px;margin-top:8px">
         <button class="job-btn" onclick="adminSetStatus('${j.id}','open')">Одобрить</button>
         <button class="job-btn" onclick="adminSetStatus('${j.id}','rejected')">Отклонить</button>
@@ -1696,6 +1885,7 @@ window.adminSetStatus = async function(id, status){
 };
 
 (async function init(){
+  syncPayUI();
   observeReveals();
   const { data: { session } } = await sb.auth.getSession();
   await refreshUser();
