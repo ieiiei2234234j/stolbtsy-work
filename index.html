@@ -115,7 +115,7 @@ button{font-family:inherit;cursor:pointer}
 }
 
 /* FILTERS */
-.filters{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin:32px 0 0;box-shadow:var(--shadow)}
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin:32px 0 0;box-shadow:var(--shadow);transition:box-shadow .35s var(--ease)}
 .filters-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;gap:10px}
 .filters-head h2{font-family:'Unbounded',sans-serif;font-size:15px;font-weight:700;letter-spacing:-.02em}
 .reset{background:none;border:none;padding:0;font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-2);text-decoration:underline;text-underline-offset:3px}
@@ -135,8 +135,8 @@ button{font-family:inherit;cursor:pointer}
 .pill.teen-pill{border-color:rgba(255,106,0,.45);background:rgba(255,106,0,.07);color:var(--orange-deep)}
 .pill.teen-pill.active{background:var(--orange);color:#111;border-color:var(--orange)}
 
-/* JOBS */
-.jobs-head{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 16px}
+/* JOBS / TASKS */
+.jobs-head{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 16px;scroll-margin-top:76px}
 .jobs-head h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .jobs-head .meta{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase}
 .jobs{display:grid;gap:14px;grid-template-columns:1fr;transition:opacity .25s var(--ease)}
@@ -166,11 +166,23 @@ button{font-family:inherit;cursor:pointer}
   cursor:pointer;transition:.2s;flex-shrink:0;
 }
 .job-report:hover{border-color:#f5c2c2;background:#fdecec;color:#b42318}
-.report-alert{
-  margin:0 0 10px;padding:9px 11px;border-radius:11px;
-  background:#fdecec;border:1px solid #f5c2c2;color:#b42318;
-  font-size:12px;font-weight:700;line-height:1.4;
+.report-summary{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:0 0 10px;padding:8px 12px;border-radius:11px;
+  background:#fdecec;border:1px solid #f5c2c2;color:#b42318;font-size:12px;font-weight:700;
 }
+.report-toggle{
+  background:#fff;border:1px solid #f5c2c2;color:#b42318;border-radius:999px;
+  padding:3px 10px;font-size:11px;font-weight:800;
+}
+.report-items{
+  display:none;margin:-4px 0 10px;padding:8px 10px;border-radius:11px;
+  background:#fff7f7;border:1px solid #f5c2c2;font-size:12px;color:#5a1712;
+}
+.report-items.open{display:flex;flex-direction:column;gap:6px}
+.report-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;line-height:1.35}
+.report-who{font-weight:800;color:#b42318}
+.report-time{font-size:11px;color:#9a5a55}
 .empty{text-align:center;padding:36px 16px;border:1px dashed var(--line-2);border-radius:18px;color:var(--muted);font-size:14px;background:var(--surface)}
 
 /* TEEN / JUNIOR CALLOUTS */
@@ -475,7 +487,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="header-actions">
       <button class="btn-pill" id="btnProfile" style="display:none">Профиль</button>
       <button class="btn-pill" id="btnLogin">Войти</button>
-      <button class="btn-pill primary" onclick="openOrderModal()">Заявка</button>
+      <button class="btn-pill primary" onclick="openOrderModal()">Задача</button>
     </div>
   </div>
 </header>
@@ -486,10 +498,10 @@ button{font-family:inherit;cursor:pointer}
     <h1>Подработка <em>и мастера</em> в одном месте</h1>
     <p>Заказчики публикуют задачи, мастера откликаются. Фильтры по категории, городу, времени и оплате — без бесконечного листания чатов.</p>
     <a href="#jobsList" class="hero-cta">
-      Смотреть заявки
+      Смотреть задачи
       <span class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <div class="hero-meta">Бесплатно на старте · заявка за минуту · локально</div>
+    <div class="hero-meta">Бесплатно на старте · задача за минуту · локально</div>
   </section>
 
   <div class="marquee">
@@ -572,11 +584,11 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <div class="jobs-head reveal">
-      <h2>Заявки</h2>
-      <span class="meta" id="jobsCounter">0 заявок</span>
+      <h2>Задачи</h2>
+      <span class="meta" id="jobsCounter">0 задач</span>
     </div>
     <div class="jobs" id="jobsList"></div>
-    <div class="empty" id="emptyMsg" style="display:none">Пока нет заявок по этим фильтрам. Сбросьте фильтры или оставьте свою.</div>
+    <div class="empty" id="emptyMsg" style="display:none">Пока нет задач по этим фильтрам. Сбросьте фильтры или разместите свою.</div>
 
     <div class="how reveal">
       <div class="how-head">
@@ -586,8 +598,8 @@ button{font-family:inherit;cursor:pointer}
       <div class="how-grid">
         <div class="how-card reveal">
           <div class="how-num">1</div>
-          <b>Заказчик оставляет заявку</b>
-          <span>Что сделать, где, когда и сколько платит. Заявка проходит модерацию и попадает в ленту.</span>
+          <b>Заказчик размещает задачу</b>
+          <span>Что сделать, где, когда и сколько платит. Задача проходит проверку и попадает в ленту.</span>
         </div>
         <div class="how-card reveal">
           <div class="how-num">2</div>
@@ -605,15 +617,15 @@ button{font-family:inherit;cursor:pointer}
     <div class="cta reveal">
       <div>
         <h2>Нужны люди на сегодня?</h2>
-        <p>Оставьте заявку — исполнители из Столбцов и района увидят её сразу и откликнутся.</p>
+        <p>Разместите задачу — исполнители из Столбцов и района увидят её сразу и откликнутся.</p>
       </div>
-      <button class="btn-pill" onclick="openOrderModal()">Оставить заявку</button>
+      <button class="btn-pill" onclick="openOrderModal()">Разместить задачу</button>
     </div>
 
-    <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
+    <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАДАЧАМИ -->
     <div id="adminSection" class="admin-section" style="display:none">
       <div class="admin-head">
-        <div class="admin-title">Управление заявками (админ)</div>
+        <div class="admin-title">Управление задачами (админ)</div>
       </div>
       <div class="admin-tabs">
         <button type="button" class="ptab active" id="adminTabPending">На проверке (0)</button>
@@ -648,9 +660,9 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div>
         <h4>Разделы</h4>
-        <a href="#jobsList">Заявки</a>
-        <a href="#" onclick="openOrderModal();return false;">Оставить заявку</a>
-        <a href="#" onclick="openAuth();return false;">Ищу подработку</a>
+        <a href="#jobsList">Задачи</a>
+        <a href="#" onclick="openOrderModal();return false;">Разместить задачу</a>
+        <a href="#" onclick="handleMasterClick();return false;">Ищу подработку</a>
         <a href="#" onclick="openTerms();return false;">Условия</a>
       </div>
       <div>
@@ -667,10 +679,10 @@ button{font-family:inherit;cursor:pointer}
 </footer>
 
 <div class="floating">
-  <button class="float-btn primary" onclick="openOrderModal()" aria-label="Оставить заявку">
+  <button class="float-btn primary" onclick="openOrderModal()" aria-label="Разместить задачу">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
   </button>
-  <button class="float-btn" onclick="document.getElementById('jobsList').scrollIntoView({behavior:'smooth'})" aria-label="К заявкам">
+  <button class="float-btn" onclick="handleMasterClick()" aria-label="К задачам">
     <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
   </button>
 </div>
@@ -680,13 +692,13 @@ button{font-family:inherit;cursor:pointer}
   <button class="b-master" onclick="handleMasterClick()">Ищу подработку</button>
 </div>
 
-<!-- МОДАЛКА ЗАЯВКИ -->
+<!-- МОДАЛКА ЗАДАЧИ -->
 <div class="modal-bg" id="modalOrder">
   <div class="modal">
     <div class="modal-head">
       <div>
         <div class="modal-kicker">Для заказчика</div>
-        <div class="modal-title">Оставить заявку</div>
+        <div class="modal-title">Разместить задачу</div>
       </div>
       <button class="modal-x" onclick="closeModal('order')">×</button>
     </div>
@@ -798,10 +810,10 @@ button{font-family:inherit;cursor:pointer}
         </div>
       </div>
       <label class="check">
-        <input type="checkbox" id="oAllowsTeens"> <b>Можно 14–17 лет</b> — заявки с допуском подростков быстрее находят исполнителей на покос, курьерку, уборку и помощь по дому
+        <input type="checkbox" id="oAllowsTeens"> <b>Можно 14–17 лет</b> — задачи с допуском подростков быстрее находят исполнителей на покос, курьерку, уборку и помощь по дому
       </label>
       <div class="teen-banner" id="oTeenHint" style="display:none">
-        <b>Памятка для заказчика:</b> убедитесь, что задача безопасна для 14–17 лет. Заявка пройдёт модерацию; согласие родителей и условия работы фиксируются сторонами.
+        <b>Памятка для заказчика:</b> убедитесь, что задача безопасна для 14–17 лет. Задача пройдёт проверку; согласие родителей и условия работы фиксируются сторонами.
       </div>
 
       <div class="contact-grid">
@@ -822,11 +834,11 @@ button{font-family:inherit;cursor:pointer}
         <textarea id="oDesc" placeholder="Адрес, детали, что важно знать"></textarea>
       </div>
       <label class="check">
-        <input type="checkbox" id="oUrgent"> Срочная заявка — нужен человек сегодня (будет выделена)
+        <input type="checkbox" id="oUrgent"> Срочная задача — нужен человек сегодня (будет выделена)
       </label>
       <div id="orderMsg"></div>
-      <button class="btn-pill primary" type="submit" style="width:100%;padding:13px;font-size:14px">Опубликовать заявку</button>
-      <div class="modal-note">Заявка уйдёт на проверку модератору. После одобрения появится в ленте.</div>
+      <button class="btn-pill primary" type="submit" style="width:100%;padding:13px;font-size:14px">Опубликовать задачу</button>
+      <div class="modal-note">Задача уйдёт на проверку модератору. После одобрения появится в ленте.</div>
     </form>
   </div>
 </div>
@@ -911,7 +923,7 @@ button{font-family:inherit;cursor:pointer}
 
     <div class="profile-tab-list" id="profileTabs">
       <button class="ptab active" data-tab="edit" type="button">Настройки</button>
-      <button class="ptab" data-tab="jobs" type="button">Мои заявки</button>
+      <button class="ptab" data-tab="jobs" type="button">Мои задачи</button>
       <button class="ptab" data-tab="responses" type="button">Мои отклики</button>
       <button class="ptab" data-tab="incoming" type="button" id="tabIncomingBtn">Входящие</button>
     </div>
@@ -949,7 +961,7 @@ button{font-family:inherit;cursor:pointer}
             <button type="button" class="role-card" data-role="customer">
               <span class="rc-left">
                 <span class="rc-title">Ищу людей</span>
-                <span class="rc-sub">Создаёт заявки и выбирает исполнителей</span>
+                <span class="rc-sub">Создаёт задачи и выбирает исполнителей</span>
               </span>
               <span class="rc-dot"></span>
             </button>
@@ -963,7 +975,7 @@ button{font-family:inherit;cursor:pointer}
             <button type="button" class="role-card" data-role="both">
               <span class="rc-left">
                 <span class="rc-title">И то, и другое</span>
-                <span class="rc-sub">И публикует заявки, и берёт подработки</span>
+                <span class="rc-sub">И публикует задачи, и берёт подработки</span>
               </span>
               <span class="rc-dot"></span>
             </button>
@@ -1034,11 +1046,11 @@ button{font-family:inherit;cursor:pointer}
       <button class="modal-x" onclick="closeModal('terms')">×</button>
     </div>
     <div style="font-size:13px;color:var(--muted);line-height:1.65;display:flex;flex-direction:column;gap:10px">
-      <p><b>1. Общие положения.</b> Сайт «Столбцы Работа» является информационной площадкой для размещения и поиска разовых заданий и подработок. Сайт не является работодателем, кадровым агентством или посредником в трудовых отношениях.</p>
+      <p><b>1. Общие положения.</b> Сайт «Столбцы Работа» является информационной площадкой для размещения и поиска разовых задач и подработок. Сайт не является работодателем, кадровым агентством или посредником в трудовых отношениях.</p>
       <p><b>2. Ответственность.</b> Все договорённости о работе, оплате, сроках и условиях заключаются исключительно между Заказчиком и Исполнителем. Сайт не несёт ответственности за действия пользователей, невыполнение работ, неоплату, травмы, порчу имущества, конфликты и упущенную выгоду.</p>
       <p><b>3. Несовершеннолетние.</b> Использование сайта лицами 14–17 лет допускается при согласии родителей или законных представителей. Ответственность за безопасность, условия труда и законность привлечения несовершеннолетних полностью возлагается на Заказчика и/или законных представителей.</p>
-      <p><b>4. Модерация.</b> Сайт вправе отклонять, скрывать или удалять заявки, нарушающие законодательство или правила площадки, а также блокировать пользователей.</p>
-      <p><b>5. Персональные данные.</b> Пользователь даёт согласие на обработку указанных данных для отображения в профиле и заявках.</p>
+      <p><b>4. Модерация.</b> Сайт вправе отклонять, скрывать или удалять задачи, нарушающие законодательство или правила площадки, а также блокировать пользователей.</p>
+      <p><b>5. Персональные данные.</b> Пользователь даёт согласие на обработку указанных данных для отображения в профиле и задачах.</p>
       <p><b>6. Применимое право.</b> Соглашение регулируется законодательством Республики Беларусь.</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
@@ -1066,7 +1078,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ЗАЯВКИ -->
+<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ЗАДАЧИ -->
 <div class="modal-bg" id="modalDeleteJob" style="z-index:135">
   <div class="modal" style="max-width:360px;text-align:center">
     <div style="width:52px;height:52px;border-radius:16px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
@@ -1076,8 +1088,8 @@ button{font-family:inherit;cursor:pointer}
         <path d="M10 11v6M14 11v6"/>
       </svg>
     </div>
-    <div class="modal-title" style="font-size:18px;margin-bottom:8px">Удалить заявку?</div>
-    <p id="deleteJobText" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Заявка будет удалена навсегда вместе с историей.</p>
+    <div class="modal-title" style="font-size:18px;margin-bottom:8px">Удалить задачу?</div>
+    <p id="deleteJobText" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Задача будет удалена навсегда вместе с историей.</p>
     <div style="display:flex;gap:10px">
       <button type="button" class="btn-pill" id="btnDeleteJobCancel" style="flex:1;padding:12px">Отмена</button>
       <button type="button" class="btn-pill" id="btnDeleteJobConfirm" style="flex:1;padding:12px;background:#b42318;border-color:#b42318;color:#fff">Удалить</button>
@@ -1091,7 +1103,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="modal-head">
       <div>
         <div class="modal-kicker">Модерация</div>
-        <div class="modal-title" style="font-size:19px">Пожаловаться на заявку</div>
+        <div class="modal-title" style="font-size:19px">Пожаловаться на задачу</div>
       </div>
       <button class="modal-x" onclick="closeModal('report')">×</button>
     </div>
@@ -1109,7 +1121,7 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div class="field">
         <label>Комментарий (по желанию)</label>
-        <textarea id="rComment" maxlength="300" placeholder="Опишите коротко, что не так с заявкой"></textarea>
+        <textarea id="rComment" maxlength="300" placeholder="Опишите коротко, что не так с задачей"></textarea>
       </div>
       <div id="reportMsg"></div>
       <div style="display:flex;gap:10px">
@@ -1144,9 +1156,9 @@ const RESP_STATUS_RU = {
 };
 
 const ROLE_HINTS = {
-  customer: 'Создаёт заявки и выбирает исполнителей.',
+  customer: 'Создаёт задачи и выбирает исполнителей.',
   master: 'Откликается на задачи и зарабатывает.',
-  both: 'И публикует заявки, и берёт подработки.'
+  both: 'И публикует задачи, и берёт подработки.'
 };
 
 let currentUser = null;
@@ -1176,8 +1188,16 @@ document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click'
 function openTerms(){ $('modalTerms').classList.add('open'); }
 
 function handleMasterClick(){
-  if(currentUser){ openProfile(); switchProfileTab('edit'); }
-  else openAuth('register');
+  const target = document.querySelector('.jobs-head') || $('jobsList');
+  if(target){
+    target.scrollIntoView({ behavior:'smooth', block:'start' });
+    const filters = document.querySelector('.filters');
+    if(filters){
+      filters.style.boxShadow = '0 0 0 3px rgba(255,106,0,.35)';
+      setTimeout(() => { filters.style.boxShadow = ''; }, 900);
+    }
+  }
+  if(!currentUser) showToast('Войдите, чтобы откликаться на задачи');
 }
 
 /* Свечение за пальцем / курсором */
@@ -1316,7 +1336,7 @@ document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
 $('pPhoneCode').addEventListener('change', syncPhoneInput);
 $('pPhone').addEventListener('input', syncPhoneInput);
 
-/* Оплата, работники, город, контакты в форме заявки */
+/* Оплата, работники, город, контакты в форме задачи */
 function syncPayUI(){
   const workers = $('oWorkers').value;
   const workersText = workers === '4' ? '4+ чел.' : `${workers} чел.`;
@@ -1587,10 +1607,10 @@ $('btnLogoutConfirm').onclick = async () => {
   await refreshUser();
 };
 
-/* Удаление заявки (подтверждение) */
+/* Удаление задачи (подтверждение) */
 window.askDeleteJob = function(jobId, title){
   pendingDeleteJobId = jobId;
-  $('deleteJobText').textContent = `Заявка «${title || 'без названия'}» будет удалена навсегда.`;
+  $('deleteJobText').textContent = `Задача «${title || 'без названия'}» будет удалена навсегда.`;
   $('modalDeleteJob').classList.add('open');
 };
 $('btnDeleteJobCancel').onclick = () => {
@@ -1604,14 +1624,14 @@ $('btnDeleteJobConfirm').onclick = async () => {
   closeModal('deleteJob');
   const { error } = await sb.from('jobs').delete().eq('id', id);
   if(error){ showToast('Не удалось удалить: ' + error.message); return; }
-  showToast('Заявка удалена');
+  showToast('Задача удалена');
   await loadJobs();
   await renderAdmin();
   if($('pane-jobs').style.display === 'block') await renderMyJobs();
   if($('pane-incoming').style.display === 'block') await renderIncoming();
 };
 
-/* Жалоба на заявку (отдельное окно с причиной и комментарием) */
+/* Жалоба на задачу (отдельное окно + накопление жалоб) */
 window.openReportModal = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; }
   pendingReportJobId = jobId;
@@ -1623,14 +1643,31 @@ window.openReportModal = function(jobId){
 
 $('reportForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if(!pendingReportJobId) return;
+  if(!pendingReportJobId || !currentUser) return;
   const reason = $('rReason').value;
   const comment = $('rComment').value.trim();
   const fullReason = comment ? `${reason} — ${comment}` : reason;
 
-  const { data: job } = await sb.from('jobs').select('description').eq('id', pendingReportJobId).single();
-  const base = (job?.description || '').replace(/\n?\[жалоба:.*\]$/m, '');
-  const updatedDesc = `${base}\n[жалоба:${fullReason}]`;
+  const { data: job, error: fetchErr } = await sb.from('jobs').select('description').eq('id', pendingReportJobId).single();
+  if(fetchErr){ showMsg($('reportMsg'), fetchErr.message); return; }
+
+  const rawDesc = job?.description || '';
+  const meta = parseJobMeta(rawDesc);
+  const whoName = currentProfile?.name || currentUser.email || 'Пользователь';
+  const entry = {
+    uid: currentUser.id,
+    name: whoName,
+    text: fullReason,
+    at: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })
+  };
+
+  const nextItems = meta.reports.filter(item => item.uid !== currentUser.id);
+  nextItems.push(entry);
+
+  const baseClean = rawDesc
+    .replace(/\n?\[жалобы:.*\]/g, '')
+    .replace(/\n?\[жалоба:.*\]/g, '');
+  const updatedDesc = `${baseClean}\n[жалобы:${JSON.stringify({ items: nextItems })}]`;
 
   const { error } = await sb.from('jobs').update({ reported: true, description: updatedDesc }).eq('id', pendingReportJobId);
   if(error){ showMsg($('reportMsg'), error.message); return; }
@@ -1641,6 +1678,11 @@ $('reportForm').addEventListener('submit', async e => {
   await loadJobs();
   await renderAdmin();
 });
+
+window.toggleReports = function(id){
+  const el = $('rep-' + id);
+  if(el) el.classList.toggle('open');
+};
 
 async function refreshUser(){
   const { data: { user } } = await sb.auth.getUser();
@@ -1696,9 +1738,9 @@ async function updateIncomingCounter(){
     : 'Входящие';
 }
 
-// ---------- ЗАЯВКИ ----------
+// ---------- ЗАДАЧИ ----------
 function openOrderModal(){
-  if(!currentUser){ openAuth(); showToast('Войдите, чтобы оставить заявку'); return; }
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы разместить задачу'); return; }
   $('orderMsg').innerHTML = '';
   $('oTeenHint').style.display = 'none';
   $('oDistrictCustom').style.display = $('oDistrict').value === '__custom' ? 'block' : 'none';
@@ -1804,14 +1846,16 @@ $('orderForm').addEventListener('submit', async e => {
   $('oTeenHint').style.display = 'none';
   syncPayUI();
   closeModal('order');
-  showToast('Заявка отправлена на проверку');
+  showToast('Задача отправлена на проверку');
   await loadJobs();
   await renderAdmin();
 });
 
 function parseJobMeta(desc){
   let text = desc || '';
-  let mode = null, workers = 1, split = 'per_person', reason = null, reportReason = null;
+  let mode = null, workers = 1, split = 'per_person', reason = null;
+  const reports = [];
+
   const m = text.match(/^\[pay:(hourly|daily|fixed|negotiable):(\d+):(per_person|total)\]\n?/);
   if(m){
     mode = m[1];
@@ -1824,12 +1868,26 @@ function parseJobMeta(desc){
     reason = rm[1].trim();
     text = text.replace(/\n?\[причина:.*\]/, '');
   }
-  const rep = text.match(/\n?\[жалоба:(.*)\]/);
-  if(rep){
-    reportReason = rep[1].trim();
+  const repJson = text.match(/\n?\[жалобы:(.*)\]/);
+  if(repJson){
+    try{
+      const parsed = JSON.parse(repJson[1]);
+      if(Array.isArray(parsed.items)) reports.push(...parsed.items);
+    }catch(_){}
+    text = text.replace(/\n?\[жалобы:.*\]/, '');
+  }
+  const repLegacy = text.match(/\n?\[жалоба:(.*)\]/);
+  if(repLegacy){
+    reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' });
     text = text.replace(/\n?\[жалоба:.*\]/, '');
   }
-  return { mode, workers, split, reason, reportReason, cleanDesc: text.trim() };
+
+  return {
+    mode, workers, split, reason,
+    reports,
+    reportReason: reports.length ? reports[reports.length - 1].text : null,
+    cleanDesc: text.trim()
+  };
 }
 
 function formatJobPay(j, meta){
@@ -1885,6 +1943,13 @@ function timeLeft(j){
   return `осталось ${h}ч ${m}м`;
 }
 
+function pluralTasks(n){
+  const mod10 = n % 10, mod100 = n % 100;
+  if(mod10 === 1 && mod100 !== 11) return 'задача';
+  if(mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'задачи';
+  return 'задач';
+}
+
 function renderJobs(){
   const list = $('jobsList');
   list.classList.add('swapping');
@@ -1922,7 +1987,7 @@ function renderJobs(){
           <span class="job-cat">${esc(j.category || '')}</span>
           <div style="display:flex;align-items:center;gap:8px">
             <span class="job-time">${esc(j.when_text || '')}</span>
-            <button class="job-report" type="button" onclick="openReportModal('${j.id}')" title="Пожаловаться на заявку">⚑ Жалоба</button>
+            <button class="job-report" type="button" onclick="openReportModal('${j.id}')" title="Пожаловаться на задачу">⚑ Жалоба</button>
           </div>
         </div>
         <div class="job-title">${esc(j.title)}</div>
@@ -1943,7 +2008,7 @@ function renderJobs(){
     }).join('');
 
     const n = filtered.length;
-    $('jobsCounter').textContent = `${n} ${n===1?'заявка':n<5?'заявки':'заявок'}`;
+    $('jobsCounter').textContent = `${n} ${pluralTasks(n)}`;
     $('emptyMsg').style.display = n === 0 ? 'block' : 'none';
     observeReveals();
     requestAnimationFrame(() => list.classList.remove('swapping'));
@@ -2013,12 +2078,12 @@ window.respondJob = async function(jobId){
   showToast('Отклик отправлен');
 };
 
-// ---------- МОИ ЗАЯВКИ ----------
+// ---------- МОИ ЗАДАЧИ ----------
 async function renderMyJobs(){
   if(!currentUser) return;
   const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
   const el = $('pane-jobs');
-  if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок</p>'; return; }
+  if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет задач</p>'; return; }
   el.innerHTML = data.map(j => {
     const meta = parseJobMeta(j.description || '');
     const stText = JOB_STATUS_RU[j.status] || j.status;
@@ -2042,7 +2107,7 @@ async function renderMyJobs(){
 window.closeMyJob = async function(jobId){
   const { error } = await sb.from('jobs').update({ status:'done' }).eq('id', jobId);
   if(error){ showToast(error.message); return; }
-  showToast('Заявка завершена');
+  showToast('Задача завершена');
   await renderMyJobs();
   await loadJobs();
   await renderAdmin();
@@ -2062,7 +2127,7 @@ async function renderMyResponses(){
     return `
       <div class="list-item">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h4>${esc(r.jobs?.title || 'Заявка')}</h4>
+          <h4>${esc(r.jobs?.title || 'Задача')}</h4>
           <span class="badge ${r.status}">${esc(stText)}</span>
         </div>
         <div class="inc-msg">${esc(r.message || '')}</div>
@@ -2080,14 +2145,14 @@ async function renderIncoming(){
   const { data: myJobs } = await sb.from('jobs').select('id, title, category, district').eq('user_id', currentUser.id).order('created_at', { ascending:false });
   const ids = (myJobs || []).map(j => j.id);
   const el = $('pane-incoming');
-  if(!ids.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок, на которые могут откликнуться.</p>'; return; }
+  if(!ids.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет задач, на которые могут откликнуться.</p>'; return; }
 
   const { data } = await sb.from('responses')
     .select('*, profiles(name, phone, age, district, bio, categories, teen_parent_consent), jobs(title)')
     .in('job_id', ids)
     .order('created_at', { ascending: false });
 
-  if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">Пока нет откликов на ваши заявки.</p>'; return; }
+  if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">Пока нет откликов на ваши задачи.</p>'; return; }
 
   const grouped = {};
   (data || []).forEach(r => {
@@ -2163,7 +2228,7 @@ window.decideResponse = async function(id, status){
   await renderIncoming();
 };
 
-// ---------- АДМИНКА (ПОЛНАЯ ИНФОРМАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ) ----------
+// ---------- АДМИНКА (ПОЛНАЯ ИНФОРМАЦИЯ + СВОДКА ЖАЛОБ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ) ----------
 $('adminTabPending').onclick = () => { adminTab = 'pending'; renderAdmin(); };
 $('adminTabActive').onclick = () => { adminTab = 'active'; renderAdmin(); };
 
@@ -2187,7 +2252,7 @@ async function renderAdmin(){
 
   const list = adminTab === 'pending' ? pList : aList;
   if(!list.length){
-    $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`;
+    $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет задач на проверке' : 'Нет действующих задач'}</div>`;
     return;
   }
 
@@ -2199,20 +2264,35 @@ async function renderAdmin(){
     const expiresStr = j.expires_at ? new Date(j.expires_at).toLocaleString('ru-RU') : 'Без срока';
     const ageStr = ageLabel(j) || 'Не важно';
 
+    const hasReports = j.reported || meta.reports.length > 0;
+    const repCount = meta.reports.length || (j.reported ? 1 : 0);
+    const repRows = meta.reports.length
+      ? meta.reports.slice().reverse().map(r => `
+          <div class="report-row">
+            <div><span class="report-who">${esc(r.name || 'Пользователь')}</span>: ${esc(r.text || '')}</div>
+            ${r.at ? `<span class="report-time">${esc(r.at)}</span>` : ''}
+          </div>
+        `).join('')
+      : `<div class="report-row"><div>Причина не указана</div></div>`;
+
     return `
       <div class="admin-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
           <h4 style="font-size:17px;font-weight:800">${esc(j.title)}</h4>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${j.reported || meta.reportReason ? '<span class="badge reported">Жалоба</span>' : ''}
+            ${hasReports ? `<span class="badge reported">Жалоб: ${repCount}</span>` : ''}
             ${j.is_urgent ? '<span class="badge urgent">Срочно</span>' : ''}
             ${jobAllowsTeens(j) ? '<span class="badge-junior">14–17 ок</span>' : ''}
             <span class="badge ${j.status}">${esc(stText)}</span>
           </div>
         </div>
 
-        ${j.reported || meta.reportReason
-          ? `<div class="report-alert">Жалоба: ${esc(meta.reportReason || 'причина не указана')}</div>`
+        ${hasReports
+          ? `<div class="report-summary">
+               <span>Жалоб: ${repCount} · последняя: ${esc(meta.reportReason || 'не указана')}</span>
+               <button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Кто пожаловался</button>
+             </div>
+             <div class="report-items" id="rep-${j.id}">${repRows}</div>`
           : ''}
 
         <div class="admin-grid">
@@ -2252,7 +2332,7 @@ async function renderAdmin(){
 window.adminSetStatus = async function(id, status){
   const { error } = await sb.from('jobs').update({ status }).eq('id', id);
   if(error){ showToast(error.message); return; }
-  showToast(status === 'open' ? 'Заявка одобрена' : status === 'done' ? 'Снята с публикации' : 'Статус обновлён');
+  showToast(status === 'open' ? 'Задача одобрена' : status === 'done' ? 'Снята с публикации' : 'Статус обновлён');
   await renderAdmin();
   await loadJobs();
 };
@@ -2265,7 +2345,7 @@ window.adminRejectJob = async function(id){
   const updatedDesc = reason.trim() ? `${base}\n[причина:${reason.trim()}]` : base;
   const { error } = await sb.from('jobs').update({ status:'rejected', description: updatedDesc }).eq('id', id);
   if(error){ showToast(error.message); return; }
-  showToast('Заявка отклонена');
+  showToast('Задача отклонена');
   await renderAdmin();
   await loadJobs();
 };
