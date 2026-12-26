@@ -9,30 +9,16 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#F7F6F3;
-  --bg-2:#EFEDE8;
-  --surface:#FFFFFF;
-  --surface-2:#FAF9F6;
-  --line:#E6E2DC;
-  --line-2:#D7D2CA;
-  --text:#111111;
-  --muted:#6B6B6B;
-  --muted-2:#9A9A9A;
-  --orange:#FF6A00;
-  --orange-deep:#E65A00;
-  --orange-ink:#111111;
-  --orange-glow:0 10px 36px rgba(255,106,0,.28);
+  --bg:#F7F6F3;--bg-2:#EFEDE8;--surface:#FFFFFF;--surface-2:#FAF9F6;
+  --line:#E6E2DC;--line-2:#D7D2CA;--text:#111111;--muted:#6B6B6B;--muted-2:#9A9A9A;
+  --orange:#FF6A00;--orange-deep:#E65A00;--orange-glow:0 10px 36px rgba(255,106,0,.28);
   --shadow:0 10px 30px rgba(17,17,17,.06);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{
-  font-family:'Inter',sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.5;
-  padding-bottom:88px;
-  overflow-x:hidden;
+  font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.5;
+  padding-bottom:88px;overflow-x:hidden;
   background-image:
     radial-gradient(700px 400px at 80% 0%, rgba(255,106,0,.08), transparent 60%),
     radial-gradient(500px 300px at 10% 20%, rgba(0,120,255,.04), transparent 60%);
@@ -177,6 +163,12 @@ button{font-family:inherit;cursor:pointer}
 .tab{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:700;cursor:pointer}
 .tab.active{background:var(--orange);border-color:var(--orange);color:#111}
 
+.oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:14px;font-weight:700;transition:.2s;margin-bottom:8px}
+.oauth-btn:hover{border-color:var(--orange);color:var(--orange-deep)}
+.oauth-btn svg{width:20px;height:20px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted-2);font-size:11px;margin:12px 0;text-transform:uppercase;letter-spacing:.1em}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+
 .profile-tab-list{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
 .ptab{padding:7px 12px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:600;cursor:pointer}
 .ptab.active{background:#111;color:#fff;border-color:#111}
@@ -189,7 +181,6 @@ button{font-family:inherit;cursor:pointer}
 .badge.in_progress{background:#e8f0fe;color:#1a56db}
 .badge.done{background:#f0f0f0;color:#555}
 .badge.rejected{background:#fdecec;color:#b42318}
-
 .admin-title{margin:36px 0 12px;font-size:20px;font-weight:800}
 @media(max-width:720px){
   .hero{padding:40px 0 24px}
@@ -358,7 +349,7 @@ button{font-family:inherit;cursor:pointer}
         <h4>Разделы</h4>
         <a href="#jobsList">Заявки</a>
         <a href="#" onclick="openOrderModal();return false;">Оставить заявку</a>
-        <a href="#" onclick="openAuth('register');return false;">Стать мастером</a>
+        <a href="#" onclick="openAuth();return false;">Стать мастером</a>
       </div>
       <div>
         <h4>Связь</h4>
@@ -384,7 +375,7 @@ button{font-family:inherit;cursor:pointer}
 
 <div class="bottom">
   <button class="b-order" onclick="openOrderModal()">Нужны люди</button>
-  <button class="b-master" onclick="openAuth('register')">Ищу подработку</button>
+  <button class="b-master" onclick="openAuth()">Ищу подработку</button>
 </div>
 
 <!-- МОДАЛКА ЗАЯВКИ -->
@@ -457,16 +448,28 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- МОДАЛКА АВТОРИЗАЦИИ -->
+<!-- МОДАЛКА ВХОДА -->
 <div class="modal-bg" id="modalAuth">
   <div class="modal">
     <div class="modal-head">
       <div>
-        <div class="modal-kicker" id="authKicker">Вход</div>
-        <div class="modal-title" id="authTitle">Войти в аккаунт</div>
+        <div class="modal-kicker">Быстрый вход</div>
+        <div class="modal-title">Войти в аккаунт</div>
       </div>
       <button class="modal-x" onclick="closeModal('auth')">×</button>
     </div>
+
+    <button class="oauth-btn" onclick="loginWithTelegram()">
+      <svg viewBox="0 0 24 24" fill="#229ED9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+      Войти через Telegram
+    </button>
+
+    <button class="oauth-btn" onclick="loginWithGoogle()">
+      <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Войти через Google
+    </button>
+
+    <div class="divider">или по email</div>
 
     <div class="tabs">
       <button class="tab active" id="tabLogin" type="button">Вход</button>
@@ -489,17 +492,6 @@ button{font-family:inherit;cursor:pointer}
       <div id="authMsg"></div>
       <button class="btn-pill primary" type="submit" id="authSubmit" style="width:100%;padding:13px;font-size:14px">Войти</button>
     </form>
-
-    <div class="modal-success" id="authSuccess">
-      <b>Проверьте почту</b>
-      <span>Мы отправили код подтверждения на ваш email. Введите его ниже.</span>
-      <div class="field" style="margin-top:14px;text-align:left">
-        <label>Код из письма</label>
-        <input type="text" id="otpCode" placeholder="6 цифр" maxlength="10">
-      </div>
-      <button class="btn-pill primary" id="verifyBtn" type="button" style="width:100%;padding:13px;font-size:14px;margin-top:8px">Подтвердить</button>
-      <div id="otpMsg"></div>
-    </div>
   </div>
 </div>
 
@@ -587,22 +579,36 @@ function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&am
 function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`; if(ok) setTimeout(()=>el.innerHTML='', 4000); }
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2400); }
 
-// ---------- МОДАЛКИ ----------
 function closeModal(type){
   const map = { order:'modalOrder', auth:'modalAuth', profile:'modalProfile' };
   $(map[type]).classList.remove('open');
 }
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => { if(e.target === bg) bg.classList.remove('open'); }));
 
-// ---------- АВТОРИЗАЦИЯ ----------
-$('btnLogin').onclick = () => openAuth('login');
+// ---------- OAuth ----------
+async function loginWithTelegram(){
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'custom:telegram',
+    options: { redirectTo: window.location.origin }
+  });
+  if(error) showToast(error.message);
+}
+
+async function loginWithGoogle(){
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin }
+  });
+  if(error) showToast(error.message);
+}
+
+// ---------- ВХОД ПО EMAIL ----------
+$('btnLogin').onclick = () => openAuth();
 $('tabLogin').onclick = () => setAuthMode('login');
 $('tabRegister').onclick = () => setAuthMode('register');
 
-function openAuth(mode){
+function openAuth(mode='login'){
   $('modalAuth').classList.add('open');
-  $('authSuccess').classList.remove('show');
-  $('authForm').style.display = 'flex';
   $('authMsg').innerHTML = '';
   setAuthMode(mode);
 }
@@ -611,8 +617,6 @@ function setAuthMode(mode){
   authMode = mode;
   const isReg = mode === 'register';
   $('nameField').style.display = isReg ? 'block' : 'none';
-  $('authTitle').textContent = isReg ? 'Регистрация' : 'Войти в аккаунт';
-  $('authKicker').textContent = isReg ? 'Новый аккаунт' : 'Вход';
   $('authSubmit').textContent = isReg ? 'Зарегистрироваться' : 'Войти';
   $('tabLogin').classList.toggle('active', !isReg);
   $('tabRegister').classList.toggle('active', isReg);
@@ -629,19 +633,10 @@ $('authForm').addEventListener('submit', async e => {
 
   try{
     if(authMode === 'register'){
-      const { data, error } = await sb.auth.signUp({
-        email, password,
-        options: { data: { name } }
-      });
+      const { error } = await sb.auth.signUp({ email, password, options: { data: { name } } });
       if(error) throw error;
-
-      // Если включено подтверждение email — сессии не будет
-      if(!data.session){
-        $('authForm').style.display = 'none';
-        $('authSuccess').classList.add('show');
-        showToast('Код подтверждения отправлен на почту');
-        return;
-      }
+      const { error: e2 } = await sb.auth.signInWithPassword({ email, password });
+      if(e2) throw e2;
       await refreshUser();
       closeModal('auth');
       showToast('Регистрация успешна');
@@ -658,25 +653,6 @@ $('authForm').addEventListener('submit', async e => {
     $('authSubmit').disabled = false;
   }
 });
-
-$('verifyBtn').onclick = async () => {
-  const email = $('authEmail').value.trim();
-  const token = $('otpCode').value.trim();
-  if(!token){ showMsg($('otpMsg'), 'Введите код'); return; }
-
-  $('verifyBtn').disabled = true;
-  try{
-    const { error } = await sb.auth.verifyOtp({ email, token, type: 'signup' });
-    if(error) throw error;
-    await refreshUser();
-    closeModal('auth');
-    showToast('Почта подтверждена');
-  }catch(err){
-    showMsg($('otpMsg'), err.message || 'Неверный код');
-  }finally{
-    $('verifyBtn').disabled = false;
-  }
-};
 
 // ---------- ПРОФИЛЬ ----------
 $('btnProfile').onclick = () => openProfile();
@@ -752,14 +728,10 @@ async function refreshUser(){
 }
 
 function updateHeader(){
-  if(currentUser && currentProfile){
+  if(currentUser){
     $('btnLogin').style.display = 'none';
     $('btnProfile').style.display = 'inline-block';
-    $('btnProfile').textContent = currentProfile.is_admin ? 'Админ' : (currentProfile.name || 'Профиль');
-  } else if(currentUser){
-    $('btnLogin').style.display = 'none';
-    $('btnProfile').style.display = 'inline-block';
-    $('btnProfile').textContent = 'Профиль';
+    $('btnProfile').textContent = currentProfile?.is_admin ? 'Админ' : (currentProfile?.name || 'Профиль');
   } else {
     $('btnLogin').style.display = 'inline-block';
     $('btnProfile').style.display = 'none';
@@ -768,12 +740,7 @@ function updateHeader(){
 
 // ---------- ЗАЯВКИ ----------
 function openOrderModal(){
-  if(!currentUser){ openAuth('login'); showToast('Войдите, чтобы оставить заявку'); return; }
-  // Проверка подтверждения почты
-  if(!currentUser.email_confirmed_at){
-    showToast('Подтвердите почту, чтобы публиковать заявки');
-    return;
-  }
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы оставить заявку'); return; }
   $('orderMsg').innerHTML = '';
   $('modalOrder').classList.add('open');
 }
@@ -781,12 +748,14 @@ function openOrderModal(){
 $('orderForm').addEventListener('submit', async e => {
   e.preventDefault();
   if(!currentUser) return;
-  if(!currentUser.email_confirmed_at){ showToast('Подтвердите почту'); return; }
-
   const title = $('oTitle').value.trim();
   if(!title){ showMsg($('orderMsg'), 'Введите название'); return; }
 
   const contact = $('oContact').value.trim();
+  if(contact){
+    await sb.from('profiles').update({ phone: contact }).eq('id', currentUser.id);
+  }
+
   const payload = {
     user_id: currentUser.id,
     title,
@@ -796,14 +765,8 @@ $('orderForm').addEventListener('submit', async e => {
     price: $('oPay').value ? Number($('oPay').value) : null,
     price_type: $('oPay').value ? 'fixed' : 'negotiable',
     when_text: $('oWhen').value,
-    contact: contact,
     status: 'pending'
   };
-
-  // contact пишем в profile.phone при необходимости
-  if(contact){
-    await sb.from('profiles').update({ phone: contact }).eq('id', currentUser.id);
-  }
 
   const { error } = await sb.from('jobs').insert(payload);
   if(error){ showMsg($('orderMsg'), error.message); return; }
@@ -881,8 +844,7 @@ function resetFilters(){
 }
 
 window.respondJob = async function(jobId){
-  if(!currentUser){ openAuth('login'); return; }
-  if(!currentUser.email_confirmed_at){ showToast('Подтвердите почту'); return; }
+  if(!currentUser){ openAuth(); return; }
   const message = prompt('Сообщение заказчику:');
   if(message === null) return;
   const { error } = await sb.from('responses').insert({
@@ -899,7 +861,6 @@ window.respondJob = async function(jobId){
   showToast('Отклик отправлен');
 };
 
-// ---------- МОИ ЗАЯВКИ ----------
 async function renderMyJobs(){
   if(!currentUser) return;
   const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
@@ -916,7 +877,6 @@ async function renderMyJobs(){
   `).join('');
 }
 
-// ---------- МОИ ОТКЛИКИ ----------
 async function renderMyResponses(){
   if(!currentUser) return;
   const { data } = await sb.from('responses')
@@ -936,7 +896,6 @@ async function renderMyResponses(){
   `).join('');
 }
 
-// ---------- ВХОДЯЩИЕ ----------
 async function renderIncoming(){
   if(!currentUser) return;
   const { data: myJobs } = await sb.from('jobs').select('id, title').eq('user_id', currentUser.id);
@@ -973,7 +932,6 @@ window.decideResponse = async function(id, status){
   await renderIncoming();
 };
 
-// ---------- АДМИНКА ----------
 async function renderAdmin(){
   const isAdmin = currentProfile?.is_admin;
   $('adminSection').style.display = isAdmin ? 'block' : 'none';
@@ -1009,7 +967,6 @@ window.adminSetStatus = async function(id, status){
   await loadJobs();
 };
 
-// ---------- СТАРТ ----------
 (async function init(){
   await refreshUser();
   sb.auth.onAuthStateChange(async () => { await refreshUser(); });
