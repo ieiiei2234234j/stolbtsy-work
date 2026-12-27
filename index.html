@@ -1859,6 +1859,7 @@ function openProfile(){
   $('profileJuniorBadge').innerHTML = renderJuniorBadge(p);
   syncProfileTeenUI(p.age, p.teen_parent_consent);
   syncTelegramProfileUI(p);
+    subscribeTelegramRealtime();
   $('profileMsg').innerHTML = '';
 
   const saveBtn = $('btnSaveProfile');
