@@ -2390,6 +2390,36 @@ function resetFilters(){
 }
 
 /* ОТКЛИК */
+  window.revealContactAndRespond = async function(jobId){
+  if(!currentUser){
+    openAuth();
+    showToast('Войдите, чтобы увидеть контакт и откликнуться');
+    return;
+  }
+
+  const job = currentJobs.find(j => String(j.id) === String(jobId));
+  const meta = parseJobMeta(job?.description || '');
+  const contactText = meta.contact || (job?.profiles?.phone ? `Тел.: ${job.profiles.phone}` : 'Контакт не указан');
+
+  const { error } = await sb.from('responses').insert({
+    job_id: jobId,
+    master_id: currentUser.id,
+    message: 'Открыл контакт для связи',
+    status: 'sent'
+  });
+  if(error && error.code !== '23505') console.error(error);
+
+  const box = $('contact-box-' + jobId);
+  if(box){
+    const telMatch = contactText.match(/\+?\d[\d\s\-()]{6,}/);
+    const telHref = telMatch ? `tel:${telMatch[0].replace(/[^\d+]/g, '')}` : '';
+    box.innerHTML = telHref
+      ? `<span>Контакт: ${esc(contactText)}</span><a class="contact-chip" href="${esc(telHref)}">Позвонить</a>`
+      : `<span>Контакт: ${esc(contactText)}</span>`;
+    box.style.display = 'flex';
+  }
+  showToast('Контакт открыт, отклик зафиксирован');
+};
 window.respondJob = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы откликаться на заявки'); return; }
   pendingRespondJobId = jobId;
