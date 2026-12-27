@@ -503,6 +503,13 @@ button{font-family:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
   .reveal,.modal,.modal-bg,.pane-anim,.finger-glow{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important;filter:none !important}
 }
+  .install-banner{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:14px 16px;margin:20px 0 0;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow);
+}
+.install-banner b{font-size:14px;display:block;margin-bottom:2px}
+.install-banner span{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -672,7 +679,16 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <button class="btn-pill" onclick="openOrderModal()">Разместить заявку</button>
     </div>
+  </div>
+  <div class="install-banner reveal" id="installBanner" style="display:none">
+    <div>
+      <b>Установить как приложение</b>
+      <span>Быстрый доступ к заявкам прямо с экрана «Домой» и уведомления</span>
+    </div>
+    <button type="button" class="btn-pill primary" id="btnInstallApp">Добавить</button>
+  </div>
 
+  <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
     <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
     <div id="adminSection" class="admin-section" style="display:none">
       <div class="admin-head">
@@ -724,7 +740,6 @@ button{font-family:inherit;cursor:pointer}
     </div>
     <div class="footer-bottom">
       <span>© Столбцы Работа 2026</span>
-      <span>Сделано в Столбцах</span>
     </div>
   </div>
 </footer>
@@ -1247,7 +1262,29 @@ button{font-family:inherit;cursor:pointer}
     </form>
   </div>
 </div>
-
+<div class="modal-bg" id="modalInstall">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Установка PWA</div>
+        <div class="modal-title" style="font-size:18px">На экран «Домой»</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('install')">×</button>
+    </div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:8px">
+      <p><b>На iPhone (Safari):</b></p>
+      <p>1. Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) внизу экрана.</p>
+      <p>2. Пролистайте ниже и выберите <b>«На экран «Домой»»</b>.</p>
+      <p>3. Нажмите <b>«Добавить»</b> в правом верхнем углу.</p>
+      <p style="margin-top:6px"><b>На Android (Chrome):</b></p>
+      <p>1. Нажмите три точки в правом верхнем углу браузера.</p>
+      <p>2. Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</p>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="btn-pill primary" onclick="closeModal('install')">Понятно</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1301,7 +1338,7 @@ function closeModal(type){
   const map = {
     order:'modalOrder', auth:'modalAuth', profile:'modalProfile',
     terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob',
-    report:'modalReport', respond:'modalRespond'
+    report:'modalReport', respond:'modalRespond', install:'modalInstall'
   };
   $(map[type]).classList.remove('open');
 }
@@ -2716,7 +2753,29 @@ window.adminRejectJob = async function(id){
   await renderAdmin();
   await loadJobs();
 };
+let deferredInstallPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
+if(!isStandalone){
+  $('installBanner').style.display = 'flex';
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  $('installBanner').style.display = 'flex';
+});
+
+$('btnInstallApp').addEventListener('click', async () => {
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if(outcome === 'accepted') $('installBanner').style.display = 'none';
+    return;
+  }
+  $('modalInstall').classList.add('open');
+});
 (async function init(){
   registerPwa();
   syncPayUI();
