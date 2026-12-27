@@ -80,13 +80,8 @@ button{font-family:inherit;cursor:pointer}
   background:linear-gradient(135deg,#111 0%, #ff8a3d 55%, var(--orange) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.hero p{
-  margin:0 auto;max-width:440px;
-  font-size:13px;line-height:1.5;color:var(--muted);padding:0 12px;
-}
-@media(min-width:720px){
-  .hero p{font-size:14px;max-width:500px}
-}
+.hero p{margin:0 auto;max-width:440px;font-size:13px;line-height:1.5;color:var(--muted);padding:0 12px}
+@media(min-width:720px){.hero p{font-size:14px;max-width:500px}}
 .hero-cta{display:inline-flex;align-items:center;gap:12px;margin-top:26px;background:var(--orange);color:#111;border:none;padding:15px 24px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:var(--orange-glow);transition:transform .25s var(--ease),background .2s,color .2s}
 .hero-cta:hover{background:#111;color:#fff;transform:translateY(-2px)}
 .hero-cta:active{transform:scale(.97)}
@@ -101,22 +96,18 @@ button{font-family:inherit;cursor:pointer}
 .marquee-track span::after{content:'·';margin-left:28px;color:var(--orange)}
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* Очень плавное выплывание при скролле */
+/* Плавное выплывание при скролле */
 .reveal{
   opacity:0;
-  transform:translate3d(0,30px,0) scale(.985);
-  filter:blur(4px);
+  transform:translate3d(0,24px,0) scale(.985);
+  filter:blur(3px);
   transition:
-    opacity .85s cubic-bezier(.16,1,.3,1),
-    transform .85s cubic-bezier(.16,1,.3,1),
-    filter .85s cubic-bezier(.16,1,.3,1);
+    opacity .7s cubic-bezier(.16,1,.3,1),
+    transform .7s cubic-bezier(.16,1,.3,1),
+    filter .7s cubic-bezier(.16,1,.3,1);
   will-change:opacity,transform;
 }
-.reveal.in{
-  opacity:1;
-  transform:translate3d(0,0,0) scale(1);
-  filter:blur(0);
-}
+.reveal.in{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
 
 /* FILTERS */
 .filters{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin:32px 0 0;box-shadow:var(--shadow);transition:box-shadow .35s var(--ease)}
@@ -139,12 +130,12 @@ button{font-family:inherit;cursor:pointer}
 .pill.teen-pill{border-color:rgba(255,106,0,.45);background:rgba(255,106,0,.07);color:var(--orange-deep)}
 .pill.teen-pill.active{background:var(--orange);color:#111;border-color:var(--orange)}
 
-/* JOBS / TASKS */
+/* JOBS */
 .jobs-head{display:flex;justify-content:space-between;align-items:baseline;margin:34px 0 16px;scroll-margin-top:76px}
 .jobs-head h2{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .jobs-head .meta{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase}
-.jobs{display:grid;gap:14px;grid-template-columns:1fr;transition:opacity .25s var(--ease)}
-.jobs.swapping{opacity:.35}
+.jobs{display:grid;gap:14px;grid-template-columns:1fr;transition:opacity .2s var(--ease)}
+.jobs.swapping{opacity:.45}
 @media(min-width:720px){.jobs{grid-template-columns:1fr 1fr}}
 .job{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .25s var(--ease),border-color .2s,box-shadow .2s;box-shadow:var(--shadow);position:relative}
 .job:hover{border-color:var(--line-2);transform:translateY(-2px)}
@@ -163,26 +154,11 @@ button{font-family:inherit;cursor:pointer}
 .job-pay small{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted-2);margin-left:3px}
 .job-btn{background:transparent;border:1px solid var(--orange);color:var(--orange-deep);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;transition:.2s;flex-shrink:0}
 .job-btn:hover{background:var(--orange);color:#111}
-.job-report{
-  display:inline-flex;align-items:center;gap:4px;
-  background:var(--bg);border:1px solid var(--line);border-radius:999px;
-  padding:4px 9px;font-size:11px;font-weight:700;color:var(--muted);
-  cursor:pointer;transition:.2s;flex-shrink:0;
-}
+.job-report{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;flex-shrink:0}
 .job-report:hover{border-color:#f5c2c2;background:#fdecec;color:#b42318}
-.report-summary{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  margin:0 0 10px;padding:8px 12px;border-radius:11px;
-  background:#fdecec;border:1px solid #f5c2c2;color:#b42318;font-size:12px;font-weight:700;
-}
-.report-toggle{
-  background:#fff;border:1px solid #f5c2c2;color:#b42318;border-radius:999px;
-  padding:3px 10px;font-size:11px;font-weight:800;
-}
-.report-items{
-  display:none;margin:-4px 0 10px;padding:8px 10px;border-radius:11px;
-  background:#fff7f7;border:1px solid #f5c2c2;font-size:12px;color:#5a1712;
-}
+.report-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:11px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;font-size:12px;font-weight:700}
+.report-toggle{background:#fff;border:1px solid #f5c2c2;color:#b42318;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800}
+.report-items{display:none;margin:-4px 0 10px;padding:8px 10px;border-radius:11px;background:#fff7f7;border:1px solid #f5c2c2;font-size:12px;color:#5a1712}
 .report-items.open{display:flex;flex-direction:column;gap:6px}
 .report-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;line-height:1.35}
 .report-who{font-weight:800;color:#b42318}
@@ -239,7 +215,7 @@ button{font-family:inherit;cursor:pointer}
 .bottom button:active{transform:scale(.97)}
 .bottom .b-order{background:var(--orange);border-color:var(--orange);color:#111}
 
-/* MODAL + плавное появление */
+/* MODAL */
 .modal-bg{
   position:fixed;inset:0;background:rgba(17,17,17,.55);backdrop-filter:blur(6px);
   display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
@@ -269,13 +245,10 @@ button{font-family:inherit;cursor:pointer}
 .check input{margin-top:2px;flex-shrink:0}
 .check a{color:var(--orange-deep);text-decoration:underline}
 
-/* Блок оплаты и работников */
+/* Оплата и работники */
 .pay-box{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .pay-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.pay-mode{
-  padding:8px 6px;border-radius:10px;border:1px solid var(--line-2);background:#fff;
-  font-size:11px;font-weight:800;color:var(--muted);transition:.2s;text-align:center;
-}
+.pay-mode{padding:8px 6px;border-radius:10px;border:1px solid var(--line-2);background:#fff;font-size:11px;font-weight:800;color:var(--muted);transition:.2s;text-align:center}
 .pay-mode.active{background:#111;border-color:#111;color:#fff}
 .pay-split{display:grid;grid-template-columns:1.2fr .8fr;gap:8px}
 .split-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px}
@@ -286,19 +259,10 @@ button{font-family:inherit;cursor:pointer}
 /* Контакты */
 .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .contact-hint{font-size:11px;color:var(--muted-2);margin-top:4px}
-.fixed-phone-box{
-  display:flex;align-items:center;
-  border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s;
-}
+.fixed-phone-box{display:flex;align-items:center;border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s}
 .fixed-phone-box:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
-.fixed-phone-prefix{
-  padding:11px 0 11px 12px;font-size:14px;font-weight:800;color:var(--text);
-  background:#fff;user-select:none;flex-shrink:0;
-}
-.fixed-phone-box input{
-  border:none !important;border-radius:0 !important;box-shadow:none !important;
-  padding-left:2px !important;font-weight:700;letter-spacing:.02em;
-}
+.fixed-phone-prefix{padding:11px 0 11px 12px;font-size:14px;font-weight:800;color:var(--text);background:#fff;user-select:none;flex-shrink:0}
+.fixed-phone-box input{border:none !important;border-radius:0 !important;box-shadow:none !important;padding-left:2px !important;font-weight:700;letter-spacing:.02em}
 
 .toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,10px);background:#111;border:none;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:200;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -313,23 +277,12 @@ button{font-family:inherit;cursor:pointer}
 .divider{display:flex;align-items:center;gap:10px;color:var(--muted-2);font-size:11px;margin:12px 0;text-transform:uppercase;letter-spacing:.1em}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
 
-/* Вкладки профиля в одну ровную строку */
-.profile-tab-list{
-  display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;
-  margin:10px 0 14px;padding-bottom:4px;scrollbar-width:none;
-}
+/* Вкладки профиля */
+.profile-tab-list{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:10px 0 14px;padding-bottom:4px;scrollbar-width:none}
 .profile-tab-list::-webkit-scrollbar{display:none}
-.ptab{
-  padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);
-  background:#fff;font-size:12px;font-weight:700;cursor:pointer;
-  transition:.2s;white-space:nowrap;flex-shrink:0;
-}
+.ptab{padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
 .ptab.active{background:#111;color:#fff;border-color:#111}
-.ptab-badge{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:18px;height:18px;padding:0 5px;border-radius:999px;
-  background:var(--orange);color:#111;font-size:10px;font-weight:900;margin-left:5px;
-}
+.ptab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#111;font-size:10px;font-weight:900;margin-left:5px}
 
 .pane-anim{animation:paneIn .28s var(--ease) both}
 @keyframes paneIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -346,146 +299,115 @@ button{font-family:inherit;cursor:pointer}
 .badge.urgent{background:rgba(255,106,0,.15);color:var(--orange-deep)}
 .badge.reported{background:#fdecec;color:#b42318;border:1px solid #f5c2c2}
 
-/* Уведомления и Telegram-привязка в профиле */
-.tg-box{
-  background:var(--surface-2);border:1px solid var(--line);border-radius:16px;
-  padding:13px;display:flex;flex-direction:column;gap:8px;
-}
-.tg-code-row{
-  display:flex;gap:8px;align-items:center;flex-wrap:wrap;
-}
-.tg-code-pill{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
-  font-size:13px;font-weight:800;padding:6px 12px;border-radius:10px;
-  background:#fff;border:1px solid var(--line-2);color:var(--text);
-}
-.notif-card{
-  background:var(--surface);border:1px solid var(--line);border-radius:15px;
-  padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.18s;
-}
+/* Уведомления и Telegram-привязка */
+.tg-box{background:var(--surface-2);border:1px solid var(--line);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.tg-code-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tg-code-pill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:800;padding:6px 12px;border-radius:10px;background:#fff;border:1px solid var(--line-2);color:var(--text)}
+.notif-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:.18s}
 .notif-card.unread{border-left:4px solid var(--orange);background:var(--surface-2)}
 .notif-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .notif-card-title{font-size:14px;font-weight:800}
 .notif-card-time{font-size:11px;color:var(--muted-2)}
 .notif-card-body{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
 
-/* Группировка входящих откликов */
+/* Входящие отклики */
 .inc-group{margin-bottom:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface-2)}
-.inc-group-head{
-  padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);
-  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
-}
+.inc-group-head{padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .inc-group-title{font-size:14px;font-weight:800}
 .inc-group-sub{font-size:11px;font-weight:700;color:var(--muted-2)}
 .inc-list{padding:10px;display:flex;flex-direction:column;gap:8px}
 .inc-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px}
-.inc-msg{
-  margin-top:8px;padding:9px 11px;border-radius:10px;
-  background:var(--bg);font-size:13px;color:var(--text);line-height:1.45;
-}
+.inc-msg{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:13px;color:var(--text);line-height:1.45}
 .inc-bio{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
-.inc-locked{
-  margin-top:8px;padding:8px 10px;border-radius:10px;
-  background:var(--surface-2);border:1px dashed var(--line-2);
-  font-size:12px;font-weight:600;color:var(--muted);
-}
-.inc-contacts{
-  margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;
-}
-.contact-chip{
-  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;
-  border-radius:999px;background:#eaf8ee;border:1px solid #bfe8cd;
-  color:#067647;font-size:12px;font-weight:700;
-}
+.inc-locked{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-2);font-size:12px;font-weight:600;color:var(--muted)}
+.inc-contacts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.contact-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#eaf8ee;border:1px solid #bfe8cd;color:#067647;font-size:12px;font-weight:700}
 
-/* Админка — полная карточка */
+/* Админка */
 .admin-section{margin:40px 0 0;padding-top:28px;border-top:2px solid var(--line)}
 .admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .admin-title{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:800}
 .admin-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.admin-card{
-  background:var(--surface);border:1px solid var(--line);border-radius:18px;
-  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
-}
-.admin-grid{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;
-  margin:12px 0;padding:12px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);
-}
+.admin-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0;padding:12px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line)}
 .admin-kv span{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-2)}
 .admin-kv b{font-size:13px;font-weight:700;color:var(--text)}
-.admin-desc{
-  padding:10px 12px;border-radius:12px;background:var(--bg);
-  font-size:13px;color:var(--text);line-height:1.5;margin-bottom:10px;
-}
-.admin-author{
-  font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line);
-  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
-}
+.admin-desc{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:13px;color:var(--text);line-height:1.5;margin-bottom:10px}
+.admin-author{font-size:12px;color:var(--muted);padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.reject-reason{
-  margin-top:8px;padding:8px 10px;border-radius:10px;
-  background:#fdecec;border:1px solid #f5c2c2;color:#b42318;font-size:12px;font-weight:600;
-}
+.reject-reason{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;font-size:12px;font-weight:600}
 
-/* Разделённые карточки ролей */
+/* Карточки ролей */
 .role-cards{display:flex;flex-direction:column;gap:8px}
-.role-card{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  width:100%;text-align:left;padding:12px 14px;border-radius:14px;
-  background:#fff;border:1px solid var(--line-2);color:var(--text);
-  transition:border-color .2s,background .2s,transform .18s var(--ease),box-shadow .2s;
-}
+.role-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line-2);color:var(--text);transition:border-color .2s,background .2s,transform .18s var(--ease),box-shadow .2s}
 .role-card:hover{border-color:var(--orange)}
 .role-card:active{transform:scale(.98)}
 .rc-left{display:flex;flex-direction:column;gap:2px}
 .rc-title{font-size:13px;font-weight:800;line-height:1.2}
 .rc-sub{font-size:11px;color:var(--muted);line-height:1.3}
-.rc-dot{
-  width:20px;height:20px;border-radius:50%;flex-shrink:0;
-  border:2px solid var(--line-2);background:#fff;position:relative;transition:.2s;
-}
+.rc-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;border:2px solid var(--line-2);background:#fff;position:relative;transition:.2s}
 .role-card.active{background:#111;border-color:#111;color:#fff;box-shadow:0 8px 20px rgba(17,17,17,.14)}
 .role-card.active .rc-sub{color:rgba(255,255,255,.72)}
 .role-card.active .rc-dot{border-color:var(--orange);background:var(--orange)}
 .role-card.active .rc-dot::after{content:'';position:absolute;inset:5px;border-radius:50%;background:#111}
 
-.phone-box{
-  display:flex;align-items:center;gap:0;
-  border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s;
-}
+.phone-box{display:flex;align-items:center;gap:0;border:1px solid var(--line-2);border-radius:14px;background:#fff;overflow:hidden;transition:.2s}
 .phone-box:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,0,.15)}
-.phone-box select{
-  border:none !important;border-right:1px solid var(--line) !important;
-  border-radius:0 !important;box-shadow:none !important;
-  width:152px;flex-shrink:0;background:var(--surface-2);font-weight:700;font-size:13px;padding:12px 10px;
-}
-.phone-box input{
-  border:none !important;border-radius:0 !important;box-shadow:none !important;
-  font-weight:700;letter-spacing:.03em;font-size:15px;padding:12px 14px;
-}
-.phone-preview{
-  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
-  font-size:12px;font-weight:700;color:var(--muted);
-  background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;
-}
+.phone-box select{border:none !important;border-right:1px solid var(--line) !important;border-radius:0 !important;box-shadow:none !important;width:152px;flex-shrink:0;background:var(--surface-2);font-weight:700;font-size:13px;padding:12px 10px}
+.phone-box input{border:none !important;border-radius:0 !important;box-shadow:none !important;font-weight:700;letter-spacing:.03em;font-size:15px;padding:12px 14px}
+.phone-preview{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .phone-preview.ok{color:#067647;background:#eaf8ee;border-color:#bfe8cd}
-.age-perk{
-  margin-top:6px;font-size:12px;line-height:1.4;color:var(--muted);
-  background:var(--bg);border:1px dashed var(--line-2);border-radius:10px;padding:7px 10px;transition:.2s;
-}
+.age-perk{margin-top:6px;font-size:12px;line-height:1.4;color:var(--muted);background:var(--bg);border:1px dashed var(--line-2);border-radius:10px;padding:7px 10px;transition:.2s}
 .age-perk.teen{background:rgba(255,106,0,.08);border:1px solid rgba(255,106,0,.35);color:#9a3b00;font-weight:600}
-.btn-save-main{
-  width:100%;padding:14px 20px;border-radius:999px;border:none;
-  background:var(--orange);color:#111;font-size:14px;font-weight:800;
-  transition:transform .2s var(--ease),background .25s,color .25s,box-shadow .25s;box-shadow:0 8px 24px rgba(255,106,0,.25);
-}
+.btn-save-main{width:100%;padding:14px 20px;border-radius:999px;border:none;background:var(--orange);color:#111;font-size:14px;font-weight:800;transition:transform .2s var(--ease),background .25s,color .25s,box-shadow .25s;box-shadow:0 8px 24px rgba(255,106,0,.25)}
 .btn-save-main:hover{background:#111;color:#fff;transform:translateY(-1px)}
 .btn-save-main.saved{background:#12B76A;color:#fff;box-shadow:0 8px 24px rgba(18,183,106,.28)}
-.btn-logout-quiet{
-  display:block;margin:4px auto 0;background:none;border:none;
-  font-size:12px;font-weight:700;color:var(--muted-2);padding:6px 12px;border-radius:999px;transition:.2s;
-}
+.btn-logout-quiet{display:block;margin:4px auto 0;background:none;border:none;font-size:12px;font-weight:700;color:var(--muted-2);padding:6px 12px;border-radius:999px;transition:.2s}
 .btn-logout-quiet:hover{color:#b42318;background:#fdecec}
+
+.install-banner{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:20px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.install-banner b{font-size:14px;display:block;margin-bottom:2px}
+.install-banner span{font-size:12px;color:var(--muted)}
+
+/* Плавающий PWA-баннер в стиле платформы */
+.pwa-banner{
+  position:fixed;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(100% - 24px);
+  max-width:540px;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:var(--text);
+  padding:12px 14px;
+  border-radius:18px;
+  border:1px solid rgba(255,106,0,.28);
+  box-shadow:0 14px 36px rgba(17,17,17,.16);
+}
+.pwa-banner-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pwa-banner-text b{font-size:13px;font-weight:800;color:var(--text)}
+.pwa-banner-text span{font-size:12px;color:var(--muted);line-height:1.35}
+.pwa-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pwa-banner-cta{
+  border:none;background:var(--orange);color:#111;
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800;
+  transition:transform .2s var(--ease),background .2s,color .2s;
+}
+.pwa-banner-cta:hover{background:#111;color:#fff}
+.pwa-banner-close{
+  border:1px solid var(--line-2);background:#fff;color:var(--text);
+  width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s var(--ease),border-color .2s;
+}
+.pwa-banner-close:active,.pwa-banner-cta:active{transform:scale(.94)}
 
 @media(max-width:720px){
   .hero{padding:36px 0 24px}
@@ -493,6 +415,7 @@ button{font-family:inherit;cursor:pointer}
   .brand-sub{display:none}
   .btn-pill{padding:7px 11px;font-size:12px}
   .f-row{grid-template-columns:1fr}
+  .pwa-banner{align-items:flex-start;flex-wrap:wrap}
 }
 @media(max-width:520px){
   .modal .row,.contact-grid,.pay-split{grid-template-columns:1fr}
@@ -503,59 +426,18 @@ button{font-family:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){
   .reveal,.modal,.modal-bg,.pane-anim,.finger-glow{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important;filter:none !important}
 }
-  .install-banner{
-  background:var(--surface);border:1px solid var(--line);border-radius:16px;
-  padding:14px 16px;margin:20px 0 0;display:flex;align-items:center;
-  justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow);
-}
-.install-banner b{font-size:14px;display:block;margin-bottom:2px}
-.install-banner span{font-size:12px;color:var(--muted)}
-  .pwa-banner {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  z-index: 9999;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #111827;
-  padding: 12px 14px;
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  font-size: 13px;
-  line-height: 1.35;
-}
-.pwa-banner-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.pwa-banner-close {
-  flex-shrink: 0;
-  border: none;
-  background: rgba(0, 0, 0, 0.07);
-  color: #111827;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: 13px;
-  cursor: pointer;
-}
 </style>
 </head>
 <body>
-  <div id="pwaBanner" class="pwa-banner" style="display:none;">
+<div id="pwaBanner" class="pwa-banner" style="display:none;">
   <div class="pwa-banner-text">
     <b>Установите «Столбцы Работа» на экран «Домой»</b>
-    <span>На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“». На Android: меню (⋮) → «Установить приложение».</span>
+    <span>iPhone: «Поделиться» → «На экран „Домой“». Android: меню → «Установить».</span>
   </div>
-  <button type="button" id="pwaBannerClose" class="pwa-banner-close" aria-label="Закрыть">✕</button>
+  <div class="pwa-banner-actions">
+    <button type="button" id="pwaBannerInstall" class="pwa-banner-cta">Как добавить</button>
+    <button type="button" id="pwaBannerClose" class="pwa-banner-close" aria-label="Закрыть">✕</button>
+  </div>
 </div>
 
 <div class="finger-glow" id="fingerGlow" aria-hidden="true"></div>
@@ -723,16 +605,15 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <button class="btn-pill" onclick="openOrderModal()">Разместить заявку</button>
     </div>
-  </div>
-  <div class="install-banner reveal" id="installBanner" style="display:none">
-    <div>
-      <b>Установить как приложение</b>
-      <span>Быстрый доступ к заявкам прямо с экрана «Домой» и уведомления</span>
-    </div>
-    <button type="button" class="btn-pill primary" id="btnInstallApp">Добавить</button>
-  </div>
 
-  <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
+    <div class="install-banner reveal" id="installBanner" style="display:none">
+      <div>
+        <b>Установить как приложение</b>
+        <span>Быстрый доступ к заявкам прямо с экрана «Домой» и уведомления</span>
+      </div>
+      <button type="button" class="btn-pill primary" id="btnInstallApp">Добавить</button>
+    </div>
+
     <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
     <div id="adminSection" class="admin-section" style="display:none">
       <div class="admin-head">
@@ -1154,8 +1035,10 @@ button{font-family:inherit;cursor:pointer}
               <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
               <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
             </div>
-            <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
-            <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
+              <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
+            </div>
           </div>
           <div class="tg-code-row" id="tgLinkRow" style="display:none">
             <span class="tg-code-pill" id="tgLinkCode"></span>
@@ -1206,16 +1089,9 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+<!-- ВЫХОД -->
 <div class="modal-bg" id="modalLogout" style="z-index:130">
   <div class="modal" style="max-width:360px;text-align:center">
-    <div style="width:52px;height:52px;border-radius:16px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-        <polyline points="16 17 21 12 16 7"/>
-        <line x1="21" y1="12" x2="9" y2="12"/>
-      </svg>
-    </div>
     <div class="modal-title" style="font-size:18px;margin-bottom:8px">Выйти из аккаунта?</div>
     <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Несохранённые изменения в профиле сбросятся. Вы всегда сможете войти снова.</p>
     <div style="display:flex;gap:10px">
@@ -1225,16 +1101,9 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ ЗАЯВКИ -->
+<!-- УДАЛЕНИЕ ЗАЯВКИ -->
 <div class="modal-bg" id="modalDeleteJob" style="z-index:135">
   <div class="modal" style="max-width:360px;text-align:center">
-    <div style="width:52px;height:52px;border-radius:16px;background:#fdecec;border:1px solid #f5c2c2;color:#b42318;display:flex;align-items:center;justify-content:center;margin:0 auto 14px">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="3 6 5 6 21 6"/>
-        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-        <path d="M10 11v6M14 11v6"/>
-      </svg>
-    </div>
     <div class="modal-title" style="font-size:18px;margin-bottom:8px">Удалить заявку?</div>
     <p id="deleteJobText" style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:18px">Заявка будет удалена навсегда вместе с историей.</p>
     <div style="display:flex;gap:10px">
@@ -1244,7 +1113,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- МОДАЛКА ЖАЛОБЫ -->
+<!-- ЖАЛОБА -->
 <div class="modal-bg" id="modalReport" style="z-index:135">
   <div class="modal" style="max-width:420px">
     <div class="modal-head">
@@ -1279,7 +1148,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
-<!-- МОДАЛКА ОТКЛИКА -->
+<!-- ОТКЛИК -->
 <div class="modal-bg" id="modalRespond" style="z-index:135">
   <div class="modal" style="max-width:420px">
     <div class="modal-head">
@@ -1296,7 +1165,7 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div class="teen-banner" style="background:var(--surface-2);border-color:var(--line)">
         <span style="color:var(--muted)">
-          <b>Писать не обязательно.</b> После отправки заказчик получит ваш отклик и профиль. Обычно ответ приходит в ближайшее время — как только он нажмёт «Принять», откроются контакты для связи.
+          <b>Писать не обязательно.</b> После отправки заказчик получит ваш отклик и профиль. Как только он нажмёт «Принять», откроются контакты для связи.
         </span>
       </div>
       <div id="respMsg"></div>
@@ -1307,6 +1176,8 @@ button{font-family:inherit;cursor:pointer}
     </form>
   </div>
 </div>
+
+<!-- ИНСТРУКЦИЯ PWA -->
 <div class="modal-bg" id="modalInstall">
   <div class="modal" style="max-width:400px">
     <div class="modal-head">
@@ -1330,6 +1201,7 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1339,70 +1211,11 @@ const TG_BOT_USERNAME = 'stolbtsyworkbot';
 
 const { createClient } = window.supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let tgProfileChannel = null;
+let tgSubscribedUserId = null;
+let deferredInstallPrompt = null;
 
-async function refreshTelegramProfile() {
-  const user = currentUser || (await sb.auth.getUser()).data?.user;
-  if (!user) return;
-
-  const { data, error } = await sb
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (error || !data) return;
-
-  if (typeof currentProfile !== 'undefined') {
-    currentProfile = { ...(currentProfile || {}), ...data };
-  }
-  if (typeof syncTelegramProfileUI === 'function') {
-    syncTelegramProfileUI(currentProfile || data);
-  }
-}
-
-async function subscribeTelegramRealtime() {
-  const user = currentUser || (await sb.auth.getUser()).data?.user;
-  if (!user) return;
-
-  if (tgProfileChannel) {
-    await sb.removeChannel(tgProfileChannel);
-    tgProfileChannel = null;
-  }
-
-  tgProfileChannel = sb
-    .channel(`profile-tg-${user.id}`)
-    .on(
-      'postgres_changes',
-      {
-        event: '*',
-        schema: 'public',
-        table: 'profiles',
-        filter: `id=eq.${user.id}`,
-      },
-      (payload) => {
-        const nextProfile = payload.new;
-        if (!nextProfile) return;
-
-        if (typeof currentProfile !== 'undefined') {
-          currentProfile = { ...(currentProfile || {}), ...nextProfile };
-        }
-        if (typeof syncTelegramProfileUI === 'function') {
-          syncTelegramProfileUI(currentProfile || nextProfile);
-        }
-      }
-    )
-    .subscribe();
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    refreshTelegramProfile();
-  }
-});
-window.addEventListener('focus', () => {
-  refreshTelegramProfile();
-});
 const JOB_STATUS_RU = {
   pending: 'На проверке',
   open: 'Активна',
@@ -1410,13 +1223,7 @@ const JOB_STATUS_RU = {
   done: 'Завершена',
   rejected: 'Отклонена'
 };
-
-const RESP_STATUS_RU = {
-  sent: 'Новый',
-  accepted: 'Принят',
-  rejected: 'Отклонён'
-};
-
+const RESP_STATUS_RU = { sent: 'Новый', accepted: 'Принят', rejected: 'Отклонён' };
 const ROLE_HINTS = {
   customer: 'Создаёт заявки и выбирает исполнителей.',
   master: 'Откликается на заявки и зарабатывает.',
@@ -1436,11 +1243,16 @@ let adminTab = 'pending';
 let pendingDeleteJobId = null;
 let pendingReportJobId = null;
 let pendingRespondJobId = null;
+let renderJobsTimer = null;
 
 const $ = id => document.getElementById(id);
 function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`; if(ok) setTimeout(()=>el.innerHTML='', 4000); }
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600); }
+
+function isStandaloneMode(){
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
 
 function closeModal(type){
   const map = {
@@ -1453,8 +1265,83 @@ function closeModal(type){
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => {
   if(e.target === bg) bg.classList.remove('open');
 }));
-
 function openTerms(){ $('modalTerms').classList.add('open'); }
+
+/* Realtime профиля (Telegram привязка / отвязка) */
+async function refreshTelegramProfile(){
+  const user = currentUser || (await sb.auth.getUser()).data?.user;
+  if(!user) return;
+  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if(error || !data) return;
+  currentProfile = { ...(currentProfile || {}), ...data };
+  if(typeof syncTelegramProfileUI === 'function'){
+    syncTelegramProfileUI(currentProfile);
+  }
+}
+
+async function subscribeTelegramRealtime(){
+  const user = currentUser || (await sb.auth.getUser()).data?.user;
+  if(!user) return;
+  if(tgProfileChannel && tgSubscribedUserId === user.id) return;
+
+  if(tgProfileChannel){
+    await sb.removeChannel(tgProfileChannel);
+    tgProfileChannel = null;
+    tgSubscribedUserId = null;
+  }
+
+  tgSubscribedUserId = user.id;
+  tgProfileChannel = sb
+    .channel(`profile-tg-${user.id}`)
+    .on(
+      'postgres_changes',
+      { event:'*', schema:'public', table:'profiles', filter:`id=eq.${user.id}` },
+      (payload) => {
+        const nextProfile = payload.new;
+        if(!nextProfile) return;
+        currentProfile = { ...(currentProfile || {}), ...nextProfile };
+        if(typeof syncTelegramProfileUI === 'function'){
+          syncTelegramProfileUI(currentProfile);
+        }
+      }
+    )
+    .subscribe();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') refreshTelegramProfile();
+});
+window.addEventListener('focus', () => {
+  refreshTelegramProfile();
+});
+
+/* Плавающий PWA-баннер: появляется при каждом обновлении, пока сайт не в standalone */
+(function initPwaBanner(){
+  const banner = $('pwaBanner');
+  const closeBtn = $('pwaBannerClose');
+  const installBtn = $('pwaBannerInstall');
+  if(!banner || !closeBtn) return;
+
+  if(!isStandaloneMode()){
+    banner.style.display = 'flex';
+  }
+  closeBtn.addEventListener('click', () => {
+    banner.style.display = 'none';
+  });
+  installBtn?.addEventListener('click', async () => {
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if(outcome === 'accepted'){
+        banner.style.display = 'none';
+        $('installBanner').style.display = 'none';
+      }
+      return;
+    }
+    $('modalInstall').classList.add('open');
+  });
+})();
 
 function handleMasterClick(){
   const target = document.querySelector('.jobs-head') || $('jobsList');
@@ -1475,12 +1362,9 @@ function openNotificationsTab(){
   switchProfileTab('notifications');
 }
 
-/* PWA + Browser notifications */
 async function registerPwa(){
   if(!('serviceWorker' in navigator)) return;
-  try{
-    await navigator.serviceWorker.register('./sw.js', { scope:'./' });
-  }catch(_){}
+  try{ await navigator.serviceWorker.register('./sw.js', { scope:'./' }); }catch(_){}
 }
 
 async function triggerLocalPush(title, body, tag){
@@ -1512,7 +1396,6 @@ async function triggerLocalPush(title, body, tag){
       raf = null;
     }
   }
-
   function move(clientX, clientY){
     targetX = clientX; targetY = clientY;
     glow.classList.add('active');
@@ -1520,7 +1403,6 @@ async function triggerLocalPush(title, body, tag){
     hideTimer = setTimeout(() => glow.classList.remove('active'), 1100);
     if(!raf) raf = requestAnimationFrame(tick);
   }
-
   window.addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive:true });
   window.addEventListener('touchmove', e => {
     const t = e.touches && e.touches[0];
@@ -1544,7 +1426,7 @@ function observeReveals(){
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
   }
   document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
 }
@@ -1632,7 +1514,7 @@ document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
 $('pPhoneCode').addEventListener('change', syncPhoneInput);
 $('pPhone').addEventListener('input', syncPhoneInput);
 
-/* Оплата, работники, город, контакты в форме заявки */
+/* Оплата */
 function syncPayUI(){
   const workers = $('oWorkers').value;
   const workersText = workers === '4' ? '4+ чел.' : `${workers} чел.`;
@@ -1685,7 +1567,7 @@ $('oTelegram').addEventListener('input', () => {
   $('oTelegram').value = v;
 });
 
-// ---------- ВХОД ----------
+/* ВХОД */
 async function loginWithTelegram(){
   const { error } = await sb.auth.signInWithOAuth({ provider:'custom:telegram', options:{ redirectTo: window.location.origin } });
   if(error) showToast(error.message);
@@ -1768,7 +1650,7 @@ $('authForm').addEventListener('submit', async e => {
   }
 });
 
-// ---------- ПРОФИЛЬ ----------
+/* ПРОФИЛЬ */
 $('btnProfile').onclick = () => openProfile();
 $('profileTabs').addEventListener('click', e => {
   const tab = e.target.closest('.ptab');
@@ -1818,14 +1700,12 @@ function syncTelegramProfileUI(p){
   $('tgStatusText').textContent = linked
     ? `Привязан (chat_id: ${p.telegram_chat_id})`
     : 'Не привязан';
-    const btnUnlink = $('btnUnlinkTelegram');
-  if (btnUnlink) {
-    btnUnlink.style.display = linked ? 'inline-flex' : 'none';
-  }
+  const btnUnlink = $('btnUnlinkTelegram');
+  if(btnUnlink) btnUnlink.style.display = linked ? 'inline-flex' : 'none';
   $('pNotifyTg').checked = p?.notify_tg !== false;
   $('pNotifyPush').checked = p?.notify_push !== false && ('Notification' in window) && Notification.permission === 'granted';
 
-  if(p?.tg_link_code){
+  if(p?.tg_link_code && !linked){
     const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`;
     $('tgLinkRow').style.display = 'flex';
     $('tgLinkCode').textContent = p.tg_link_code;
@@ -1834,30 +1714,24 @@ function syncTelegramProfileUI(p){
     $('tgLinkRow').style.display = 'none';
   }
 }
-window.unlinkTelegram = async function () {
+
+window.unlinkTelegram = async function(){
   const user = currentUser || (await sb.auth.getUser()).data?.user;
-  if (!user) return;
+  if(!user) return;
 
   const { error } = await sb
     .from('profiles')
     .update({ telegram_chat_id: null, tg_link_code: null, notify_tg: false })
     .eq('id', user.id);
 
-  if (error) {
-    if (typeof showToast === 'function') showToast(error.message);
-    return;
-  }
+  if(error){ showToast(error.message); return; }
 
-  if (typeof showToast === 'function') showToast('Telegram отвязан');
-  if (typeof currentProfile !== 'undefined') {
-    currentProfile = { ...(currentProfile || {}), telegram_chat_id: null, tg_link_code: null, notify_tg: false };
-  }
-  if (typeof refreshUser === 'function') {
-    await refreshUser();
-  } else {
-    syncTelegramProfileUI({ telegram_chat_id: null, tg_link_code: null, notify_tg: false });
-  }
+  showToast('Telegram отвязан');
+  currentProfile = { ...(currentProfile || {}), telegram_chat_id: null, tg_link_code: null, notify_tg: false };
+  syncTelegramProfileUI(currentProfile);
+  await refreshTelegramProfile();
 };
+
 $('btnLinkTelegram').addEventListener('click', async () => {
   if(!currentUser) return;
   const code = 'SW_' + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -1871,36 +1745,14 @@ $('btnLinkTelegram').addEventListener('click', async () => {
   showToast('Код привязки создан — нажмите Start в боте');
 });
 
-(function initPwaBanner() {
-  const banner = document.getElementById('pwaBanner');
-  const closeBtn = document.getElementById('pwaBannerClose');
-  if (!banner || !closeBtn) return;
-
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
-  const isDismissed = localStorage.getItem('pwaBannerDismissed') === '1';
-
-  if (!isStandalone && !isDismissed) {
-    banner.style.display = 'flex';
-  }
-
-  closeBtn.addEventListener('click', () => {
-    banner.style.display = 'none';
-    localStorage.setItem('pwaBannerDismissed', '1');
-  });
-})();
-
 $('#pNotifyPush').addEventListener('change', async (e) => {
-  if (!currentUser) return;
+  if(!currentUser) return;
 
-  const isStandalone =
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
+  const isStandalone = isStandaloneMode();
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
-  if (e.target.checked) {
-    if (!('Notification' in window)) {
+  if(e.target.checked){
+    if(!('Notification' in window)){
       e.target.checked = false;
       showToast(
         isIos && !isStandalone
@@ -1911,7 +1763,7 @@ $('#pNotifyPush').addEventListener('change', async (e) => {
     }
 
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') {
+    if(perm !== 'granted'){
       e.target.checked = false;
       showToast(
         isIos && !isStandalone
@@ -1922,10 +1774,7 @@ $('#pNotifyPush').addEventListener('change', async (e) => {
     }
   }
 
-  await sb
-    .from('profiles')
-    .update({ notify_push: e.target.checked })
-    .eq('id', currentUser.id);
+  await sb.from('profiles').update({ notify_push: e.target.checked }).eq('id', currentUser.id);
   currentProfile = { ...(currentProfile || {}), notify_push: e.target.checked };
 });
 
@@ -1947,7 +1796,7 @@ function openProfile(){
   $('profileJuniorBadge').innerHTML = renderJuniorBadge(p);
   syncProfileTeenUI(p.age, p.teen_parent_consent);
   syncTelegramProfileUI(p);
-    subscribeTelegramRealtime();
+  subscribeTelegramRealtime();
   $('profileMsg').innerHTML = '';
 
   const saveBtn = $('btnSaveProfile');
@@ -2016,7 +1865,7 @@ $('profileForm').addEventListener('submit', async e => {
   updateMinePill();
 });
 
-// ---------- УВЕДОМЛЕНИЯ (REALTIME + ЛЕНТА) ----------
+/* УВЕДОМЛЕНИЯ */
 function updateNotifCounter(){
   const unread = notificationsCache.filter(n => !n.is_read).length;
   const btn = $('tabNotifsBtn');
@@ -2033,34 +1882,21 @@ function updateNotifCounter(){
 }
 
 async function loadNotifications(){
-  if(!currentUser){
-    notificationsCache = [];
-    updateNotifCounter();
-    return;
-  }
+  if(!currentUser){ notificationsCache = []; updateNotifCounter(); return; }
   const { data, error } = await sb.from('notifications')
-    .select('*')
-    .eq('user_id', currentUser.id)
-    .order('created_at', { ascending:false })
-    .limit(40);
+    .select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false }).limit(40);
   if(error) return;
   notificationsCache = data || [];
   updateNotifCounter();
 }
 
 function subscribeNotificationsRealtime(){
-  if(unsubNotifications){
-    unsubNotifications();
-    unsubNotifications = null;
-  }
+  if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
   if(!currentUser) return;
 
   const ch = sb.channel(`user-notifs-${currentUser.id}`)
     .on('postgres_changes', {
-      event: 'INSERT',
-      schema: 'public',
-      table: 'notifications',
-      filter: `user_id=eq.${currentUser.id}`
+      event:'INSERT', schema:'public', table:'notifications', filter:`user_id=eq.${currentUser.id}`
     }, async (payload) => {
       const row = payload.new;
       if(!row) return;
@@ -2080,19 +1916,13 @@ function renderNotificationsPane(){
   const el = $('pane-notifications');
   if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите, чтобы смотреть уведомления</p>'; return; }
   const unread = notificationsCache.filter(n => !n.is_read).length;
-
   const head = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
       <span style="font-size:12px;color:var(--muted);font-weight:700">Непрочитанных: ${unread}</span>
       ${unread > 0 ? '<button type="button" class="btn-pill" onclick="markAllNotificationsRead()">Прочитать все</button>' : ''}
     </div>
   `;
-
-  if(!notificationsCache.length){
-    el.innerHTML = head + '<p style="color:var(--muted)">Уведомлений пока нет</p>';
-    return;
-  }
-
+  if(!notificationsCache.length){ el.innerHTML = head + '<p style="color:var(--muted)">Уведомлений пока нет</p>'; return; }
   el.innerHTML = head + notificationsCache.map(n => {
     const dt = n.created_at ? new Date(n.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
     return `
@@ -2133,16 +1963,13 @@ $('btnLogoutConfirm').onclick = async () => {
   await refreshUser();
 };
 
-/* Удаление заявки (подтверждение) */
+/* Удаление заявки */
 window.askDeleteJob = function(jobId, title){
   pendingDeleteJobId = jobId;
   $('deleteJobText').textContent = `Заявка «${title || 'без названия'}» будет удалена навсегда.`;
   $('modalDeleteJob').classList.add('open');
 };
-$('btnDeleteJobCancel').onclick = () => {
-  pendingDeleteJobId = null;
-  closeModal('deleteJob');
-};
+$('btnDeleteJobCancel').onclick = () => { pendingDeleteJobId = null; closeModal('deleteJob'); };
 $('btnDeleteJobConfirm').onclick = async () => {
   if(!pendingDeleteJobId) return;
   const id = pendingDeleteJobId;
@@ -2157,7 +1984,7 @@ $('btnDeleteJobConfirm').onclick = async () => {
   if($('pane-incoming').style.display === 'block') await renderIncoming();
 };
 
-/* Жалоба на заявку (отдельное окно + накопление жалоб) */
+/* Жалоба */
 window.openReportModal = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; }
   pendingReportJobId = jobId;
@@ -2189,10 +2016,7 @@ $('reportForm').addEventListener('submit', async e => {
 
   const nextItems = meta.reports.filter(item => item.uid !== currentUser.id);
   nextItems.push(entry);
-
-  const baseClean = rawDesc
-    .replace(/\n?\[жалобы:.*\]/g, '')
-    .replace(/\n?\[жалоба:.*\]/g, '');
+  const baseClean = rawDesc.replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, '');
   const updatedDesc = `${baseClean}\n[жалобы:${JSON.stringify({ items: nextItems })}]`;
 
   const { error } = await sb.from('jobs').update({ reported: true, description: updatedDesc }).eq('id', pendingReportJobId);
@@ -2218,6 +2042,7 @@ async function refreshUser(){
     currentProfile = null;
     notificationsCache = [];
     if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
+    if(tgProfileChannel){ await sb.removeChannel(tgProfileChannel); tgProfileChannel = null; tgSubscribedUserId = null; }
     updateHeader();
     updateNotifCounter();
     $('adminSection').style.display = 'none';
@@ -2231,6 +2056,7 @@ async function refreshUser(){
   currentProfile = prof;
   updateHeader();
   updateMinePill();
+  await subscribeTelegramRealtime();
   await updateIncomingCounter();
   await loadNotifications();
   subscribeNotificationsRealtime();
@@ -2250,8 +2076,7 @@ function updateHeader(){
 }
 
 function updateMinePill(){
-  const pill = $('pillMine');
-  pill.style.display = currentProfile?.age ? 'inline-block' : 'none';
+  $('pillMine').style.display = currentProfile?.age ? 'inline-block' : 'none';
 }
 
 async function updateIncomingCounter(){
@@ -2260,16 +2085,11 @@ async function updateIncomingCounter(){
   const { data: myJobs } = await sb.from('jobs').select('id').eq('user_id', currentUser.id);
   const ids = (myJobs || []).map(j => j.id);
   if(!ids.length){ btn.textContent = 'Входящие'; return; }
-  const { count } = await sb.from('responses')
-    .select('id', { count:'exact', head:true })
-    .in('job_id', ids)
-    .eq('status', 'sent');
-  btn.innerHTML = count > 0
-    ? `Входящие <span class="ptab-badge">${count}</span>`
-    : 'Входящие';
+  const { count } = await sb.from('responses').select('id', { count:'exact', head:true }).in('job_id', ids).eq('status', 'sent');
+  btn.innerHTML = count > 0 ? `Входящие <span class="ptab-badge">${count}</span>` : 'Входящие';
 }
 
-// ---------- ЗАЯВКИ ----------
+/* ЗАЯВКИ */
 function openOrderModal(){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы разместить заявку'); return; }
   $('orderMsg').innerHTML = '';
@@ -2316,20 +2136,11 @@ $('orderForm').addEventListener('submit', async e => {
   const rawRest = $('oPhoneDigits').value.replace(/\D/g, '');
   const phoneDigits = rawRest ? `375${rawRest}` : '';
   const tgHandle = $('oTelegram').value.trim();
-  if(rawRest && (rawRest.length < 4 || rawRest.length > 9)){
-    showMsg($('orderMsg'), 'После +375 введите от 4 до 9 цифр');
-    return;
-  }
-  if(!phoneDigits && !tgHandle){
-    showMsg($('orderMsg'), 'Укажите телефон или личку Телеграм');
-    return;
-  }
+  if(rawRest && (rawRest.length < 4 || rawRest.length > 9)){ showMsg($('orderMsg'), 'После +375 введите от 4 до 9 цифр'); return; }
+  if(!phoneDigits && !tgHandle){ showMsg($('orderMsg'), 'Укажите телефон или личку Телеграм'); return; }
 
   const districtSelect = $('oDistrict').value;
-  const district = districtSelect === '__custom'
-    ? ($('oDistrictCustom').value.trim() || 'Другое')
-    : districtSelect;
-
+  const district = districtSelect === '__custom' ? ($('oDistrictCustom').value.trim() || 'Другое') : districtSelect;
   const kind = $('oKind').value || 'gig';
   const allowsTeens = Boolean($('oAllowsTeens').checked);
   const ageVal = $('oAge').value;
@@ -2337,10 +2148,7 @@ $('orderForm').addEventListener('submit', async e => {
   if(ageVal === '14-17'){ ageMin = 14; ageMax = 17; }
   else if(ageVal === '18-25'){ ageMin = 18; ageMax = 25; }
   else if(ageVal === '25-99'){ ageMin = 25; ageMax = 99; }
-  else if(ageVal === 'custom'){
-    ageMin = Number($('oAgeMin').value) || null;
-    ageMax = Number($('oAgeMax').value) || null;
-  }
+  else if(ageVal === 'custom'){ ageMin = Number($('oAgeMin').value) || null; ageMax = Number($('oAgeMax').value) || null; }
   if(allowsTeens && (!ageMin || ageMin > 17)) ageMin = 14;
 
   const workersCount = Number($('oWorkers').value || 1);
@@ -2376,8 +2184,7 @@ $('orderForm').addEventListener('submit', async e => {
   if(error){ showMsg($('orderMsg'), error.message); return; }
 
   $('orderForm').reset();
-  payMode = 'fixed';
-  paySplit = 'per_person';
+  payMode = 'fixed'; paySplit = 'per_person';
   document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === 'fixed'));
   document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b.dataset.split === 'per_person'));
   $('oDistrictCustom').style.display = 'none';
@@ -2395,42 +2202,20 @@ function parseJobMeta(desc){
   const reports = [];
 
   const m = text.match(/^\[pay:(hourly|daily|fixed|negotiable):(\d+):(per_person|total)\]\n?/);
-  if(m){
-    mode = m[1];
-    workers = Number(m[2] || 1);
-    split = m[3];
-    text = text.slice(m[0].length);
-  }
+  if(m){ mode = m[1]; workers = Number(m[2] || 1); split = m[3]; text = text.slice(m[0].length); }
   const km = text.match(/^\[kind:(gig|permanent)\]\n?/);
-  if(km){
-    kind = km[1];
-    text = text.slice(km[0].length);
-  }
+  if(km){ kind = km[1]; text = text.slice(km[0].length); }
   const rm = text.match(/\n?\[причина:(.*)\]/);
-  if(rm){
-    reason = rm[1].trim();
-    text = text.replace(/\n?\[причина:.*\]/, '');
-  }
+  if(rm){ reason = rm[1].trim(); text = text.replace(/\n?\[причина:.*\]/, ''); }
   const repJson = text.match(/\n?\[жалобы:(.*)\]/);
   if(repJson){
-    try{
-      const parsed = JSON.parse(repJson[1]);
-      if(Array.isArray(parsed.items)) reports.push(...parsed.items);
-    }catch(_){}
+    try{ const parsed = JSON.parse(repJson[1]); if(Array.isArray(parsed.items)) reports.push(...parsed.items); }catch(_){}
     text = text.replace(/\n?\[жалобы:.*\]/, '');
   }
   const repLegacy = text.match(/\n?\[жалоба:(.*)\]/);
-  if(repLegacy){
-    reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' });
-    text = text.replace(/\n?\[жалоба:.*\]/, '');
-  }
+  if(repLegacy){ reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' }); text = text.replace(/\n?\[жалоба:.*\]/, ''); }
 
-  return {
-    mode, workers, split, kind, reason,
-    reports,
-    reportReason: reports.length ? reports[reports.length - 1].text : null,
-    cleanDesc: text.trim()
-  };
+  return { mode, workers, split, kind, reason, reports, reportReason: reports.length ? reports[reports.length - 1].text : null, cleanDesc: text.trim() };
 }
 
 function formatJobPay(j, meta){
@@ -2444,9 +2229,7 @@ function formatJobPayPlain(j, meta){
   const mode = meta.mode || j.price_type || 'fixed';
   if(mode === 'negotiable' || !j.price) return 'Договорная';
   const suffix = mode === 'hourly' ? 'BYN / час' : mode === 'daily' ? 'BYN / день' : 'BYN';
-  const workers = meta.workers > 1
-    ? ` · ${meta.workers === 4 ? '4+' : meta.workers} чел. (${meta.split === 'per_person' ? 'на каждого' : 'на всех'})`
-    : '';
+  const workers = meta.workers > 1 ? ` · ${meta.workers === 4 ? '4+' : meta.workers} чел. (${meta.split === 'per_person' ? 'на каждого' : 'на всех'})` : '';
   return `${j.price} ${suffix}${workers}`;
 }
 
@@ -2454,28 +2237,22 @@ async function loadJobs(){
   const { data, error } = await sb.from('jobs')
     .select('*, profiles(name, phone)')
     .eq('status', 'open')
-    .order('is_urgent', { ascending: false })
-    .order('created_at', { ascending: false });
+    .order('is_urgent', { ascending:false })
+    .order('created_at', { ascending:false });
   if(error){ console.error(error); return; }
   const now = new Date();
   currentJobs = (data || []).filter(j => !j.expires_at || new Date(j.expires_at) > now);
   renderJobs();
 }
 
-function jobAllowsTeens(j){
-  return Boolean(j.allows_teens) || (j.age_min !== null && j.age_min !== undefined && Number(j.age_min) <= 17);
-}
-
+function jobAllowsTeens(j){ return Boolean(j.allows_teens) || (j.age_min !== null && j.age_min !== undefined && Number(j.age_min) <= 17); }
 function ageLabel(j){
-  if(jobAllowsTeens(j) && (!j.age_max || j.age_max >= 17)){
-    return j.age_max && j.age_max <= 17 ? '14–17 лет' : '14–17 ок';
-  }
+  if(jobAllowsTeens(j) && (!j.age_max || j.age_max >= 17)) return j.age_max && j.age_max <= 17 ? '14–17 лет' : '14–17 ок';
   if(!j.age_min && !j.age_max) return null;
   if(j.age_min && j.age_max) return `${j.age_min}–${j.age_max} лет`;
   if(j.age_min) return `от ${j.age_min} лет`;
   return `до ${j.age_max} лет`;
 }
-
 function timeLeft(j){
   if(!j.expires_at) return null;
   const diff = new Date(j.expires_at) - new Date();
@@ -2485,7 +2262,6 @@ function timeLeft(j){
   if(h >= 24) return `до ${new Date(j.expires_at).toLocaleDateString('ru-RU')}`;
   return `осталось ${h}ч ${m}м`;
 }
-
 function pluralRequests(n){
   const mod10 = n % 10, mod100 = n % 100;
   if(mod10 === 1 && mod100 !== 11) return 'заявка';
@@ -2496,6 +2272,7 @@ function pluralRequests(n){
 function renderJobs(){
   const list = $('jobsList');
   list.classList.add('swapping');
+  clearTimeout(renderJobsTimer);
 
   const filtered = currentJobs.filter(j => {
     const meta = parseJobMeta(j.description || '');
@@ -2508,9 +2285,8 @@ function renderJobs(){
     if(state.age === 'young' && !(j.age_min <= 25 && (!j.age_max || j.age_max >= 18))) return false;
     if(state.age === 'adult' && !(j.age_max >= 25 || !j.age_min)) return false;
     if(state.mine && currentProfile?.age){
-      if(isTeenAge(Number(currentProfile.age))){
-        if(!jobAllowsTeens(j)) return false;
-      } else {
+      if(isTeenAge(Number(currentProfile.age))){ if(!jobAllowsTeens(j)) return false; }
+      else {
         if(j.age_min && currentProfile.age < j.age_min) return false;
         if(j.age_max && currentProfile.age > j.age_max) return false;
       }
@@ -2518,17 +2294,15 @@ function renderJobs(){
     return true;
   });
 
-  setTimeout(() => {
+  renderJobsTimer = setTimeout(() => {
     list.innerHTML = filtered.map((j, idx) => {
       const age = ageLabel(j);
       const left = timeLeft(j);
       const meta = parseJobMeta(j.description || '');
       const kindLabel = meta.kind === 'permanent' ? 'Постоянная работа' : 'Подработка';
-      const workersBadge = meta.workers > 1
-        ? `${meta.workers === 4 ? '4+' : meta.workers} чел. · ${meta.split === 'per_person' ? 'на каждого' : 'на всех'}`
-        : null;
+      const workersBadge = meta.workers > 1 ? `${meta.workers === 4 ? '4+' : meta.workers} чел. · ${meta.split === 'per_person' ? 'на каждого' : 'на всех'}` : null;
       return `
-      <article class="job reveal ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 55, 260)}ms">
+      <article class="job reveal in ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 45, 220)}ms">
         <div class="job-top">
           <span class="job-cat">${esc(j.category || '')}</span>
           <div style="display:flex;align-items:center;gap:8px">
@@ -2551,22 +2325,17 @@ function renderJobs(){
           <button class="job-btn" onclick="respondJob('${j.id}')">Откликнуться</button>
         </div>
       </article>
-    `;
+      `;
     }).join('');
 
     const n = filtered.length;
     $('jobsCounter').textContent = `${n} ${pluralRequests(n)}`;
     $('emptyMsg').style.display = n === 0 ? 'block' : 'none';
-    observeReveals();
-    requestAnimationFrame(() => list.classList.remove('swapping'));
-  }, 90);
+    list.classList.remove('swapping');
+  }, 60);
 }
 
-$('fKind').addEventListener('change', e => {
-  state.kind = e.target.value;
-  $('pillPermanent').classList.toggle('active', state.kind === 'permanent');
-  renderJobs();
-});
+$('fKind').addEventListener('change', e => { state.kind = e.target.value; $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); renderJobs(); });
 $('fCategory').addEventListener('change', e => { state.category = e.target.value; renderJobs(); });
 $('fDistrict').addEventListener('change', e => { state.district = e.target.value; renderJobs(); });
 $('fWhen').addEventListener('change', e => {
@@ -2578,91 +2347,56 @@ $('fAge').addEventListener('change', e => { state.age = e.target.value; renderJo
 
 document.querySelectorAll('#fPills .pill[data-when]').forEach(p => {
   p.addEventListener('click', () => {
-    state.when = p.dataset.when;
-    state.mine = false;
-    state.teenOnly = false;
-    $('pillTeen').classList.remove('active');
-    $('pillMine').classList.remove('active');
+    state.when = p.dataset.when; state.mine = false; state.teenOnly = false;
+    $('pillTeen').classList.remove('active'); $('pillMine').classList.remove('active');
     $('fWhen').value = p.dataset.when;
     document.querySelectorAll('#fPills .pill[data-when]').forEach(x => x.classList.remove('active'));
-    p.classList.add('active');
-    renderJobs();
+    p.classList.add('active'); renderJobs();
   });
 });
-
-$('pillPermanent').addEventListener('click', () => {
-  state.kind = state.kind === 'permanent' ? 'all' : 'permanent';
-  $('fKind').value = state.kind;
-  $('pillPermanent').classList.toggle('active', state.kind === 'permanent');
-  renderJobs();
-});
-
-$('pillTeen').addEventListener('click', () => {
-  state.teenOnly = !state.teenOnly;
-  $('pillTeen').classList.toggle('active', state.teenOnly);
-  renderJobs();
-});
-
-$('pillMine').addEventListener('click', () => {
-  state.mine = !state.mine;
-  $('pillMine').classList.toggle('active', state.mine);
-  renderJobs();
-});
+$('pillPermanent').addEventListener('click', () => { state.kind = state.kind === 'permanent' ? 'all' : 'permanent'; $('fKind').value = state.kind; $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); renderJobs(); });
+$('pillTeen').addEventListener('click', () => { state.teenOnly = !state.teenOnly; $('pillTeen').classList.toggle('active', state.teenOnly); renderJobs(); });
+$('pillMine').addEventListener('click', () => { state.mine = !state.mine; $('pillMine').classList.toggle('active', state.mine); renderJobs(); });
 
 function resetFilters(){
   state = {kind:'all', category:'all', district:'all', when:'all', age:'all', teenOnly:false, mine:false};
   $('fKind').value = 'all'; $('fCategory').value = 'all'; $('fDistrict').value = 'all'; $('fWhen').value = 'all'; $('fAge').value = 'all';
-  $('pillPermanent').classList.remove('active');
-  $('pillTeen').classList.remove('active');
-  $('pillMine').classList.remove('active');
+  $('pillPermanent').classList.remove('active'); $('pillTeen').classList.remove('active'); $('pillMine').classList.remove('active');
   document.querySelectorAll('#fPills .pill[data-when]').forEach(p => p.classList.remove('active'));
   document.querySelector('#fPills .pill[data-when="all"]').classList.add('active');
   renderJobs();
 }
 
-// ---------- ОТКЛИК НА ЗАЯВКУ (МОДАЛКА В СТИЛЕ САЙТА) ----------
+/* ОТКЛИК */
 window.respondJob = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы откликаться на заявки'); return; }
   pendingRespondJobId = jobId;
   const job = currentJobs.find(j => String(j.id) === String(jobId));
   $('respJobTitle').textContent = job?.title ? job.title : 'Откликнуться';
-  $('respMessage').value = '';
-  $('respMsg').innerHTML = '';
-  $('btnRespSubmit').disabled = false;
+  $('respMessage').value = ''; $('respMsg').innerHTML = ''; $('btnRespSubmit').disabled = false;
   $('modalRespond').classList.add('open');
 };
 
 $('respondForm').addEventListener('submit', async e => {
   e.preventDefault();
   if(!pendingRespondJobId || !currentUser) return;
-
-  const btn = $('btnRespSubmit');
-  btn.disabled = true;
+  const btn = $('btnRespSubmit'); btn.disabled = true;
   const message = $('respMessage').value.trim();
-
-  const { error } = await sb.from('responses').insert({
-    job_id: pendingRespondJobId,
-    master_id: currentUser.id,
-    message: message || 'Готов выполнить',
-    status: 'sent'
-  });
-
+  const { error } = await sb.from('responses').insert({ job_id: pendingRespondJobId, master_id: currentUser.id, message: message || 'Готов выполнить', status: 'sent' });
   btn.disabled = false;
   if(error){
     if(error.code === '23505') showMsg($('respMsg'), 'Вы уже откликались на эту заявку');
     else showMsg($('respMsg'), error.message);
     return;
   }
-
-  pendingRespondJobId = null;
-  closeModal('respond');
+  pendingRespondJobId = null; closeModal('respond');
   showToast('Отклик отправлен! Ожидайте ответа заказчика');
 });
 
-// ---------- МОИ ЗАЯВКИ ----------
+/* МОИ ЗАЯВКИ / ОТКЛИКИ / ВХОДЯЩИЕ */
 async function renderMyJobs(){
   if(!currentUser) return;
-  const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+  const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false });
   const el = $('pane-jobs');
   if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок</p>'; return; }
   el.innerHTML = data.map(j => {
@@ -2690,18 +2424,12 @@ window.closeMyJob = async function(jobId){
   const { error } = await sb.from('jobs').update({ status:'done' }).eq('id', jobId);
   if(error){ showToast(error.message); return; }
   showToast('Заявка завершена');
-  await renderMyJobs();
-  await loadJobs();
-  await renderAdmin();
+  await renderMyJobs(); await loadJobs(); await renderAdmin();
 };
 
-// ---------- МОИ ОТКЛИКИ ----------
 async function renderMyResponses(){
   if(!currentUser) return;
-  const { data } = await sb.from('responses')
-    .select('*, jobs(title, status, price, price_type, description)')
-    .eq('master_id', currentUser.id)
-    .order('created_at', { ascending: false });
+  const { data } = await sb.from('responses').select('*, jobs(title, status, price, price_type, description)').eq('master_id', currentUser.id).order('created_at', { ascending:false });
   const el = $('pane-responses');
   if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">Вы ещё не откликались</p>'; return; }
   el.innerHTML = data.map(r => {
@@ -2713,15 +2441,12 @@ async function renderMyResponses(){
           <span class="badge ${r.status}">${esc(stText)}</span>
         </div>
         <div class="inc-msg">${esc(r.message || '')}</div>
-        ${r.status === 'accepted'
-          ? '<div class="meta" style="color:#067647;font-weight:700;margin-top:6px">Заказчик принял ваш отклик — скоро свяжется с вами.</div>'
-          : ''}
+        ${r.status === 'accepted' ? '<div class="meta" style="color:#067647;font-weight:700;margin-top:6px">Заказчик принял ваш отклик — скоро свяжется с вами.</div>' : ''}
       </div>
     `;
   }).join('');
 }
 
-// ---------- ВХОДЯЩИЕ ОТКЛИКИ (СГРУППИРОВАНЫ, КОНТАКТЫ ТОЛЬКО ПОСЛЕ «ПРИНЯТЬ») ----------
 async function renderIncoming(){
   if(!currentUser) return;
   const { data: myJobs } = await sb.from('jobs').select('id, title, category, district').eq('user_id', currentUser.id).order('created_at', { ascending:false });
@@ -2729,88 +2454,74 @@ async function renderIncoming(){
   const el = $('pane-incoming');
   if(!ids.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок, на которые могут откликнуться.</p>'; return; }
 
-  const { data } = await sb.from('responses')
-    .select('*, profiles(name, phone, age, district, bio, categories, teen_parent_consent), jobs(title)')
-    .in('job_id', ids)
-    .order('created_at', { ascending: false });
-
+  const { data } = await sb.from('responses').select('*, profiles(name, phone, age, district, bio, categories, teen_parent_consent), jobs(title)').in('job_id', ids).order('created_at', { ascending:false });
   if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">Пока нет откликов на ваши заявки.</p>'; return; }
 
   const grouped = {};
-  (data || []).forEach(r => {
-    if(!grouped[r.job_id]) grouped[r.job_id] = [];
-    grouped[r.job_id].push(r);
-  });
+  (data || []).forEach(r => { (grouped[r.job_id] = grouped[r.job_id] || []).push(r); });
 
-  el.innerHTML = myJobs
-    .filter(j => grouped[j.id] && grouped[j.id].length)
-    .map(j => {
-      const items = grouped[j.id];
-      const newCount = items.filter(x => x.status === 'sent').length;
-      return `
-        <div class="inc-group">
-          <div class="inc-group-head">
-            <div>
-              <div class="inc-group-title">${esc(j.title)}</div>
-              <div class="inc-group-sub">${esc(j.category || '')}${j.district ? ' · ' + esc(j.district) : ''}</div>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center">
-              ${newCount > 0 ? `<span class="badge sent">${newCount} новых</span>` : ''}
-              <span class="badge">${items.length} всего</span>
-            </div>
+  el.innerHTML = myJobs.filter(j => grouped[j.id]?.length).map(j => {
+    const items = grouped[j.id];
+    const newCount = items.filter(x => x.status === 'sent').length;
+    return `
+      <div class="inc-group">
+        <div class="inc-group-head">
+          <div>
+            <div class="inc-group-title">${esc(j.title)}</div>
+            <div class="inc-group-sub">${esc(j.category || '')}${j.district ? ' · ' + esc(j.district) : ''}</div>
           </div>
-          <div class="inc-list">
-            ${items.map(r => {
-              const p = r.profiles || {};
-              const stText = RESP_STATUS_RU[r.status] || r.status;
-              const ageTown = [p.age ? `${p.age} лет` : '', p.district || ''].filter(Boolean).join(' · ');
-              const cats = (p.categories || []).length ? `Навыки: ${esc(p.categories.join(', '))}` : '';
-              const phoneClean = (p.phone || '').replace(/\D/g, '');
-              return `
-                <div class="inc-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                    <div>
-                      <b style="font-size:14px">${esc(p.name || 'Исполнитель')}</b>
-                      ${ageTown ? `<span style="font-size:12px;color:var(--muted);margin-left:6px">${esc(ageTown)}</span>` : ''}
-                    </div>
-                    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                      ${renderJuniorBadge(p)}
-                      <span class="badge ${r.status}">${esc(stText)}</span>
-                    </div>
-                  </div>
-                  <div class="inc-msg">${esc(r.message || 'Без сообщения')}</div>
-                  ${p.bio || cats ? `<div class="inc-bio">${p.bio ? esc(p.bio) : ''}${p.bio && cats ? ' · ' : ''}${cats}</div>` : ''}
-                  ${r.status === 'accepted'
-                    ? `<div class="inc-contacts">
-                        ${phoneClean
-                          ? `<a class="contact-chip" href="tel:+${phoneClean}">Позвонить: ${esc(p.phone)}</a>`
-                          : '<span class="inc-locked" style="margin-top:0">Телефон не указан в профиле</span>'}
-                       </div>`
-                    : r.status === 'sent'
-                      ? `<div class="inc-locked">Контакты откроются после нажатия «Принять»</div>
-                         <div style="display:flex;gap:8px;margin-top:10px">
-                           <button class="btn-pill success" onclick="decideResponse('${r.id}','accepted')">Принять</button>
-                           <button class="btn-pill danger" onclick="decideResponse('${r.id}','rejected')">Отклонить</button>
-                         </div>`
-                      : ''}
-                </div>
-              `;
-            }).join('')}
+          <div style="display:flex;gap:6px;align-items:center">
+            ${newCount > 0 ? `<span class="badge sent">${newCount} новых</span>` : ''}
+            <span class="badge">${items.length} всего</span>
           </div>
         </div>
-      `;
-    }).join('');
+        <div class="inc-list">
+          ${items.map(r => {
+            const p = r.profiles || {};
+            const stText = RESP_STATUS_RU[r.status] || r.status;
+            const ageTown = [p.age ? `${p.age} лет` : '', p.district || ''].filter(Boolean).join(' · ');
+            const cats = (p.categories || []).length ? `Навыки: ${esc(p.categories.join(', '))}` : '';
+            const phoneClean = (p.phone || '').replace(/\D/g, '');
+            return `
+              <div class="inc-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <div>
+                    <b style="font-size:14px">${esc(p.name || 'Исполнитель')}</b>
+                    ${ageTown ? `<span style="font-size:12px;color:var(--muted);margin-left:6px">${esc(ageTown)}</span>` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                    ${renderJuniorBadge(p)}
+                    <span class="badge ${r.status}">${esc(stText)}</span>
+                  </div>
+                </div>
+                <div class="inc-msg">${esc(r.message || 'Без сообщения')}</div>
+                ${p.bio || cats ? `<div class="inc-bio">${p.bio ? esc(p.bio) : ''}${p.bio && cats ? ' · ' : ''}${cats}</div>` : ''}
+                ${r.status === 'accepted'
+                  ? `<div class="inc-contacts">${phoneClean ? `<a class="contact-chip" href="tel:+${phoneClean}">Позвонить: ${esc(p.phone)}</a>` : '<span class="inc-locked" style="margin-top:0">Телефон не указан в профиле</span>'}</div>`
+                  : r.status === 'sent'
+                    ? `<div class="inc-locked">Контакты откроются после нажатия «Принять»</div>
+                       <div style="display:flex;gap:8px;margin-top:10px">
+                         <button class="btn-pill success" onclick="decideResponse('${r.id}','accepted')">Принять</button>
+                         <button class="btn-pill danger" onclick="decideResponse('${r.id}','rejected')">Отклонить</button>
+                       </div>`
+                    : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 window.decideResponse = async function(id, status){
   const { error } = await sb.from('responses').update({ status }).eq('id', id);
   if(error){ showToast(error.message); return; }
   showToast(status === 'accepted' ? 'Отклик принят — контакты открыты' : 'Отклик отклонён');
-  await updateIncomingCounter();
-  await renderIncoming();
+  await updateIncomingCounter(); await renderIncoming();
 };
 
-// ---------- АДМИНКА (ПОЛНАЯ ИНФОРМАЦИЯ + СВОДКА ЖАЛОБ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ) ----------
+/* АДМИНКА */
 $('adminTabPending').onclick = () => { adminTab = 'pending'; renderAdmin(); };
 $('adminTabActive').onclick = () => { adminTab = 'active'; renderAdmin(); };
 
@@ -2826,17 +2537,13 @@ async function renderAdmin(){
 
   const pList = pendingData || [];
   const aList = activeData || [];
-
   $('adminTabPending').textContent = `На проверке (${pList.length})`;
   $('adminTabActive').textContent = `Действующие (${aList.length})`;
   $('adminTabPending').classList.toggle('active', adminTab === 'pending');
   $('adminTabActive').classList.toggle('active', adminTab === 'active');
 
   const list = adminTab === 'pending' ? pList : aList;
-  if(!list.length){
-    $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`;
-    return;
-  }
+  if(!list.length){ $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`; return; }
 
   $('adminList').innerHTML = list.map(j => {
     const meta = parseJobMeta(j.description || '');
@@ -2846,16 +2553,10 @@ async function renderAdmin(){
     const createdStr = j.created_at ? new Date(j.created_at).toLocaleString('ru-RU') : '—';
     const expiresStr = j.expires_at ? new Date(j.expires_at).toLocaleString('ru-RU') : 'Без срока';
     const ageStr = ageLabel(j) || 'Не важно';
-
     const hasReports = j.reported || meta.reports.length > 0;
     const repCount = meta.reports.length || (j.reported ? 1 : 0);
     const repRows = meta.reports.length
-      ? meta.reports.slice().reverse().map(r => `
-          <div class="report-row">
-            <div><span class="report-who">${esc(r.name || 'Пользователь')}</span>: ${esc(r.text || '')}</div>
-            ${r.at ? `<span class="report-time">${esc(r.at)}</span>` : ''}
-          </div>
-        `).join('')
+      ? meta.reports.slice().reverse().map(r => `<div class="report-row"><div><span class="report-who">${esc(r.name || 'Пользователь')}</span>: ${esc(r.text || '')}</div>${r.at ? `<span class="report-time">${esc(r.at)}</span>` : ''}</div>`).join('')
       : `<div class="report-row"><div>Причина не указана</div></div>`;
 
     return `
@@ -2869,15 +2570,7 @@ async function renderAdmin(){
             <span class="badge ${j.status}">${esc(stText)}</span>
           </div>
         </div>
-
-        ${hasReports
-          ? `<div class="report-summary">
-               <span>Жалоб: ${repCount} · последняя: ${esc(meta.reportReason || 'не указана')}</span>
-               <button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Кто пожаловался</button>
-             </div>
-             <div class="report-items" id="rep-${j.id}">${repRows}</div>`
-          : ''}
-
+        ${hasReports ? `<div class="report-summary"><span>Жалоб: ${repCount} · последняя: ${esc(meta.reportReason || 'не указана')}</span><button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Кто пожаловался</button></div><div class="report-items" id="rep-${j.id}">${repRows}</div>` : ''}
         <div class="admin-grid">
           <div class="admin-kv"><span>Формат</span><b>${esc(kindLabel)}</b></div>
           <div class="admin-kv"><span>Категория</span><b>${esc(j.category || '—')}</b></div>
@@ -2887,25 +2580,15 @@ async function renderAdmin(){
           <div class="admin-kv"><span>Возраст</span><b>${esc(ageStr)}</b></div>
           <div class="admin-kv"><span>Актуально до</span><b>${esc(expiresStr)}</b></div>
         </div>
-
         <div class="admin-desc">${esc(meta.cleanDesc || 'Без описания').replace(/\n/g, '<br>')}</div>
-
         <div class="admin-author">
-          <div>
-            <b>Автор:</b> ${esc(p.name || 'Без имени')}
-            ${p.age ? ` · ${p.age} лет` : ''}
-            ${p.district ? ` · ${esc(p.district)}` : ''}
-            ${p.phone ? ` · тел. профил.: ${esc(p.phone)}` : ''}
-          </div>
+          <div><b>Автор:</b> ${esc(p.name || 'Без имени')}${p.age ? ` · ${p.age} лет` : ''}${p.district ? ` · ${esc(p.district)}` : ''}${p.phone ? ` · тел. профил.: ${esc(p.phone)}` : ''}</div>
           <div>Создано: ${esc(createdStr)}</div>
         </div>
-
         <div class="admin-actions">
           ${adminTab === 'pending'
-            ? `<button class="btn-pill success" onclick="adminSetStatus('${j.id}','open')">Одобрить</button>
-               <button class="btn-pill danger" onclick="adminRejectJob('${j.id}')">Отклонить</button>`
-            : `<button class="btn-pill" onclick="adminSetStatus('${j.id}','done')">Снять с публикации</button>`
-          }
+            ? `<button class="btn-pill success" onclick="adminSetStatus('${j.id}','open')">Одобрить</button><button class="btn-pill danger" onclick="adminRejectJob('${j.id}')">Отклонить</button>`
+            : `<button class="btn-pill" onclick="adminSetStatus('${j.id}','done')">Снять с публикации</button>`}
           <button class="btn-pill danger" onclick="askDeleteJob('${j.id}', '${esc(j.title).replace(/'/g, '')}')">Удалить навсегда</button>
         </div>
       </div>
@@ -2917,8 +2600,7 @@ window.adminSetStatus = async function(id, status){
   const { error } = await sb.from('jobs').update({ status }).eq('id', id);
   if(error){ showToast(error.message); return; }
   showToast(status === 'open' ? 'Заявка одобрена' : status === 'done' ? 'Снята с публикации' : 'Статус обновлён');
-  await renderAdmin();
-  await loadJobs();
+  await renderAdmin(); await loadJobs();
 };
 
 window.adminRejectJob = async function(id){
@@ -2930,40 +2612,36 @@ window.adminRejectJob = async function(id){
   const { error } = await sb.from('jobs').update({ status:'rejected', description: updatedDesc }).eq('id', id);
   if(error){ showToast(error.message); return; }
   showToast('Заявка отклонена');
-  await renderAdmin();
-  await loadJobs();
+  await renderAdmin(); await loadJobs();
 };
-let deferredInstallPrompt = null;
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-if(!isStandalone){
-  $('installBanner').style.display = 'flex';
-}
-
+if(!isStandaloneMode()) $('installBanner').style.display = 'flex';
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   $('installBanner').style.display = 'flex';
 });
-
 $('btnInstallApp').addEventListener('click', async () => {
   if(deferredInstallPrompt){
     deferredInstallPrompt.prompt();
     const { outcome } = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
-    if(outcome === 'accepted') $('installBanner').style.display = 'none';
+    if(outcome === 'accepted'){
+      $('installBanner').style.display = 'none';
+      $('pwaBanner').style.display = 'none';
+    }
     return;
   }
   $('modalInstall').classList.add('open');
 });
+
 (async function init(){
   registerPwa();
   syncPayUI();
   observeReveals();
-  const { data: { session } } = await sb.auth.getSession();
   await refreshUser();
   sb.auth.onAuthStateChange(async (event) => {
-    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') {
+    if(event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT'){
       await refreshUser();
     }
   });
