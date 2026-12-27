@@ -1111,6 +1111,7 @@ button{font-family:inherit;cursor:pointer}
               <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
             </div>
             <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
+            <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
           </div>
           <div class="tg-code-row" id="tgLinkRow" style="display:none">
             <span class="tg-code-pill" id="tgLinkCode"></span>
@@ -1710,6 +1711,10 @@ function syncTelegramProfileUI(p){
   $('tgStatusText').textContent = linked
     ? `Привязан (chat_id: ${p.telegram_chat_id})`
     : 'Не привязан';
+    const btnUnlink = $('btnUnlinkTelegram');
+  if (btnUnlink) {
+    btnUnlink.style.display = linked ? 'inline-flex' : 'none';
+  }
   $('pNotifyTg').checked = p?.notify_tg !== false;
   $('pNotifyPush').checked = p?.notify_push !== false && ('Notification' in window) && Notification.permission === 'granted';
 
@@ -1722,7 +1727,30 @@ function syncTelegramProfileUI(p){
     $('tgLinkRow').style.display = 'none';
   }
 }
+window.unlinkTelegram = async function () {
+  const user = currentUser || (await sb.auth.getUser()).data?.user;
+  if (!user) return;
 
+  const { error } = await sb
+    .from('profiles')
+    .update({ telegram_chat_id: null, tg_link_code: null, notify_tg: false })
+    .eq('id', user.id);
+
+  if (error) {
+    if (typeof showToast === 'function') showToast(error.message);
+    return;
+  }
+
+  if (typeof showToast === 'function') showToast('Telegram отвязан');
+  if (typeof currentProfile !== 'undefined') {
+    currentProfile = { ...(currentProfile || {}), telegram_chat_id: null, tg_link_code: null, notify_tg: false };
+  }
+  if (typeof refreshUser === 'function') {
+    await refreshUser();
+  } else {
+    syncTelegramProfileUI({ telegram_chat_id: null, tg_link_code: null, notify_tg: false });
+  }
+};
 $('btnLinkTelegram').addEventListener('click', async () => {
   if(!currentUser) return;
   const code = 'SW_' + Math.random().toString(36).slice(2, 8).toUpperCase();
