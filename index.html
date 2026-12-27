@@ -1745,7 +1745,7 @@ $('btnLinkTelegram').addEventListener('click', async () => {
   showToast('Код привязки создан — нажмите Start в боте');
 });
 
-$('#pNotifyPush').addEventListener('change', async (e) => {
+$('pNotifyPush').addEventListener('change', async (e) => {
   if(!currentUser) return;
 
   const isStandalone = isStandaloneMode();
