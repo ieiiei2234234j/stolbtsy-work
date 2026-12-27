@@ -510,9 +510,53 @@ button{font-family:inherit;cursor:pointer}
 }
 .install-banner b{font-size:14px;display:block;margin-bottom:2px}
 .install-banner span{font-size:12px;color:var(--muted)}
+  .pwa-banner {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #111827;
+  padding: 12px 14px;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.pwa-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pwa-banner-close {
+  flex-shrink: 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.07);
+  color: #111827;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+}
 </style>
 </head>
 <body>
+  <div id="pwaBanner" class="pwa-banner" style="display:none;">
+  <div class="pwa-banner-text">
+    <b>Установите «Столбцы Работа» на экран «Домой»</b>
+    <span>На iPhone: нажмите «Поделиться» (квадрат со стрелкой) → «На экран „Домой“». На Android: меню (⋮) → «Установить приложение».</span>
+  </div>
+  <button type="button" id="pwaBannerClose" class="pwa-banner-close" aria-label="Закрыть">✕</button>
+</div>
 
 <div class="finger-glow" id="fingerGlow" aria-hidden="true"></div>
 
@@ -1827,17 +1871,61 @@ $('btnLinkTelegram').addEventListener('click', async () => {
   showToast('Код привязки создан — нажмите Start в боте');
 });
 
-$('pNotifyPush').addEventListener('change', async e => {
-  if(!currentUser) return;
-  if(e.target.checked && 'Notification' in window){
-    const perm = await Notification.requestPermission();
-    if(perm !== 'granted'){
+(function initPwaBanner() {
+  const banner = document.getElementById('pwaBanner');
+  const closeBtn = document.getElementById('pwaBannerClose');
+  if (!banner || !closeBtn) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  const isDismissed = localStorage.getItem('pwaBannerDismissed') === '1';
+
+  if (!isStandalone && !isDismissed) {
+    banner.style.display = 'flex';
+  }
+
+  closeBtn.addEventListener('click', () => {
+    banner.style.display = 'none';
+    localStorage.setItem('pwaBannerDismissed', '1');
+  });
+})();
+
+$('#pNotifyPush').addEventListener('change', async (e) => {
+  if (!currentUser) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  if (e.target.checked) {
+    if (!('Notification' in window)) {
       e.target.checked = false;
-      showToast('Разрешение на уведомления не выдано');
+      showToast(
+        isIos && !isStandalone
+          ? 'На iPhone сначала добавьте сайт на экран «Домой»'
+          : 'Браузер не поддерживает уведомления'
+      );
+      return;
+    }
+
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') {
+      e.target.checked = false;
+      showToast(
+        isIos && !isStandalone
+          ? 'Добавьте сайт на экран «Домой», чтобы включить уведомления'
+          : 'Разрешение на уведомления не выдано'
+      );
       return;
     }
   }
-  await sb.from('profiles').update({ notify_push: e.target.checked }).eq('id', currentUser.id);
+
+  await sb
+    .from('profiles')
+    .update({ notify_push: e.target.checked })
+    .eq('id', currentUser.id);
   currentProfile = { ...(currentProfile || {}), notify_push: e.target.checked };
 });
 
