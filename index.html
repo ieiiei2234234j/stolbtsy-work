@@ -170,6 +170,10 @@ button{font-family:inherit;cursor:pointer}
 
 .teen-banner{background:var(--surface);border:1px solid rgba(255,106,0,.35);border-radius:16px;padding:12px 14px;font-size:12px;color:var(--text);line-height:1.5;display:flex;flex-direction:column;gap:4px}
 .teen-banner b{color:var(--orange-deep)}
+.guide-card{background:var(--surface-2);border:1px solid var(--line-2);border-radius:16px;padding:14px;font-size:12.5px;color:var(--text);line-height:1.55;display:flex;flex-direction:column;gap:8px}
+.guide-card b{color:var(--text)}
+.guide-list{padding-left:18px;display:flex;flex-direction:column;gap:5px;color:var(--muted)}
+.lock-banner{background:#fff4e5;border:1px solid #f7c98b;border-radius:16px;padding:13px 14px;font-size:12.5px;color:#8a3b00;line-height:1.5;display:flex;flex-direction:column;gap:8px}
 .badge-junior{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,106,0,.12);color:var(--orange-deep);border:1px solid rgba(255,106,0,.35)}
 
 /* HOW */
@@ -293,6 +297,9 @@ button{font-family:inherit;cursor:pointer}
 
 .profile-tab-list{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:10px 0 14px;padding-bottom:4px;scrollbar-width:none}
 .profile-tab-list::-webkit-scrollbar{display:none}
+.sub-tab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 14px}
+@media(min-width:520px){.sub-tab-grid{grid-template-columns:repeat(4,1fr)}}
+.sub-tab-grid .ptab{width:100%;text-align:center;padding:9px 8px}
 .ptab{padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
 .ptab.active{background:#111;color:#fff;border-color:#111}
 .ptab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#111;font-size:10px;font-weight:900;margin-left:5px}
@@ -330,7 +337,6 @@ button{font-family:inherit;cursor:pointer}
 .inc-card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px}
 .inc-msg{margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--bg);font-size:13px;color:var(--text);line-height:1.45}
 .inc-bio{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
-.inc-locked{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-2);font-size:12px;font-weight:600;color:var(--muted)}
 .inc-contacts{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .contact-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#eaf8ee;border:1px solid #bfe8cd;color:#067647;font-size:12px;font-weight:700}
 
@@ -459,12 +465,12 @@ button{font-family:inherit;cursor:pointer}
   <section class="hero wrap">
     <div class="hero-kicker">Столбцы · Столбцовский район · соседние города</div>
     <h1>Подработка, работа <em>и мастера</em> в одном месте</h1>
-    <p>Заказчики и работодатели публикуют заявки, мастера и соискатели откликаются. Фильтры по формату, категории, городу, времени и оплате — без бесконечного листания чатов.</p>
+    <p>Заказчики и работодатели публикуют заявки, мастера и соискатели откликаются. Контакты открываются сразу после входа — без ручного ожидания.</p>
     <a href="#jobsList" class="hero-cta">
       Смотреть заявки
       <span class="arrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <div class="hero-meta">Бесплатно на старте · заявка за минуту · локально</div>
+    <div class="hero-meta">Бесплатно на старте · контакты сразу · локально</div>
   </section>
 
   <div class="marquee">
@@ -575,13 +581,13 @@ button{font-family:inherit;cursor:pointer}
         </div>
         <div class="how-card reveal">
           <div class="how-num">2</div>
-          <b>Исполнитель откликается</b>
-          <span>Видит подходящие заявки по фильтрам и нажимает «Откликнуться». Автор получает уведомление.</span>
+          <b>Контакты сразу после входа</b>
+          <span>Авторизованным пользователям не нужно ждать одобрения: нажал «Показать контакт» — и звонишь или пишешь напрямую.</span>
         </div>
         <div class="how-card reveal">
           <div class="how-num">3</div>
-          <b>Договариваются напрямую</b>
-          <span>Контакты открываются после нажатия «Принять». Быстро, без лишних переписок в чатах.</span>
+          <b>Авто-сигналы и база своих</b>
+          <span>С PRO и баллами можно настроить точные уведомления под свои фильтры и вести записную книжку бригады.</span>
         </div>
       </div>
     </div>
@@ -589,7 +595,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="cta reveal">
       <div>
         <h2>Нужны люди на сегодня или в штат?</h2>
-        <p>Разместите заявку — люди из Столбцов и района увидят её сразу и откликнутся.</p>
+        <p>Разместите заявку — люди из Столбцов и района увидят её сразу и позвонят.</p>
       </div>
       <button class="btn-pill" onclick="openOrderModal()">Разместить заявку</button>
     </div>
@@ -676,7 +682,7 @@ button{font-family:inherit;cursor:pointer}
   <button class="b-master" onclick="handleMasterClick()">Ищу работу</button>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО «ПОДПИСКА» (PRO, БАЛЛЫ, СЛОТЫ, СВОИ ЛЮДИ, АВТО-СИГНАЛЫ) -->
+<!-- ОТДЕЛЬНОЕ ОКНО «ПОДПИСКА» -->
 <div class="modal-bg" id="modalSub" style="z-index:125">
   <div class="modal">
     <div class="modal-head">
@@ -687,15 +693,27 @@ button{font-family:inherit;cursor:pointer}
       <button class="modal-x" onclick="closeModal('sub')">×</button>
     </div>
 
-    <div class="profile-tab-list" id="subTabs">
+    <div class="sub-tab-grid" id="subTabs">
       <button type="button" class="ptab active" data-subtab="pro">PRO</button>
-      <button type="button" class="ptab" data-subtab="wallet">Баллы и слоты</button>
+      <button type="button" class="ptab" data-subtab="wallet">Баллы</button>
       <button type="button" class="ptab" data-subtab="circle">Свои люди</button>
       <button type="button" class="ptab" data-subtab="alerts">Авто-сигналы</button>
     </div>
 
+    <div id="subPendingPaymentBanner" class="lock-banner" style="display:none;margin-bottom:12px"></div>
+
     <div id="sub-pane-pro" class="pane-anim">
       <div id="proStatusCard" class="status-card" style="display:none;margin-bottom:12px"></div>
+
+      <div class="guide-card" style="margin-bottom:12px">
+        <b>Зачем нужна подписка PRO?</b>
+        <ul class="guide-list">
+          <li><b>Авто-сигналы без задержек:</b> сами задаёте район, категорию, формат, возраст, оплату и срочность — и получаете уведомления о подходящих заявках.</li>
+          <li><b>База «Свои люди» без лимита:</b> храните проверенных мастеров и бригады с телефонами и пометками (на бесплатном старте — до 2 контактов).</li>
+          <li><b>Больше слотов под заявки:</b> лимит открытых заявок расширяется до 15 (плюс можно докупать слоты баллами).</li>
+        </ul>
+      </div>
+
       <div class="plan-grid" id="proPlansList">
         <button type="button" class="plan-opt active" data-sku="pro_30d" data-days="30" data-pts="120" data-byn="12">
           <div><b>PRO · 30 дней</b><div class="field-hint" style="margin-top:2px">Лимит до 15 заявок · «Свои люди» безлимит · авто-сигналы</div></div>
@@ -722,9 +740,19 @@ button{font-family:inherit;cursor:pointer}
           <button type="button" class="btn-pill success" onclick="buyExtraSlot()">+1 слот (25 Б)</button>
         </div>
       </div>
+
+      <div class="guide-card" style="margin-bottom:12px">
+        <b>Как работают баллы (Б)?</b>
+        <ul class="guide-list">
+          <li><b>Зачем нужны:</b> оплата или продление PRO (45 Б за 7 дней, 120 Б за 30 дней) и покупка постоянных слотов под заявки (25 Б за +1 слот).</li>
+          <li><b>Как пополнить:</b> выберите пакет ниже, переведите по IBAN и прикрепите скрин чека.</li>
+          <li><b>Когда начисляются:</b> сразу после проверки чека администратором в разделе «Оплаты».</li>
+        </ul>
+      </div>
+
       <div class="plan-grid" id="walletPackagesList">
         <button type="button" class="plan-opt" data-sku="topup_40" data-pts="40" data-byn="4">
-          <div><b>40 баллов</b><div class="field-hint" style="margin-top:2px">На +1 слот или повторы заявок</div></div>
+          <div><b>40 баллов</b><div class="field-hint" style="margin-top:2px">На +1 слот или часть PRO</div></div>
           <b>4,00 BYN</b>
         </button>
         <button type="button" class="plan-opt active" data-sku="topup_100" data-pts="100" data-byn="9.5">
@@ -780,7 +808,7 @@ button{font-family:inherit;cursor:pointer}
         <b>Как оплатить (шаги):</b>
         <span>1. Откройте <b>Сбер Банк Онлайн</b> или <b>M-Belarusbank</b> (перевод по реквизитам / IBAN; если нужен ЕРИП — укажите код из шага 3).</span>
         <span>2. Переведите точную сумму заказа и сделайте скриншот чека.</span>
-        <span>3. Прикрепите скрин чека ниже — заказ перейдёт в статус <b>«Ждёт проверки»</b>.</span>
+        <span>3. Прикрепите скрин чека ниже — заказ перейдёт в статус <b>«Ждёт проверки»</b>. Платные функции откроются сразу после подтверждения админом.</span>
       </div>
 
       <div class="field">
@@ -1196,12 +1224,10 @@ button{font-family:inherit;cursor:pointer}
       <button class="modal-x" onclick="closeModal('terms')">×</button>
     </div>
     <div style="font-size:13px;color:var(--muted);line-height:1.65;display:flex;flex-direction:column;gap:10px">
-      <p><b>1. Общие положения.</b> Сайт «Столбцы Работа» является информационной площадкой для размещения и поиска разовых заявок, подработок и постоянной работы. Сайт не является работодателем, кадровым агентством или посредником в трудовых отношениях.</p>
-      <p><b>2. Ответственность.</b> Все договорённости о работе, оплате, сроках и условиях заключаются исключительно между Заказчиком/Работодателем и Исполнителем. Сайт не несёт ответственности за действия пользователей, невыполнение работ, неоплату, травмы, порчу имущества, конфликты и упущенную выгоду.</p>
-      <p><b>3. Несовершеннолетние.</b> Использование сайта лицами 14–17 лет допускается при согласии родителей или законных представителей. Ответственность за безопасность, условия труда и законность привлечения несовершеннолетних полностью возлагается на Заказчика и/или законных представителей.</p>
-      <p><b>4. Модерация.</b> Сайт вправе отклонять, скрывать или удалять заявки, нарушающие законодательство или правила площадки, а также блокировать пользователей.</p>
-      <p><b>5. Персональные данные.</b> Пользователь даёт согласие на обработку указанных данных для отображения в профиле и заявках.</p>
-      <p><b>6. Применимое право.</b> Соглашение регулируется законодательством Республики Беларусь.</p>
+      <p><b>1. Общие положения.</b> Сайт «Столбцы Работа» является информационной площадкой для размещения и поиска разовых заявок, подработок и постоянной работы.</p>
+      <p><b>2. Ответственность.</b> Все договорённости о работе, оплате, сроках и условиях заключаются исключительно между Заказчиком/Работодателем и Исполнителем.</p>
+      <p><b>3. Несовершеннолетние.</b> Использование сайта лицами 14–17 лет допускается при согласии родителей или законных представителей.</p>
+      <p><b>4. Модерация.</b> Сайт вправе отклонять, скрывать или удалять заявки, нарушающие законодательство или правила площадки.</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
       <button class="btn-pill primary" onclick="closeModal('terms')">Понятно</button>
@@ -1285,7 +1311,7 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div class="teen-banner" style="background:var(--surface-2);border-color:var(--line)">
         <span style="color:var(--muted)">
-          <b>Писать не обязательно.</b> После отправки заказчик получит ваш отклик и профиль. Как только он нажмёт «Принять», откроются контакты для связи.
+          <b>Писать не обязательно.</b> Контакты на сайте уже открыты для авторизованных пользователей — отклик просто зафиксирует ваш интерес.
         </span>
       </div>
       <div id="respMsg"></div>
@@ -1308,13 +1334,8 @@ button{font-family:inherit;cursor:pointer}
       <button class="modal-x" onclick="closeModal('install')">×</button>
     </div>
     <div style="font-size:13px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:8px">
-      <p><b>На iPhone (Safari):</b></p>
-      <p>1. Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) внизу экрана.</p>
-      <p>2. Пролистайте ниже и выберите <b>«На экран «Домой»»</b>.</p>
-      <p>3. Нажмите <b>«Добавить»</b> в правом верхнем углу.</p>
-      <p style="margin-top:6px"><b>На Android (Chrome):</b></p>
-      <p>1. Нажмите три точки в правом верхнем углу браузера.</p>
-      <p>2. Выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.</p>
+      <p><b>На iPhone (Safari):</b> «Поделиться» → «На экран „Домой“» → «Добавить».</p>
+      <p><b>На Android (Chrome):</b> меню (⋮) → «Установить приложение».</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
       <button class="btn-pill primary" onclick="closeModal('install')">Понятно</button>
@@ -1370,7 +1391,17 @@ let renderJobsTimer = null;
 let walletBalance = 0;
 let entitlements = { pro_until: null, extra_slots: 0, free_jobs_left: 2, last_plan: null };
 let circleContacts = [];
-let alertSub = { role: 'all', area: '', min_pay: 0, enabled: true };
+let myPaymentOrders = [];
+let alertSub = {
+  kind: 'all',
+  category: 'all',
+  area: '',
+  when_text: 'all',
+  teen_only: false,
+  urgent_only: false,
+  min_pay: 0,
+  enabled: true
+};
 let selectedProPlan = { sku: 'pro_30d', days: 30, pts: 120, byn: 12 };
 let selectedTopupPlan = { sku: 'topup_100', pts: 100, byn: 9.5 };
 let adminPaymentsCache = [];
@@ -1388,6 +1419,9 @@ function isStandaloneMode(){
 }
 function isProActive(){
   return entitlements?.pro_until ? new Date(entitlements.pro_until).getTime() > Date.now() : false;
+}
+function hasAwaitingPayment(){
+  return myPaymentOrders.some(o => o.status === 'awaiting_proof' || o.status === 'pending');
 }
 function activeSlotsLimit(){
   return (isProActive() ? 15 : 3) + Number(entitlements?.extra_slots || 0);
@@ -1408,12 +1442,31 @@ document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click'
 function openTerms(){ $('modalTerms').classList.add('open'); }
 
 /* ОКНО «ПОДПИСКА» */
+function renderSubPaymentBanner(){
+  const banner = $('subPendingPaymentBanner');
+  if(!banner) return;
+  const awaiting = myPaymentOrders.find(o => o.status === 'awaiting_proof');
+  const pending = myPaymentOrders.find(o => o.status === 'pending');
+  if(awaiting){
+    banner.style.display = 'flex';
+    banner.innerHTML = `<div><b>Чек на проверке у админа:</b> ${esc(paymentSkuLabel(awaiting.sku))} · ${esc(awaiting.amount_byn)} BYN. До подтверждения оплаты платные функции заблокированы.</div>`;
+    return;
+  }
+  if(pending){
+    banner.style.display = 'flex';
+    banner.innerHTML = `<div><b>Незавершённый заказ:</b> ${esc(paymentSkuLabel(pending.sku))} · ${esc(pending.amount_byn)} BYN.</div><button type="button" class="btn-pill primary" onclick="openManualPayModal(myPaymentOrders[0])">Прикрепить чек</button>`;
+    return;
+  }
+  banner.style.display = 'none';
+}
+
 function switchSubTab(tabName){
   document.querySelectorAll('#subTabs .ptab').forEach(b => b.classList.toggle('active', b.dataset.subtab === tabName));
   ['pro','wallet','circle','alerts'].forEach(k => {
     const pane = $('sub-pane-' + k);
     if(pane) pane.style.display = (k === tabName) ? 'block' : 'none';
   });
+  renderSubPaymentBanner();
   if(tabName === 'pro') renderProPane();
   if(tabName === 'wallet') renderWalletPane();
   if(tabName === 'circle') renderCirclePane();
@@ -1439,7 +1492,7 @@ function renderProPane(){
     card.innerHTML = `<div><b>PRO активна</b> до ${esc(new Date(entitlements.pro_until).toLocaleDateString('ru-RU'))}</div><div>Баланс: <b>${walletBalance} Б</b> · Лимит заявок: <b>${activeSlotsLimit()}</b> · «Свои люди»: <b>безлимит</b></div>`;
   } else {
     card.style.display = 'grid';
-    card.innerHTML = `<div><b>Тариф: Бесплатно</b> · Баланс: <b>${walletBalance} Б</b></div><div>Лимит заявок: <b>${activeSlotsLimit()}</b> · «Свои люди»: <b>до 2 контактов</b></div>`;
+    card.innerHTML = `<div><b>Тариф: Бесплатно</b> · Баланс: <b>${walletBalance} Б</b></div><div>Лимит заявок: <b>${activeSlotsLimit()}</b> · «Свои люди»: <b>до 2 контактов</b> · авто-сигналы закрыты до оплаты PRO</div>`;
   }
 }
 
@@ -1450,7 +1503,14 @@ function renderWalletPane(){
 
 function renderCirclePane(){
   const pro = isProActive();
+  const limitReached = !pro && circleContacts.length >= 2;
   $('sub-pane-circle').innerHTML = `
+    ${limitReached ? `
+      <div class="lock-banner" style="margin-bottom:12px">
+        <div><b>Достигнут бесплатный лимит (2 контакта).</b> Чтобы добавлять мастеров и бригады без ограничений, оплатите PRO — после подтверждения оплаты доступ откроется автоматически.</div>
+        <button type="button" class="btn-pill primary" onclick="switchSubTab('pro')">Перейти к PRO</button>
+      </div>
+    ` : ''}
     <div class="list-item">
       <h4>Свои люди (${circleContacts.length}${pro ? '' : '/2'})</h4>
       <div class="field" style="margin-top:8px">
@@ -1458,37 +1518,166 @@ function renderCirclePane(){
         <input id="circleNameInput" placeholder="Например: Алексей · покос">
       </div>
       <div class="field">
+        <label>Телефон или @username</label>
+        <input id="circlePhoneInput" placeholder="+375291234567 или @username">
+      </div>
+      <div class="field">
         <label>Пометка</label>
         <input id="circleNoteInput" placeholder="Свой триммер, без опозданий">
       </div>
       <button type="button" class="btn-pill primary" onclick="addCircleContactRpc()">Добавить контакт</button>
       <div style="margin-top:12px">
-        ${circleContacts.length ? circleContacts.map(c => `
+        ${circleContacts.length ? circleContacts.map(c => {
+          const parsed = parseCircleNote(c.note || '');
+          const telDigits = (parsed.contact || '').replace(/\D/g, '');
+          return `
           <div class="circle-row">
-            <div><b>${esc(c.name)}</b><div class="meta">${esc(c.note || '')}</div></div>
+            <div>
+              <b>${esc(c.name)}</b>
+              <div class="meta">${esc(parsed.note || '')}</div>
+              ${parsed.contact ? `<div class="inc-contacts" style="margin-top:4px">${telDigits.length >= 7 ? `<a class="contact-chip" href="tel:+${esc(telDigits)}">${esc(parsed.contact)}</a>` : `<span class="contact-chip">${esc(parsed.contact)}</span>`}</div>` : ''}
+            </div>
             <button type="button" class="btn-pill danger" onclick="deleteCircleContact('${c.id}')">Удалить</button>
-          </div>
-        `).join('') : '<div class="meta">Пока никого нет</div>'}
+          </div>`;
+        }).join('') : '<div class="meta">Пока никого нет</div>'}
       </div>
     </div>
   `;
 }
 
+function parseCircleNote(raw){
+  const s = raw || '';
+  const m = s.match(/^\[contact:([^\]]+)\]\s*(.*)$/);
+  if(m) return { contact: m[1].trim(), note: m[2].trim() };
+  return { contact: '', note: s };
+}
+
 function renderAlertsPane(){
+  const pro = isProActive();
+  const cats = ['all','Грузчики','Подсобный рабочий','Покос и триммер','Ремонт и отделка','Уборка и вывоз','Переезд и сборка','Помощь по дому','Курьер и доставка','Другое'];
+  const districts = ['','Столбцы','Столбцовский район','Новый Свержень','Старый Свержень','Рубежевичи','Николаевщина','Несвиж','Дзержинск','Кореличи','Минск'];
+
   $('sub-pane-alerts').innerHTML = `
+    ${!pro ? `
+      <div class="lock-banner" style="margin-bottom:12px">
+        <div><b>Авто-сигналы доступны только с активной PRO.</b> Пока оплата не подтверждена, отправка сигналов заблокирована. Настройки ниже можно проверить на текущих заявках.</div>
+        <button type="button" class="btn-pill primary" onclick="switchSubTab('pro')">Оплатить PRO</button>
+      </div>
+    ` : ''}
     <div class="list-item">
-      <h4>Авто-сигналы в Telegram</h4>
-      <div class="field" style="margin-top:8px">
-        <label>Район / город</label>
-        <input id="subAlertArea" value="${esc(alertSub.area || '')}" placeholder="Столбцы">
+      <h4>Параметры авто-уведомлений</h4>
+      <div class="row" style="margin-top:10px">
+        <div class="field">
+          <label>Формат</label>
+          <select id="subAlertKind" onchange="updateAlertTestPreview()">
+            <option value="all" ${alertSub.kind==='all'?'selected':''}>Все форматы</option>
+            <option value="gig" ${alertSub.kind==='gig'?'selected':''}>Подработка</option>
+            <option value="permanent" ${alertSub.kind==='permanent'?'selected':''}>Постоянная работа</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Категория</label>
+          <select id="subAlertCat" onchange="updateAlertTestPreview()">
+            ${cats.map(c => `<option value="${esc(c)}" ${alertSub.category===c?'selected':''}>${c==='all'?'Все категории':esc(c)}</option>`).join('')}
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label>Минимальная оплата (BYN)</label>
-        <input id="subAlertMinPay" type="number" min="0" value="${Number(alertSub.min_pay || 0)}">
+      <div class="row">
+        <div class="field">
+          <label>Город / посёлок</label>
+          <input id="subAlertArea" list="subAlertAreas" value="${esc(alertSub.area || '')}" placeholder="Любой или Столбцы" oninput="updateAlertTestPreview()">
+          <datalist id="subAlertAreas">${districts.filter(Boolean).map(d => `<option value="${esc(d)}">`).join('')}</datalist>
+        </div>
+        <div class="field">
+          <label>Когда</label>
+          <select id="subAlertWhen" onchange="updateAlertTestPreview()">
+            <option value="all" ${alertSub.when_text==='all'?'selected':''}>Любое время</option>
+            <option value="Сегодня" ${alertSub.when_text==='Сегодня'?'selected':''}>Сегодня</option>
+            <option value="Завтра" ${alertSub.when_text==='Завтра'?'selected':''}>Завтра</option>
+            <option value="На выходных" ${alertSub.when_text==='На выходных'?'selected':''}>На выходных</option>
+            <option value="Гибко" ${alertSub.when_text==='Гибко'?'selected':''}>Гибко</option>
+          </select>
+        </div>
       </div>
-      <button type="button" class="btn-pill success" onclick="saveAlertSub()">Сохранить фильтр</button>
+      <div class="row">
+        <div class="field">
+          <label>Минимальная оплата (BYN)</label>
+          <input id="subAlertMinPay" type="number" min="0" value="${Number(alertSub.min_pay || 0)}" oninput="updateAlertTestPreview()">
+        </div>
+        <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;gap:6px">
+          <label class="check"><input type="checkbox" id="subAlertTeen" ${alertSub.teen_only?'checked':''} onchange="updateAlertTestPreview()"> Только 14–17 лет</label>
+          <label class="check"><input type="checkbox" id="subAlertUrgent" ${alertSub.urgent_only?'checked':''} onchange="updateAlertTestPreview()"> Только срочные</label>
+        </div>
+      </div>
+      <label class="check" style="margin-top:4px">
+        <input type="checkbox" id="subAlertEnabled" ${alertSub.enabled!==false?'checked':''}> Включить авто-уведомления
+      </label>
+      <div class="field-hint" id="subAlertPreview" style="margin-top:8px;font-weight:700;color:var(--orange-deep)"></div>
+      <button type="button" class="btn-pill success" style="margin-top:10px" ${!pro ? 'disabled style="opacity:.55;cursor:not-allowed"' : ''} onclick="saveAlertSub()">Сохранить параметры</button>
     </div>
   `;
+  updateAlertTestPreview();
+}
+
+function readAlertFormValues(){
+  return {
+    kind: $('subAlertKind')?.value || 'all',
+    category: $('subAlertCat')?.value || 'all',
+    area: ($('subAlertArea')?.value || '').trim(),
+    when_text: $('subAlertWhen')?.value || 'all',
+    min_pay: Math.max(0, Number($('subAlertMinPay')?.value || 0)),
+    teen_only: Boolean($('subAlertTeen')?.checked),
+    urgent_only: Boolean($('subAlertUrgent')?.checked),
+    enabled: Boolean($('subAlertEnabled')?.checked)
+  };
+}
+
+window.updateAlertTestPreview = function(){
+  const cfg = readAlertFormValues();
+  const matched = currentJobs.filter(j => {
+    const meta = parseJobMeta(j.description || '');
+    if(cfg.kind !== 'all' && meta.kind !== cfg.kind) return false;
+    if(cfg.category !== 'all' && j.category !== cfg.category) return false;
+    if(cfg.area && !(j.district || '').toLowerCase().includes(cfg.area.toLowerCase())) return false;
+    if(cfg.when_text !== 'all' && j.when_text !== cfg.when_text) return false;
+    if(cfg.teen_only && !jobAllowsTeens(j)) return false;
+    if(cfg.urgent_only && !j.is_urgent) return false;
+    if(cfg.min_pay > 0 && Number(j.price || 0) < cfg.min_pay) return false;
+    return true;
+  });
+  const el = $('subAlertPreview');
+  if(el) el.textContent = `Сейчас в ленте подходит заявок: ${matched.length}`;
+};
+
+function encodeAlertArea(cfg){
+  const meta = {
+    kind: cfg.kind,
+    category: cfg.category,
+    when_text: cfg.when_text,
+    teen_only: cfg.teen_only,
+    urgent_only: cfg.urgent_only
+  };
+  return `${cfg.area} || ${JSON.stringify(meta)}`;
+}
+
+function decodeAlertArea(raw){
+  const s = raw || '';
+  const idx = s.indexOf(' || ');
+  if(idx === -1) return { area: s, kind: 'all', category: 'all', when_text: 'all', teen_only: false, urgent_only: false };
+  const area = s.slice(0, idx).trim();
+  try{
+    const meta = JSON.parse(s.slice(idx + 4));
+    return {
+      area,
+      kind: meta.kind || 'all',
+      category: meta.category || 'all',
+      when_text: meta.when_text || 'all',
+      teen_only: Boolean(meta.teen_only),
+      urgent_only: Boolean(meta.urgent_only)
+    };
+  }catch(_){
+    return { area, kind: 'all', category: 'all', when_text: 'all', teen_only: false, urgent_only: false };
+  }
 }
 
 /* БИЛЛИНГ, БАЛЛЫ, PRO, СВОИ ЛЮДИ */
@@ -1507,22 +1696,32 @@ async function loadBillingData(){
     walletBalance = 0;
     entitlements = { pro_until: null, extra_slots: 0, free_jobs_left: 2, last_plan: null };
     circleContacts = [];
-    alertSub = { role: 'all', area: '', min_pay: 0, enabled: true };
+    myPaymentOrders = [];
+    alertSub = { kind:'all', category:'all', area:'', when_text:'all', teen_only:false, urgent_only:false, min_pay:0, enabled:true };
     renderBillingHeader();
     return;
   }
 
-  const [wRes, eRes, cRes, aRes] = await Promise.all([
+  const [wRes, eRes, cRes, aRes, oRes] = await Promise.all([
     sb.from('points_wallets').select('balance').eq('user_id', currentUser.id).maybeSingle(),
     sb.from('user_entitlements').select('*').eq('user_id', currentUser.id).maybeSingle(),
     sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
-    sb.from('alert_subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle()
+    sb.from('alert_subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle(),
+    sb.from('payment_orders').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(10)
   ]);
 
   walletBalance = Number(wRes.data?.balance || 0);
   if(eRes.data) entitlements = eRes.data;
   circleContacts = cRes.data || [];
-  if(aRes.data) alertSub = aRes.data;
+  myPaymentOrders = oRes.data || [];
+  if(aRes.data){
+    const decoded = decodeAlertArea(aRes.data.area || '');
+    alertSub = {
+      ...decoded,
+      min_pay: Number(aRes.data.min_pay || 0),
+      enabled: aRes.data.enabled !== false
+    };
+  }
   renderBillingHeader();
 }
 
@@ -1538,7 +1737,12 @@ async function subscribeBillingRealtime(){
     .on('postgres_changes', { event:'*', schema:'public', table:'user_entitlements', filter:`user_id=eq.${currentUser.id}` }, (p) => {
       if(p.new) entitlements = p.new;
       renderBillingHeader();
-      if($('modalSub').classList.contains('open')){ renderProPane(); renderWalletPane(); }
+      if($('modalSub').classList.contains('open')){ renderProPane(); renderWalletPane(); renderAlertsPane(); renderCirclePane(); }
+    })
+    .on('postgres_changes', { event:'*', schema:'public', table:'payment_orders', filter:`user_id=eq.${currentUser.id}` }, async () => {
+      const { data } = await sb.from('payment_orders').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(10);
+      myPaymentOrders = data || [];
+      if($('modalSub').classList.contains('open')) renderSubPaymentBanner();
     })
     .on('postgres_changes', { event:'*', schema:'public', table:'circle_contacts', filter:`user_id=eq.${currentUser.id}` }, async () => {
       const { data } = await sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
@@ -1559,6 +1763,7 @@ window.buyProWithPoints = async function(){
   if(error){ showToast(error.message.includes('INSUFFICIENT_POINTS') ? 'Не хватает баллов' : error.message); return; }
   await loadBillingData();
   renderProPane();
+  renderSubPaymentBanner();
   showToast(`PRO продлена на ${selectedProPlan.days} дн.`);
 };
 
@@ -1576,6 +1781,7 @@ window.createBankOrder = async function(sku){
   if(!currentUser){ openAuth(); return; }
   const { data, error } = await sb.rpc('rpc_create_payment_order', { p_sku: sku });
   if(error || !data){ showToast(error?.message || 'Ошибка создания заказа'); return; }
+  await loadBillingData();
   closeModal('sub');
   openManualPayModal(data);
 };
@@ -1607,29 +1813,39 @@ document.querySelectorAll('#walletPackagesList .plan-opt').forEach(btn => {
 
 window.saveAlertSub = async function(){
   if(!currentUser) return;
-  const area = $('subAlertArea').value.trim();
-  const minPay = Math.max(0, Number($('subAlertMinPay').value || 0));
+  if(!isProActive()){
+    showToast('Авто-сигналы доступны только после подтверждения оплаты PRO');
+    switchSubTab('pro');
+    return;
+  }
+  const cfg = readAlertFormValues();
   const { error } = await sb.from('alert_subscriptions').upsert({
     user_id: currentUser.id,
-    role: alertSub.role || 'all',
-    area,
-    min_pay: minPay,
-    enabled: true,
+    role: cfg.kind,
+    area: encodeAlertArea(cfg),
+    min_pay: cfg.min_pay,
+    enabled: cfg.enabled,
     updated_at: new Date().toISOString()
   });
   if(error){ showToast(error.message); return; }
-  alertSub = { ...alertSub, area, min_pay: minPay };
-  showToast('Фильтр авто-сигналов сохранён');
+  alertSub = cfg;
+  showToast('Параметры авто-уведомлений сохранены');
 };
 
 window.addCircleContactRpc = async function(){
   if(!currentUser) return;
   const name = $('circleNameInput').value.trim();
-  const note = $('circleNoteInput').value.trim();
+  const contact = ($('circlePhoneInput')?.value || '').trim();
+  const noteText = $('circleNoteInput').value.trim();
   if(!name){ showToast('Введите имя контакта'); return; }
-  const { error } = await sb.rpc('rpc_add_circle_contact', { p_name: name, p_note: note });
+  const fullNote = contact ? `[contact:${contact}] ${noteText}` : noteText;
+  const { error } = await sb.rpc('rpc_add_circle_contact', { p_name: name, p_note: fullNote });
   if(error){
-    if(error.message.includes('CIRCLE_LIMIT_REACHED')){ showToast('Лимит 2 контакта — подключите PRO'); switchSubTab('pro'); return; }
+    if(error.message.includes('CIRCLE_LIMIT_REACHED')){
+      showToast('Лимит 2 контакта — оплатите PRO');
+      switchSubTab('pro');
+      return;
+    }
     showToast(error.message); return;
   }
   const { data } = await sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
@@ -1723,6 +1939,7 @@ $('manualPayForm')?.addEventListener('submit', async (e) => {
   }
   pendingManualOrder = null;
   closeModal('manualPay');
+  await loadBillingData();
   showToast('Чек отправлен — ждёт проверки админа');
   if (currentProfile?.is_admin) await renderAdmin();
 });
@@ -1736,7 +1953,7 @@ function parseProofValue(raw){
   return { path: rest.slice(0, idx).trim(), note: rest.slice(idx + 3).trim() };
 }
 
-/* Realtime профиля (Telegram привязка / отвязка) */
+/* Realtime профиля */
 async function refreshTelegramProfile(){
   const user = currentUser || (await sb.auth.getUser()).data?.user;
   if(!user) return;
@@ -1760,16 +1977,12 @@ async function subscribeTelegramRealtime(){
   tgSubscribedUserId = user.id;
   tgProfileChannel = sb
     .channel(`profile-tg-${user.id}`)
-    .on(
-      'postgres_changes',
-      { event:'*', schema:'public', table:'profiles', filter:`id=eq.${user.id}` },
-      (payload) => {
-        const nextProfile = payload.new;
-        if(!nextProfile) return;
-        currentProfile = { ...(currentProfile || {}), ...nextProfile };
-        if(typeof syncTelegramProfileUI === 'function') syncTelegramProfileUI(currentProfile);
-      }
-    )
+    .on('postgres_changes', { event:'*', schema:'public', table:'profiles', filter:`id=eq.${user.id}` }, (payload) => {
+      const nextProfile = payload.new;
+      if(!nextProfile) return;
+      currentProfile = { ...(currentProfile || {}), ...nextProfile };
+      if(typeof syncTelegramProfileUI === 'function') syncTelegramProfileUI(currentProfile);
+    })
     .subscribe();
 }
 
@@ -1778,7 +1991,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', () => refreshTelegramProfile());
 
-/* Плавающий PWA-баннер */
+/* PWA */
 (function initPwaBanner(){
   const banner = $('pwaBanner');
   const closeBtn = $('pwaBannerClose');
@@ -1799,10 +2012,7 @@ window.addEventListener('focus', () => refreshTelegramProfile());
       deferredInstallPrompt.prompt();
       const { outcome } = await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null;
-      if(outcome === 'accepted'){
-        banner.style.display = 'none';
-        $('installBanner').style.display = 'none';
-      }
+      if(outcome === 'accepted'){ banner.style.display = 'none'; $('installBanner').style.display = 'none'; }
       return;
     }
     $('modalInstall').classList.add('open');
@@ -1819,7 +2029,7 @@ function handleMasterClick(){
       setTimeout(() => { filters.style.boxShadow = ''; }, 900);
     }
   }
-  if(!currentUser) showToast('Войдите, чтобы откликаться на заявки');
+  if(!currentUser) showToast('Войдите, чтобы открывать контакты сразу');
 }
 
 function openNotificationsTab(){
@@ -1838,10 +2048,7 @@ async function triggerLocalPush(title, body, tag){
   if(currentProfile && currentProfile.notify_push === false) return;
   try{
     const reg = await navigator.serviceWorker?.getRegistration?.();
-    if(reg?.active){
-      reg.active.postMessage({ type:'SHOW_NOTIFICATION', title, body, tag });
-      return;
-    }
+    if(reg?.active){ reg.active.postMessage({ type:'SHOW_NOTIFICATION', title, body, tag }); return; }
     new Notification(title, { body, icon:'./icon-192.png', tag });
   }catch(_){}
 }
@@ -1850,45 +2057,31 @@ async function triggerLocalPush(title, body, tag){
   const glow = $('fingerGlow');
   if(!glow || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let raf = null, targetX = -999, targetY = -999, curX = -999, curY = -999, hideTimer = null;
-
   function tick(){
-    curX += (targetX - curX) * 0.22;
-    curY += (targetY - curY) * 0.22;
+    curX += (targetX - curX) * 0.22; curY += (targetY - curY) * 0.22;
     glow.style.transform = `translate3d(${curX - 120}px, ${curY - 120}px, 0)`;
-    if(Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5){
-      raf = requestAnimationFrame(tick);
-    } else {
-      raf = null;
-    }
+    if(Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5) raf = requestAnimationFrame(tick);
+    else raf = null;
   }
   function move(clientX, clientY){
-    targetX = clientX; targetY = clientY;
-    glow.classList.add('active');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => glow.classList.remove('active'), 1100);
+    targetX = clientX; targetY = clientY; glow.classList.add('active');
+    clearTimeout(hideTimer); hideTimer = setTimeout(() => glow.classList.remove('active'), 1100);
     if(!raf) raf = requestAnimationFrame(tick);
   }
   window.addEventListener('pointermove', e => move(e.clientX, e.clientY), { passive:true });
-  window.addEventListener('touchmove', e => {
-    const t = e.touches && e.touches[0];
-    if(t) move(t.clientX, t.clientY);
-  }, { passive:true });
+  window.addEventListener('touchmove', e => { const t = e.touches?.[0]; if(t) move(t.clientX, t.clientY); }, { passive:true });
   window.addEventListener('pointerleave', () => glow.classList.remove('active'));
 })();
 
 let revealObserver = null;
 function observeReveals(){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
-    return;
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')); return;
   }
   if(!revealObserver){
     revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if(entry.isIntersecting){
-          entry.target.classList.add('in');
-          revealObserver.unobserve(entry.target);
-        }
+        if(entry.isIntersecting){ entry.target.classList.add('in'); revealObserver.unobserve(entry.target); }
       });
     }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
   }
@@ -1905,55 +2098,31 @@ function renderJuniorBadge(profile){
 
 function formatPhonePretty(digits, country){
   const d = digits;
-  if(country === 'RU' || country === 'KZ'){
-    return [d.slice(0,3), d.slice(3,6), d.slice(6,8), d.slice(8,10)].filter(Boolean).join(' ').replace(/ (\d{2}) (\d{2})$/, ' $1-$2');
-  }
-  if(country === 'AM' || country === 'MD'){
-    return [d.slice(0,2), d.slice(2,5), d.slice(5,8)].filter(Boolean).join(' ').replace(/ (\d{3})$/, '-$1');
-  }
+  if(country === 'RU' || country === 'KZ') return [d.slice(0,3), d.slice(3,6), d.slice(6,8), d.slice(8,10)].filter(Boolean).join(' ').replace(/ (\d{2}) (\d{2})$/, ' $1-$2');
+  if(country === 'AM' || country === 'MD') return [d.slice(0,2), d.slice(2,5), d.slice(5,8)].filter(Boolean).join(' ').replace(/ (\d{3})$/, '-$1');
   return [d.slice(0,2), d.slice(2,5), d.slice(5,7), d.slice(7,9)].filter(Boolean).join(' ').replace(/ (\d{2}) (\d{2})$/, ' $1-$2');
 }
-
 function getPhoneRule(){
   const opt = $('pPhoneCode').selectedOptions[0];
-  return {
-    code: opt ? opt.value : '375',
-    country: opt ? opt.dataset.country : 'BY',
-    len: opt ? Number(opt.dataset.len || 9) : 9,
-    ph: opt ? opt.dataset.ph : '29 123-45-67'
-  };
+  return { code: opt ? opt.value : '375', country: opt ? opt.dataset.country : 'BY', len: opt ? Number(opt.dataset.len || 9) : 9, ph: opt ? opt.dataset.ph : '29 123-45-67' };
 }
-
 function syncPhoneInput(){
   const rule = getPhoneRule();
   const digits = $('pPhone').value.replace(/\D/g, '').slice(0, rule.len);
   const pretty = formatPhonePretty(digits, rule.country);
-  $('pPhone').value = pretty;
-  $('pPhone').placeholder = rule.ph;
-
+  $('pPhone').value = pretty; $('pPhone').placeholder = rule.ph;
   const preview = $('pPhonePreview');
-  if(!digits.length){
-    preview.className = 'phone-preview';
-    preview.textContent = `Введите ${rule.len} цифр номера`;
-  } else if(digits.length < rule.len){
-    preview.className = 'phone-preview';
-    preview.textContent = `Ещё ${rule.len - digits.length} цифр · +${rule.code} ${pretty}`;
-  } else {
-    preview.className = 'phone-preview ok';
-    preview.textContent = `Готово: +${rule.code} ${pretty}`;
-  }
+  if(!digits.length){ preview.className = 'phone-preview'; preview.textContent = `Введите ${rule.len} цифр номера`; }
+  else if(digits.length < rule.len){ preview.className = 'phone-preview'; preview.textContent = `Ещё ${rule.len - digits.length} цифр · +${rule.code} ${pretty}`; }
+  else { preview.className = 'phone-preview ok'; preview.textContent = `Готово: +${rule.code} ${pretty}`; }
 }
-
 function splitCisPhone(rawPhone){
   const digits = (rawPhone || '').replace(/\D/g, '');
   const codes = ['998','996','992','375','374','994','373','7'];
   for(const code of codes){
     if(digits.startsWith(code)){
       const rest = digits.slice(code.length);
-      if(code === '7'){
-        const isKz = /^[67]/.test(rest);
-        return { country: isKz ? 'KZ' : 'RU', number: rest.slice(0, 10) };
-      }
+      if(code === '7'){ const isKz = /^[67]/.test(rest); return { country: isKz ? 'KZ' : 'RU', number: rest.slice(0, 10) }; }
       const opt = Array.from($('pPhoneCode').options).find(o => o.value === code);
       const maxLen = opt ? Number(opt.dataset.len || 9) : 9;
       return { country: opt ? opt.dataset.country : 'BY', number: rest.slice(0, maxLen) };
@@ -1961,20 +2130,12 @@ function splitCisPhone(rawPhone){
   }
   return { country: 'BY', number: digits.slice(0, 9) };
 }
-
 function setRoleUI(role){
   const r = ROLE_HINTS[role] ? role : 'customer';
-  $('pRole').value = r;
-  $('pRoleHint').textContent = ROLE_HINTS[r];
-  document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.role === r);
-  });
+  $('pRole').value = r; $('pRoleHint').textContent = ROLE_HINTS[r];
+  document.querySelectorAll('#roleSegmented .role-card').forEach(btn => btn.classList.toggle('active', btn.dataset.role === r));
 }
-
-document.querySelectorAll('#roleSegmented .role-card').forEach(btn => {
-  btn.addEventListener('click', () => setRoleUI(btn.dataset.role));
-});
-
+document.querySelectorAll('#roleSegmented .role-card').forEach(btn => btn.addEventListener('click', () => setRoleUI(btn.dataset.role)));
 $('pPhoneCode').addEventListener('change', syncPhoneInput);
 $('pPhone').addEventListener('input', syncPhoneInput);
 
@@ -1982,109 +2143,47 @@ function syncPayUI(){
   const workers = $('oWorkers').value;
   const workersText = workers === '4' ? '4+ чел.' : `${workers} чел.`;
   const splitText = paySplit === 'per_person' ? 'на каждого' : 'на всех';
-
   $('payAmountRow').style.display = payMode === 'negotiable' ? 'none' : 'grid';
   $('paySplitToggle').style.display = payMode === 'negotiable' ? 'none' : 'grid';
-
   const price = Number($('oPay').value || 0);
-  if(payMode === 'negotiable' || !price){
-    $('paySummary').textContent = `Итого: договорная · ${workersText}`;
-    return;
-  }
+  if(payMode === 'negotiable' || !price){ $('paySummary').textContent = `Итого: договорная · ${workersText}`; return; }
   const unit = payMode === 'hourly' ? 'BYN/час' : payMode === 'daily' ? 'BYN/день' : 'BYN';
   $('paySummary').textContent = `Итого: ${price} ${unit} · ${splitText} · ${workersText}`;
 }
-
-document.querySelectorAll('#payModes .pay-mode').forEach(btn => {
-  btn.addEventListener('click', () => {
-    payMode = btn.dataset.mode;
-    document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b === btn));
-    syncPayUI();
-  });
-});
-document.querySelectorAll('#paySplitToggle .split-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    paySplit = btn.dataset.split;
-    document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b === btn));
-    syncPayUI();
-  });
-});
+document.querySelectorAll('#payModes .pay-mode').forEach(btn => btn.addEventListener('click', () => { payMode = btn.dataset.mode; document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b === btn)); syncPayUI(); }));
+document.querySelectorAll('#paySplitToggle .split-btn').forEach(btn => btn.addEventListener('click', () => { paySplit = btn.dataset.split; document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b === btn)); syncPayUI(); }));
 $('oPay').addEventListener('input', syncPayUI);
 $('oWorkers').addEventListener('change', syncPayUI);
+$('oDistrict').addEventListener('change', () => { const custom = $('oDistrict').value === '__custom'; $('oDistrictCustom').style.display = custom ? 'block' : 'none'; if(custom) $('oDistrictCustom').focus(); });
+$('oPhoneDigits').addEventListener('input', () => { let digits = $('oPhoneDigits').value.replace(/\D/g, ''); if(digits.startsWith('375')) digits = digits.slice(3); $('oPhoneDigits').value = digits.slice(0, 9); });
+$('oTelegram').addEventListener('input', () => { let v = $('oTelegram').value.replace(/\s+/g, ''); if(v && !v.startsWith('@')) v = '@' + v; $('oTelegram').value = v.replace(/[^@a-zA-Z0-9_]/g, '').slice(0, 33); });
 
-$('oDistrict').addEventListener('change', () => {
-  const custom = $('oDistrict').value === '__custom';
-  $('oDistrictCustom').style.display = custom ? 'block' : 'none';
-  if(custom) $('oDistrictCustom').focus();
-});
-
-$('oPhoneDigits').addEventListener('input', () => {
-  let digits = $('oPhoneDigits').value.replace(/\D/g, '');
-  if(digits.startsWith('375')) digits = digits.slice(3);
-  $('oPhoneDigits').value = digits.slice(0, 9);
-});
-$('oTelegram').addEventListener('input', () => {
-  let v = $('oTelegram').value.replace(/\s+/g, '');
-  if(v && !v.startsWith('@')) v = '@' + v;
-  v = v.replace(/[^@a-zA-Z0-9_]/g, '').slice(0, 33);
-  $('oTelegram').value = v;
-});
-
-async function loginWithTelegram(){
-  const { error } = await sb.auth.signInWithOAuth({ provider:'custom:telegram', options:{ redirectTo: window.location.origin } });
-  if(error) showToast(error.message);
-}
-async function loginWithGoogle(){
-  const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin } });
-  if(error) showToast(error.message);
-}
+async function loginWithTelegram(){ const { error } = await sb.auth.signInWithOAuth({ provider:'custom:telegram', options:{ redirectTo: window.location.origin } }); if(error) showToast(error.message); }
+async function loginWithGoogle(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin } }); if(error) showToast(error.message); }
 
 $('btnLogin').onclick = () => openAuth();
 $('tabLogin').onclick = () => setAuthMode('login');
 $('tabRegister').onclick = () => setAuthMode('register');
 
-function openAuth(mode='login'){
-  $('modalAuth').classList.add('open');
-  $('authMsg').innerHTML = '';
-  setAuthMode(mode);
-}
-
+function openAuth(mode='login'){ $('modalAuth').classList.add('open'); $('authMsg').innerHTML = ''; setAuthMode(mode); }
 function setAuthMode(mode){
-  authMode = mode;
-  const isReg = mode === 'register';
-  $('nameField').style.display = isReg ? 'block' : 'none';
-  $('ageField').style.display = isReg ? 'block' : 'none';
-  $('termsCheckField').style.display = isReg ? 'flex' : 'none';
-  $('authTeenPerk').style.display = 'none';
-  $('parentCheckField').style.display = 'none';
+  authMode = mode; const isReg = mode === 'register';
+  $('nameField').style.display = isReg ? 'block' : 'none'; $('ageField').style.display = isReg ? 'block' : 'none';
+  $('termsCheckField').style.display = isReg ? 'flex' : 'none'; $('authTeenPerk').style.display = 'none'; $('parentCheckField').style.display = 'none';
   $('authSubmit').textContent = isReg ? 'Зарегистрироваться' : 'Войти';
-  $('tabLogin').classList.toggle('active', !isReg);
-  $('tabRegister').classList.toggle('active', isReg);
+  $('tabLogin').classList.toggle('active', !isReg); $('tabRegister').classList.toggle('active', isReg);
 }
-
-$('authAge').addEventListener('input', () => {
-  const age = Number($('authAge').value);
-  const isTeen = age >= 14 && age < 18;
-  $('parentCheckField').style.display = isTeen ? 'flex' : 'none';
-  $('authTeenPerk').style.display = isTeen ? 'flex' : 'none';
-});
+$('authAge').addEventListener('input', () => { const age = Number($('authAge').value); const isTeen = age >= 14 && age < 18; $('parentCheckField').style.display = isTeen ? 'flex' : 'none'; $('authTeenPerk').style.display = isTeen ? 'flex' : 'none'; });
 
 $('authForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = $('authEmail').value.trim();
-  const password = $('authPass').value;
-  const name = $('authName').value.trim();
-  const age = $('authAge').value ? Number($('authAge').value) : null;
-  const parentConsent = Boolean($('authParent').checked);
-
+  const email = $('authEmail').value.trim(), password = $('authPass').value, name = $('authName').value.trim();
+  const age = $('authAge').value ? Number($('authAge').value) : null, parentConsent = Boolean($('authParent').checked);
   if(authMode === 'register'){
     if(!$('authTerms').checked){ showMsg($('authMsg'), 'Примите условия соглашения'); return; }
     if(age && age < 18 && !parentConsent){ showMsg($('authMsg'), 'Нужно согласие родителей'); return; }
   }
-
-  $('authSubmit').disabled = true;
-  $('authMsg').innerHTML = '';
-
+  $('authSubmit').disabled = true; $('authMsg').innerHTML = '';
   try{
     if(authMode === 'register'){
       const { error } = await sb.auth.signUp({ email, password, options:{ data:{ name, age, teen_parent_consent: parentConsent } } });
@@ -2092,44 +2191,26 @@ $('authForm').addEventListener('submit', async e => {
       const { error: e2 } = await sb.auth.signInWithPassword({ email, password });
       if(e2) throw e2;
       await refreshUser();
-      if(currentUser && age){
-        await sb.from('profiles').update({ age, teen_parent_consent: parentConsent }).eq('id', currentUser.id);
-        await refreshUser();
-      }
-      closeModal('auth');
-      showToast('Регистрация успешна');
+      if(currentUser && age){ await sb.from('profiles').update({ age, teen_parent_consent: parentConsent }).eq('id', currentUser.id); await refreshUser(); }
+      closeModal('auth'); showToast('Регистрация успешна');
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if(error) throw error;
-      await refreshUser();
-      closeModal('auth');
-      showToast('Вы вошли');
+      await refreshUser(); closeModal('auth'); showToast('Вы вошли');
     }
-  }catch(err){
-    showMsg($('authMsg'), err.message || 'Ошибка входа');
-  }finally{
-    $('authSubmit').disabled = false;
-  }
+  }catch(err){ showMsg($('authMsg'), err.message || 'Ошибка входа'); }
+  finally{ $('authSubmit').disabled = false; }
 });
 
 $('btnProfile').onclick = () => openProfile();
-$('profileTabs').addEventListener('click', e => {
-  const tab = e.target.closest('.ptab');
-  if(!tab) return;
-  switchProfileTab(tab.dataset.tab);
-});
+$('profileTabs').addEventListener('click', e => { const tab = e.target.closest('.ptab'); if(!tab) return; switchProfileTab(tab.dataset.tab); });
 
 function switchProfileTab(name){
   document.querySelectorAll('#profileTabs .ptab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
   ['edit','notifications','jobs','responses','incoming'].forEach(n => {
-    const pane = $('pane-'+n);
-    const active = (n === name);
+    const pane = $('pane-'+n), active = (n === name);
     pane.style.display = active ? 'block' : 'none';
-    if(active){
-      pane.classList.remove('pane-anim');
-      void pane.offsetWidth;
-      pane.classList.add('pane-anim');
-    }
+    if(active){ pane.classList.remove('pane-anim'); void pane.offsetWidth; pane.classList.add('pane-anim'); }
   });
   if(name === 'notifications') renderNotificationsPane();
   if(name === 'jobs') renderMyJobs();
@@ -2138,51 +2219,33 @@ function switchProfileTab(name){
 }
 
 function syncProfileTeenUI(ageValue, consentValue){
-  const age = ageValue ? Number(ageValue) : null;
-  const isTeen = isTeenAge(age);
-  $('pParentField').style.display = isTeen ? 'flex' : 'none';
-  $('profileTeenBanner').style.display = isTeen ? 'flex' : 'none';
+  const age = ageValue ? Number(ageValue) : null, isTeen = isTeenAge(age);
+  $('pParentField').style.display = isTeen ? 'flex' : 'none'; $('profileTeenBanner').style.display = isTeen ? 'flex' : 'none';
   $('pParentConsent').checked = Boolean(consentValue);
-
   const perk = $('pAgePerk');
-  if(isTeen){
-    perk.className = 'age-perk teen';
-    perk.innerHTML = 'Отлично! Честный возраст открывает витрину <b>«Для 14–17»</b> и бейдж <b>Юниор 14–17</b>.';
-  } else {
-    perk.className = 'age-perk';
-    perk.innerHTML = 'Честный возраст выгоднее: для <b>14–17 лет</b> открывается отдельная витрина заявок и бейдж <b>Юниор 14–17</b> — без риска блокировки.';
-  }
+  perk.className = isTeen ? 'age-perk teen' : 'age-perk';
+  perk.innerHTML = isTeen ? 'Отлично! Честный возраст открывает витрину <b>«Для 14–17»</b> и бейдж <b>Юниор 14–17</b>.' : 'Честный возраст выгоднее: для <b>14–17 лет</b> открывается отдельная витрина заявок и бейдж <b>Юниор 14–17</b> — без риска блокировки.';
 }
-
 $('pAge').addEventListener('input', () => syncProfileTeenUI($('pAge').value, $('pParentConsent').checked));
 
 function syncTelegramProfileUI(p){
   const linked = Boolean(p?.telegram_chat_id);
   $('tgStatusText').textContent = linked ? `Привязан (chat_id: ${p.telegram_chat_id})` : 'Не привязан';
-  const btnUnlink = $('btnUnlinkTelegram');
-  if(btnUnlink) btnUnlink.style.display = linked ? 'inline-flex' : 'none';
+  const btnUnlink = $('btnUnlinkTelegram'); if(btnUnlink) btnUnlink.style.display = linked ? 'inline-flex' : 'none';
   $('pNotifyTg').checked = p?.notify_tg !== false;
   $('pNotifyPush').checked = p?.notify_push !== false && ('Notification' in window) && Notification.permission === 'granted';
-
   if(p?.tg_link_code && !linked){
-    const url = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`;
-    $('tgLinkRow').style.display = 'flex';
-    $('tgLinkCode').textContent = p.tg_link_code;
-    $('tgLinkHref').href = url;
-  } else {
-    $('tgLinkRow').style.display = 'none';
-  }
+    $('tgLinkRow').style.display = 'flex'; $('tgLinkCode').textContent = p.tg_link_code;
+    $('tgLinkHref').href = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`;
+  } else $('tgLinkRow').style.display = 'none';
 }
 
 window.unlinkTelegram = async function(){
-  const user = currentUser || (await sb.auth.getUser()).data?.user;
-  if(!user) return;
+  const user = currentUser || (await sb.auth.getUser()).data?.user; if(!user) return;
   const { error } = await sb.from('profiles').update({ telegram_chat_id: null, tg_link_code: null, notify_tg: false }).eq('id', user.id);
   if(error){ showToast(error.message); return; }
-  showToast('Telegram отвязан');
-  currentProfile = { ...(currentProfile || {}), telegram_chat_id: null, tg_link_code: null, notify_tg: false };
-  syncTelegramProfileUI(currentProfile);
-  await refreshTelegramProfile();
+  showToast('Telegram отвязан'); currentProfile = { ...(currentProfile || {}), telegram_chat_id: null, tg_link_code: null, notify_tg: false };
+  syncTelegramProfileUI(currentProfile); await refreshTelegramProfile();
 };
 
 $('btnLinkTelegram').addEventListener('click', async () => {
@@ -2190,141 +2253,79 @@ $('btnLinkTelegram').addEventListener('click', async () => {
   const code = 'SW_' + Math.random().toString(36).slice(2, 8).toUpperCase();
   const { error } = await sb.from('profiles').update({ tg_link_code: code }).eq('id', currentUser.id);
   if(error){ showToast(error.message); return; }
-  currentProfile = { ...(currentProfile || {}), tg_link_code: code };
-  syncTelegramProfileUI(currentProfile);
+  currentProfile = { ...(currentProfile || {}), tg_link_code: code }; syncTelegramProfileUI(currentProfile);
   window.open(`https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(code)}`, '_blank', 'noopener');
   showToast('Код привязки создан — нажмите Start в боте');
 });
 
 $('pNotifyPush').addEventListener('change', async (e) => {
   if(!currentUser) return;
-  const isStandalone = isStandaloneMode();
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone = isStandaloneMode(), isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   if(e.target.checked){
-    if(!('Notification' in window)){
-      e.target.checked = false;
-      showToast(isIos && !isStandalone ? 'На iPhone сначала добавьте сайт на экран «Домой»' : 'Браузер не поддерживает уведомления');
-      return;
-    }
+    if(!('Notification' in window)){ e.target.checked = false; showToast(isIos && !isStandalone ? 'На iPhone сначала добавьте сайт на экран «Домой»' : 'Браузер не поддерживает уведомления'); return; }
     const perm = await Notification.requestPermission();
-    if(perm !== 'granted'){
-      e.target.checked = false;
-      showToast(isIos && !isStandalone ? 'Добавьте сайт на экран «Домой», чтобы включить уведомления' : 'Разрешение на уведомления не выдано');
-      return;
-    }
+    if(perm !== 'granted'){ e.target.checked = false; showToast('Разрешение на уведомления не выдано'); return; }
   }
   await sb.from('profiles').update({ notify_push: e.target.checked }).eq('id', currentUser.id);
   currentProfile = { ...(currentProfile || {}), notify_push: e.target.checked };
 });
 
 function openProfile(){
-  $('modalProfile').classList.add('open');
-  const p = currentProfile || {};
+  $('modalProfile').classList.add('open'); const p = currentProfile || {};
   $('pName').value = p.name || '';
   const parsed = splitCisPhone(p.phone || '');
   const opt = Array.from($('pPhoneCode').options).find(o => o.dataset.country === parsed.country);
-  if(opt) opt.selected = true;
-  $('pPhone').value = parsed.number;
-  syncPhoneInput();
-
-  setRoleUI(p.role || 'customer');
-  $('pAge').value = p.age || '';
-  $('pDistrict').value = p.district || '';
-  $('pCategories').value = (p.categories || []).join(', ');
-  $('pBio').value = p.bio || '';
-  $('profileJuniorBadge').innerHTML = renderJuniorBadge(p);
-  syncProfileTeenUI(p.age, p.teen_parent_consent);
-  syncTelegramProfileUI(p);
-  subscribeTelegramRealtime();
-  $('profileMsg').innerHTML = '';
-
-  const saveBtn = $('btnSaveProfile');
-  saveBtn.classList.remove('saved');
-  saveBtn.textContent = 'Сохранить изменения';
-  updateIncomingCounter();
-  updateNotifCounter();
-  switchProfileTab('edit');
+  if(opt) opt.selected = true; $('pPhone').value = parsed.number; syncPhoneInput();
+  setRoleUI(p.role || 'customer'); $('pAge').value = p.age || ''; $('pDistrict').value = p.district || '';
+  $('pCategories').value = (p.categories || []).join(', '); $('pBio').value = p.bio || '';
+  $('profileJuniorBadge').innerHTML = renderJuniorBadge(p); syncProfileTeenUI(p.age, p.teen_parent_consent);
+  syncTelegramProfileUI(p); subscribeTelegramRealtime(); $('profileMsg').innerHTML = '';
+  const saveBtn = $('btnSaveProfile'); saveBtn.classList.remove('saved'); saveBtn.textContent = 'Сохранить изменения';
+  updateIncomingCounter(); updateNotifCounter(); switchProfileTab('edit');
 }
 
 $('profileForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(!currentUser) return;
-  const rule = getPhoneRule();
-  const phoneDigits = $('pPhone').value.replace(/\D/g, '');
+  e.preventDefault(); if(!currentUser) return;
+  const rule = getPhoneRule(), phoneDigits = $('pPhone').value.replace(/\D/g, '');
   let normalizedPhone = '';
-  if(phoneDigits){
-    if(phoneDigits.length !== rule.len){ showMsg($('profileMsg'), `Введите ровно ${rule.len} цифр номера для +${rule.code} (${rule.country})`); return; }
-    normalizedPhone = `+${rule.code}${phoneDigits}`;
-  }
-  const age = $('pAge').value ? Number($('pAge').value) : null;
-  const teenConsent = isTeenAge(age) ? Boolean($('pParentConsent').checked) : false;
-
-  const payload = {
-    name: $('pName').value.trim(),
-    phone: normalizedPhone,
-    role: $('pRole').value,
-    age,
-    teen_parent_consent: teenConsent,
-    district: $('pDistrict').value.trim(),
-    categories: $('pCategories').value.split(',').map(s=>s.trim()).filter(Boolean),
-    bio: $('pBio').value.trim(),
-    notify_tg: Boolean($('pNotifyTg').checked),
-    notify_push: Boolean($('pNotifyPush').checked),
-  };
-
-  const saveBtn = $('btnSaveProfile');
-  saveBtn.disabled = true; saveBtn.textContent = 'Сохраняем...';
+  if(phoneDigits){ if(phoneDigits.length !== rule.len){ showMsg($('profileMsg'), `Введите ровно ${rule.len} цифр номера`); return; } normalizedPhone = `+${rule.code}${phoneDigits}`; }
+  const age = $('pAge').value ? Number($('pAge').value) : null, teenConsent = isTeenAge(age) ? Boolean($('pParentConsent').checked) : false;
+  const payload = { name:$('pName').value.trim(), phone:normalizedPhone, role:$('pRole').value, age, teen_parent_consent:teenConsent, district:$('pDistrict').value.trim(), categories:$('pCategories').value.split(',').map(s=>s.trim()).filter(Boolean), bio:$('pBio').value.trim(), notify_tg:Boolean($('pNotifyTg').checked), notify_push:Boolean($('pNotifyPush').checked) };
+  const saveBtn = $('btnSaveProfile'); saveBtn.disabled = true; saveBtn.textContent = 'Сохраняем...';
   const { error } = await sb.from('profiles').update(payload).eq('id', currentUser.id);
   saveBtn.disabled = false;
-
   if(error){ saveBtn.textContent = 'Сохранить изменения'; showMsg($('profileMsg'), error.message); return; }
-
-  $('profileMsg').innerHTML = '';
-  saveBtn.classList.add('saved'); saveBtn.textContent = 'Сохранено ✓';
+  $('profileMsg').innerHTML = ''; saveBtn.classList.add('saved'); saveBtn.textContent = 'Сохранено ✓';
   setTimeout(() => { saveBtn.classList.remove('saved'); saveBtn.textContent = 'Сохранить изменения'; }, 2200);
-
-  currentProfile = { ...currentProfile, ...payload };
-  $('profileJuniorBadge').innerHTML = renderJuniorBadge(currentProfile);
+  currentProfile = { ...currentProfile, ...payload }; $('profileJuniorBadge').innerHTML = renderJuniorBadge(currentProfile);
   updateHeader(); updateMinePill();
 });
 
 function updateNotifCounter(){
   const unread = notificationsCache.filter(n => !n.is_read).length;
-  const btn = $('tabNotifsBtn');
-  if(btn) btn.innerHTML = unread > 0 ? `Уведомления <span class="ptab-badge">${unread}</span>` : 'Уведомления';
-  const dot = $('floatNotifDot');
-  if(dot){ dot.textContent = String(unread); dot.classList.toggle('show', unread > 0); }
+  const btn = $('tabNotifsBtn'); if(btn) btn.innerHTML = unread > 0 ? `Уведомления <span class="ptab-badge">${unread}</span>` : 'Уведомления';
+  const dot = $('floatNotifDot'); if(dot){ dot.textContent = String(unread); dot.classList.toggle('show', unread > 0); }
 }
-
 async function loadNotifications(){
   if(!currentUser){ notificationsCache = []; updateNotifCounter(); return; }
   const { data, error } = await sb.from('notifications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false }).limit(40);
-  if(error) return;
-  notificationsCache = data || [];
-  updateNotifCounter();
+  if(error) return; notificationsCache = data || []; updateNotifCounter();
 }
-
 function subscribeNotificationsRealtime(){
   if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
   if(!currentUser) return;
   const ch = sb.channel(`user-notifs-${currentUser.id}`)
     .on('postgres_changes', { event:'INSERT', schema:'public', table:'notifications', filter:`user_id=eq.${currentUser.id}` }, async (payload) => {
-      const row = payload.new;
-      if(!row) return;
-      notificationsCache = [row, ...notificationsCache];
-      updateNotifCounter();
-      showToast(row.title || 'Новое уведомление');
+      const row = payload.new; if(!row) return;
+      notificationsCache = [row, ...notificationsCache]; updateNotifCounter(); showToast(row.title || 'Новое уведомление');
       await triggerLocalPush(row.title || 'Столбцы Работа', row.body || '', row.id || `n-${Date.now()}`);
       if($('pane-notifications').style.display === 'block') renderNotificationsPane();
       await updateIncomingCounter();
-    })
-    .subscribe();
+    }).subscribe();
   unsubNotifications = () => sb.removeChannel(ch);
 }
-
 function renderNotificationsPane(){
-  const el = $('pane-notifications');
-  if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите, чтобы смотреть уведомления</p>'; return; }
+  const el = $('pane-notifications'); if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите, чтобы смотреть уведомления</p>'; return; }
   const unread = notificationsCache.filter(n => !n.is_read).length;
   const head = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap"><span style="font-size:12px;color:var(--muted);font-weight:700">Непрочитанных: ${unread}</span>${unread > 0 ? '<button type="button" class="btn-pill" onclick="markAllNotificationsRead()">Прочитать все</button>' : ''}</div>`;
   if(!notificationsCache.length){ el.innerHTML = head + '<p style="color:var(--muted)">Уведомлений пока нет</p>'; return; }
@@ -2333,121 +2334,67 @@ function renderNotificationsPane(){
     return `<div class="notif-card ${n.is_read ? '' : 'unread'}" onclick="markNotificationRead('${n.id}')"><div class="notif-card-top"><div class="notif-card-title">${esc(n.title || 'Уведомление')}</div><span class="notif-card-time">${esc(dt)}</span></div>${n.body ? `<div class="notif-card-body">${esc(n.body)}</div>` : ''}</div>`;
   }).join('');
 }
-
-window.markNotificationRead = async function(id){
-  await sb.from('notifications').update({ is_read:true }).eq('id', id);
-  notificationsCache = notificationsCache.map(n => n.id === id ? { ...n, is_read:true } : n);
-  updateNotifCounter(); renderNotificationsPane();
-};
-
-window.markAllNotificationsRead = async function(){
-  if(!currentUser) return;
-  await sb.from('notifications').update({ is_read:true }).eq('user_id', currentUser.id).eq('is_read', false);
-  notificationsCache = notificationsCache.map(n => ({ ...n, is_read:true }));
-  updateNotifCounter(); renderNotificationsPane();
-};
+window.markNotificationRead = async function(id){ await sb.from('notifications').update({ is_read:true }).eq('id', id); notificationsCache = notificationsCache.map(n => n.id === id ? { ...n, is_read:true } : n); updateNotifCounter(); renderNotificationsPane(); };
+window.markAllNotificationsRead = async function(){ if(!currentUser) return; await sb.from('notifications').update({ is_read:true }).eq('user_id', currentUser.id).eq('is_read', false); notificationsCache = notificationsCache.map(n => ({ ...n, is_read:true })); updateNotifCounter(); renderNotificationsPane(); };
 
 $('btnLogoutAsk').onclick = () => $('modalLogout').classList.add('open');
 $('btnLogoutCancel').onclick = () => closeModal('logout');
-$('btnLogoutConfirm').onclick = async () => {
-  await sb.auth.signOut();
-  closeModal('logout'); closeModal('profile');
-  showToast('Вы вышли из аккаунта');
-  await refreshUser();
-};
+$('btnLogoutConfirm').onclick = async () => { await sb.auth.signOut(); closeModal('logout'); closeModal('profile'); showToast('Вы вышли из аккаунта'); await refreshUser(); };
 
-window.askDeleteJob = function(jobId, title){
-  pendingDeleteJobId = jobId;
-  $('deleteJobText').textContent = `Заявка «${title || 'без названия'}» будет удалена навсегда.`;
-  $('modalDeleteJob').classList.add('open');
-};
+window.askDeleteJob = function(jobId, title){ pendingDeleteJobId = jobId; $('deleteJobText').textContent = `Заявка «${title || 'без названия'}» будет удалена навсегда.`; $('modalDeleteJob').classList.add('open'); };
 $('btnDeleteJobCancel').onclick = () => { pendingDeleteJobId = null; closeModal('deleteJob'); };
 $('btnDeleteJobConfirm').onclick = async () => {
-  if(!pendingDeleteJobId) return;
-  const id = pendingDeleteJobId; pendingDeleteJobId = null; closeModal('deleteJob');
+  if(!pendingDeleteJobId) return; const id = pendingDeleteJobId; pendingDeleteJobId = null; closeModal('deleteJob');
   const { error } = await sb.from('jobs').delete().eq('id', id);
   if(error){ showToast('Не удалось удалить: ' + error.message); return; }
-  showToast('Заявка удалена');
-  await loadJobs(); await renderAdmin();
+  showToast('Заявка удалена'); await loadJobs(); await renderAdmin();
   if($('pane-jobs').style.display === 'block') await renderMyJobs();
   if($('pane-incoming').style.display === 'block') await renderIncoming();
 };
 
-window.openReportModal = function(jobId){
-  if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; }
-  pendingReportJobId = jobId;
-  $('rReason').value = 'Спам или реклама'; $('rComment').value = ''; $('reportMsg').innerHTML = '';
-  $('modalReport').classList.add('open');
-};
-
+window.openReportModal = function(jobId){ if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; } pendingReportJobId = jobId; $('rReason').value = 'Спам или реклама'; $('rComment').value = ''; $('reportMsg').innerHTML = ''; $('modalReport').classList.add('open'); };
 $('reportForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(!pendingReportJobId || !currentUser) return;
+  e.preventDefault(); if(!pendingReportJobId || !currentUser) return;
   const fullReason = $('rComment').value.trim() ? `${$('rReason').value} — ${$('rComment').value.trim()}` : $('rReason').value;
   const { data: job, error: fetchErr } = await sb.from('jobs').select('description').eq('id', pendingReportJobId).single();
   if(fetchErr){ showMsg($('reportMsg'), fetchErr.message); return; }
-  const rawDesc = job?.description || '';
-  const meta = parseJobMeta(rawDesc);
+  const rawDesc = job?.description || '', meta = parseJobMeta(rawDesc);
   const entry = { uid: currentUser.id, name: currentProfile?.name || currentUser.email || 'Пользователь', text: fullReason, at: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) };
-  const nextItems = meta.reports.filter(item => item.uid !== currentUser.id);
-  nextItems.push(entry);
+  const nextItems = meta.reports.filter(item => item.uid !== currentUser.id); nextItems.push(entry);
   const baseClean = rawDesc.replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, '');
   const { error } = await sb.from('jobs').update({ reported: true, description: `${baseClean}\n[жалобы:${JSON.stringify({ items: nextItems })}]` }).eq('id', pendingReportJobId);
   if(error){ showMsg($('reportMsg'), error.message); return; }
-  pendingReportJobId = null; closeModal('report');
-  showToast('Жалоба отправлена модератору');
-  await loadJobs(); await renderAdmin();
+  pendingReportJobId = null; closeModal('report'); showToast('Жалоба отправлена модератору'); await loadJobs(); await renderAdmin();
 });
-
 window.toggleReports = function(id){ const el = $('rep-' + id); if(el) el.classList.toggle('open'); };
 
 async function refreshUser(){
   const { data: { user } } = await sb.auth.getUser();
   currentUser = user || null;
-
   if(!currentUser){
     currentProfile = null; notificationsCache = [];
     if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
     if(tgProfileChannel){ await sb.removeChannel(tgProfileChannel); tgProfileChannel = null; tgSubscribedUserId = null; }
     if(billingChannel){ await sb.removeChannel(billingChannel); billingChannel = null; }
     await loadBillingData(); updateHeader(); updateNotifCounter();
-    $('adminSection').style.display = 'none'; $('adminList').innerHTML = '';
-    updateMinePill(); await loadJobs();
-    return;
+    $('adminSection').style.display = 'none'; $('adminList').innerHTML = ''; updateMinePill(); await loadJobs(); return;
   }
-
   const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-  currentProfile = prof;
-  updateHeader(); updateMinePill();
-  await subscribeTelegramRealtime();
-  await subscribeBillingRealtime();
-  await loadBillingData();
-  await updateIncomingCounter();
-  await loadNotifications();
-  subscribeNotificationsRealtime();
-  await loadJobs();
-  await renderAdmin();
+  currentProfile = prof; updateHeader(); updateMinePill();
+  await subscribeTelegramRealtime(); await subscribeBillingRealtime(); await loadBillingData();
+  await updateIncomingCounter(); await loadNotifications(); subscribeNotificationsRealtime();
+  await loadJobs(); await renderAdmin();
 }
 
 function updateHeader(){
-  if(currentUser){
-    $('btnLogin').style.display = 'none';
-    $('btnProfile').style.display = 'inline-block';
-    $('btnProfile').textContent = currentProfile?.is_admin ? 'Админ' : (currentProfile?.name || 'Профиль');
-  } else {
-    $('btnLogin').style.display = 'inline-block';
-    $('btnProfile').style.display = 'none';
-  }
+  if(currentUser){ $('btnLogin').style.display = 'none'; $('btnProfile').style.display = 'inline-block'; $('btnProfile').textContent = currentProfile?.is_admin ? 'Админ' : (currentProfile?.name || 'Профиль'); }
+  else { $('btnLogin').style.display = 'inline-block'; $('btnProfile').style.display = 'none'; }
 }
-
 function updateMinePill(){ $('pillMine').style.display = currentProfile?.age ? 'inline-block' : 'none'; }
-
 async function updateIncomingCounter(){
-  const btn = $('tabIncomingBtn');
-  if(!currentUser){ btn.textContent = 'Входящие'; return; }
+  const btn = $('tabIncomingBtn'); if(!currentUser){ btn.textContent = 'Входящие'; return; }
   const { data: myJobs } = await sb.from('jobs').select('id').eq('user_id', currentUser.id);
-  const ids = (myJobs || []).map(j => j.id);
-  if(!ids.length){ btn.textContent = 'Входящие'; return; }
+  const ids = (myJobs || []).map(j => j.id); if(!ids.length){ btn.textContent = 'Входящие'; return; }
   const { count } = await sb.from('responses').select('id', { count:'exact', head:true }).in('job_id', ids).eq('status', 'sent');
   btn.innerHTML = count > 0 ? `Входящие <span class="ptab-badge">${count}</span>` : 'Входящие';
 }
@@ -2456,23 +2403,11 @@ function openOrderModal(){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы разместить заявку'); return; }
   $('orderMsg').innerHTML = ''; $('oTeenHint').style.display = 'none';
   $('oDistrictCustom').style.display = $('oDistrict').value === '__custom' ? 'block' : 'none';
-  if(!$('oPhoneDigits').value){
-    const pDigits = (currentProfile?.phone || '').replace(/\D/g, '');
-    if(pDigits.startsWith('375')) $('oPhoneDigits').value = pDigits.slice(3, 12);
-  }
-  syncPayUI();
-  $('modalOrder').classList.add('open');
+  if(!$('oPhoneDigits').value){ const pDigits = (currentProfile?.phone || '').replace(/\D/g, ''); if(pDigits.startsWith('375')) $('oPhoneDigits').value = pDigits.slice(3, 12); }
+  syncPayUI(); $('modalOrder').classList.add('open');
 }
-
-$('oAge').addEventListener('change', () => {
-  $('customAgeField').style.display = $('oAge').value === 'custom' ? 'block' : 'none';
-  if($('oAge').value === '14-17'){ $('oAllowsTeens').checked = true; $('oTeenHint').style.display = 'flex'; }
-});
-$('oAllowsTeens').addEventListener('change', () => {
-  const checked = $('oAllowsTeens').checked;
-  $('oTeenHint').style.display = checked ? 'flex' : 'none';
-  if(checked && !$('oAge').value) $('oAge').value = '14-17';
-});
+$('oAge').addEventListener('change', () => { $('customAgeField').style.display = $('oAge').value === 'custom' ? 'block' : 'none'; if($('oAge').value === '14-17'){ $('oAllowsTeens').checked = true; $('oTeenHint').style.display = 'flex'; } });
+$('oAllowsTeens').addEventListener('change', () => { const checked = $('oAllowsTeens').checked; $('oTeenHint').style.display = checked ? 'flex' : 'none'; if(checked && !$('oAge').value) $('oAge').value = '14-17'; });
 
 function calcExpires(option){
   const now = new Date();
@@ -2484,36 +2419,21 @@ function calcExpires(option){
 }
 
 $('orderForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(!currentUser) return;
-  const title = $('oTitle').value.trim();
-  if(!title){ showMsg($('orderMsg'), 'Введите название'); return; }
-
-  const rawRest = $('oPhoneDigits').value.replace(/\D/g, '');
-  const phoneDigits = rawRest ? `375${rawRest}` : '';
-  const tgHandle = $('oTelegram').value.trim();
+  e.preventDefault(); if(!currentUser) return;
+  const title = $('oTitle').value.trim(); if(!title){ showMsg($('orderMsg'), 'Введите название'); return; }
+  const rawRest = $('oPhoneDigits').value.replace(/\D/g, ''), phoneDigits = rawRest ? `375${rawRest}` : '', tgHandle = $('oTelegram').value.trim();
   if(rawRest && (rawRest.length < 4 || rawRest.length > 9)){ showMsg($('orderMsg'), 'После +375 введите от 4 до 9 цифр'); return; }
   if(!phoneDigits && !tgHandle){ showMsg($('orderMsg'), 'Укажите телефон или личку Телеграм'); return; }
-
-  const districtSelect = $('oDistrict').value;
-  const district = districtSelect === '__custom' ? ($('oDistrictCustom').value.trim() || 'Другое') : districtSelect;
-  const kind = $('oKind').value || 'gig';
-  const allowsTeens = Boolean($('oAllowsTeens').checked);
-  const ageVal = $('oAge').value;
+  const district = $('oDistrict').value === '__custom' ? ($('oDistrictCustom').value.trim() || 'Другое') : $('oDistrict').value;
+  const kind = $('oKind').value || 'gig', allowsTeens = Boolean($('oAllowsTeens').checked), ageVal = $('oAge').value;
   let ageMin = null, ageMax = null;
-  if(ageVal === '14-17'){ ageMin = 14; ageMax = 17; }
-  else if(ageVal === '18-25'){ ageMin = 18; ageMax = 25; }
-  else if(ageVal === '25-99'){ ageMin = 25; ageMax = 99; }
+  if(ageVal === '14-17'){ ageMin = 14; ageMax = 17; } else if(ageVal === '18-25'){ ageMin = 18; ageMax = 25; } else if(ageVal === '25-99'){ ageMin = 25; ageMax = 99; }
   else if(ageVal === 'custom'){ ageMin = Number($('oAgeMin').value) || null; ageMax = Number($('oAgeMax').value) || null; }
   if(allowsTeens && (!ageMin || ageMin > 17)) ageMin = 14;
-
-  const workersCount = Number($('oWorkers').value || 1);
-  const priceVal = payMode === 'negotiable' || !$('oPay').value ? null : Number($('oPay').value);
+  const workersCount = Number($('oWorkers').value || 1), priceVal = payMode === 'negotiable' || !$('oPay').value ? null : Number($('oPay').value);
   const contactLine = [phoneDigits ? `+${phoneDigits}` : '', tgHandle].filter(Boolean).join(' · ');
   const fullDesc = [`[pay:${payMode}:${workersCount}:${paySplit}]`, `[kind:${kind}]`, contactLine ? `Контакт: ${contactLine}` : '', $('oDesc').value.trim()].filter(Boolean).join('\n');
-
   if(phoneDigits) await sb.from('profiles').update({ phone: `+${phoneDigits}` }).eq('id', currentUser.id);
-
   const { error } = await sb.from('jobs').insert({
     user_id: currentUser.id, title, description: fullDesc, category: $('oCategory').value, district,
     price: priceVal, price_type: priceVal ? payMode : 'negotiable', when_text: $('oWhen').value,
@@ -2521,13 +2441,11 @@ $('orderForm').addEventListener('submit', async e => {
     is_urgent: $('oUrgent').checked, expires_at: calcExpires($('oExpire').value), status: 'pending'
   });
   if(error){ showMsg($('orderMsg'), error.message); return; }
-
   $('orderForm').reset(); payMode = 'fixed'; paySplit = 'per_person';
   document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === 'fixed'));
   document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b.dataset.split === 'per_person'));
-  $('oDistrictCustom').style.display = 'none'; $('oTeenHint').style.display = 'none';
-  syncPayUI(); closeModal('order'); showToast('Заявка отправлена на проверку');
-  await loadJobs(); await renderAdmin();
+  $('oDistrictCustom').style.display = 'none'; $('oTeenHint').style.display = 'none'; syncPayUI(); closeModal('order');
+  showToast('Заявка отправлена на проверку'); await loadJobs(); await renderAdmin();
 });
 
 function parseJobMeta(desc){
@@ -2548,20 +2466,8 @@ function parseJobMeta(desc){
   if(cm){ contact = cm[1].trim(); text = text.replace(/^Контакт:.*(\n|$)/gm, ''); }
   return { mode, workers, split, kind, reason, reports, reportReason: reports.length ? reports[reports.length - 1].text : null, contact, cleanDesc: text.trim() };
 }
-
-function formatJobPay(j, meta){
-  const mode = meta.mode || j.price_type || 'fixed';
-  if(mode === 'negotiable' || !j.price) return 'Договорная';
-  const suffix = mode === 'hourly' ? 'BYN/час' : mode === 'daily' ? 'BYN/день' : 'BYN';
-  return `${esc(j.price)} <small>${suffix}</small>`;
-}
-function formatJobPayPlain(j, meta){
-  const mode = meta.mode || j.price_type || 'fixed';
-  if(mode === 'negotiable' || !j.price) return 'Договорная';
-  const suffix = mode === 'hourly' ? 'BYN / час' : mode === 'daily' ? 'BYN / день' : 'BYN';
-  const workers = meta.workers > 1 ? ` · ${meta.workers === 4 ? '4+' : meta.workers} чел. (${meta.split === 'per_person' ? 'на каждого' : 'на всех'})` : '';
-  return `${j.price} ${suffix}${workers}`;
-}
+function formatJobPay(j, meta){ const mode = meta.mode || j.price_type || 'fixed'; if(mode === 'negotiable' || !j.price) return 'Договорная'; const suffix = mode === 'hourly' ? 'BYN/час' : mode === 'daily' ? 'BYN/день' : 'BYN'; return `${esc(j.price)} <small>${suffix}</small>`; }
+function formatJobPayPlain(j, meta){ const mode = meta.mode || j.price_type || 'fixed'; if(mode === 'negotiable' || !j.price) return 'Договорная'; const suffix = mode === 'hourly' ? 'BYN / час' : mode === 'daily' ? 'BYN / день' : 'BYN'; const workers = meta.workers > 1 ? ` · ${meta.workers === 4 ? '4+' : meta.workers} чел. (${meta.split === 'per_person' ? 'на каждого' : 'на всех'})` : ''; return `${j.price} ${suffix}${workers}`; }
 
 async function loadJobs(){
   const { data, error } = await sb.from('jobs').select('*, profiles(name, phone)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false });
@@ -2569,6 +2475,7 @@ async function loadJobs(){
   const now = new Date();
   currentJobs = (data || []).filter(j => !j.expires_at || new Date(j.expires_at) > now);
   renderJobs();
+  if($('modalSub').classList.contains('open') && $('sub-pane-alerts').style.display === 'block') updateAlertTestPreview();
 }
 
 function jobAllowsTeens(j){ return Boolean(j.allows_teens) || (j.age_min !== null && j.age_min !== undefined && Number(j.age_min) <= 17); }
@@ -2576,22 +2483,14 @@ function ageLabel(j){
   if(jobAllowsTeens(j) && (!j.age_max || j.age_max >= 17)) return j.age_max && j.age_max <= 17 ? '14–17 лет' : '14–17 ок';
   if(!j.age_min && !j.age_max) return null;
   if(j.age_min && j.age_max) return `${j.age_min}–${j.age_max} лет`;
-  if(j.age_min) return `от ${j.age_min} лет`;
-  return `до ${j.age_max} лет`;
+  return j.age_min ? `от ${j.age_min} лет` : `до ${j.age_max} лет`;
 }
 function timeLeft(j){
-  if(!j.expires_at) return null;
-  const diff = new Date(j.expires_at) - new Date();
-  if(diff <= 0) return null;
+  if(!j.expires_at) return null; const diff = new Date(j.expires_at) - new Date(); if(diff <= 0) return null;
   const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000);
   return h >= 24 ? `до ${new Date(j.expires_at).toLocaleDateString('ru-RU')}` : `осталось ${h}ч ${m}м`;
 }
-function pluralRequests(n){
-  const mod10 = n % 10, mod100 = n % 100;
-  if(mod10 === 1 && mod100 !== 11) return 'заявка';
-  if(mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'заявки';
-  return 'заявок';
-}
+function pluralRequests(n){ const mod10 = n % 10, mod100 = n % 100; if(mod10 === 1 && mod100 !== 11) return 'заявка'; if(mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'заявки'; return 'заявок'; }
 
 function renderJobs(){
   const list = $('jobsList'); list.classList.add('swapping'); clearTimeout(renderJobsTimer);
@@ -2639,7 +2538,7 @@ function renderJobs(){
         <div class="job-foot">
           <div class="job-pay">${formatJobPay(j, meta)}</div>
           <div class="job-actions">
-            <button class="btn-pill success" type="button" onclick="revealContactAndRespond('${j.id}')">Показать контакт</button>
+            <button class="btn-pill success" type="button" onclick="revealContactAndRespond('${j.id}')">Контакт</button>
             <button class="job-btn" type="button" onclick="respondJob('${j.id}')">Откликнуться</button>
           </div>
         </div>
@@ -2676,21 +2575,25 @@ function resetFilters(){
   document.querySelector('#fPills .pill[data-when="all"]').classList.add('active'); renderJobs();
 }
 
+/* Контакты открываются сразу для любого авторизованного пользователя без ожидания «Принять» */
 window.revealContactAndRespond = async function(jobId){
-  if(!currentUser){ openAuth(); showToast('Войдите, чтобы увидеть контакт и откликнуться'); return; }
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы увидеть контакт'); return; }
   const job = currentJobs.find(j => String(j.id) === String(jobId));
   const meta = parseJobMeta(job?.description || '');
   const contactText = meta.contact || (job?.profiles?.phone ? `Тел.: ${job.profiles.phone}` : 'Контакт не указан');
-  const { error } = await sb.from('responses').insert({ job_id: jobId, master_id: currentUser.id, message: 'Открыл контакт для связи', status: 'sent' });
-  if(error && error.code !== '23505') console.error(error);
   const box = $('contact-box-' + jobId);
   if(box){
     const telMatch = contactText.match(/\+?\d[\d\s\-()]{6,}/);
     const telHref = telMatch ? `tel:${telMatch[0].replace(/[^\d+]/g, '')}` : '';
-    box.innerHTML = telHref ? `<span>Контакт: ${esc(contactText)}</span><a class="contact-chip" href="${esc(telHref)}">Позвонить</a>` : `<span>Контакт: ${esc(contactText)}</span>`;
+    const tgMatch = contactText.match(/@[a-zA-Z0-9_]{3,}/);
+    const actions = [
+      telHref ? `<a class="contact-chip" href="${esc(telHref)}">Позвонить</a>` : '',
+      tgMatch ? `<a class="contact-chip" href="https://t.me/${esc(tgMatch[0].slice(1))}" target="_blank" rel="noopener">Telegram</a>` : ''
+    ].filter(Boolean).join('');
+    box.innerHTML = `<span>${esc(contactText)}</span>${actions ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${actions}</div>` : ''}`;
     box.style.display = 'flex';
   }
-  showToast('Контакт открыт, отклик зафиксирован');
+  showToast('Контакт открыт');
 };
 
 window.respondJob = function(jobId){
@@ -2709,7 +2612,7 @@ $('respondForm').addEventListener('submit', async e => {
   const { error } = await sb.from('responses').insert({ job_id: pendingRespondJobId, master_id: currentUser.id, message: $('respMessage').value.trim() || 'Готов выполнить', status: 'sent' });
   btn.disabled = false;
   if(error){ showMsg($('respMsg'), error.code === '23505' ? 'Вы уже откликались на эту заявку' : error.message); return; }
-  pendingRespondJobId = null; closeModal('respond'); showToast('Отклик отправлен! Ожидайте ответа заказчика');
+  pendingRespondJobId = null; closeModal('respond'); showToast('Отклик отправлен');
 });
 
 async function renderMyJobs(){
@@ -2734,9 +2637,10 @@ async function renderMyResponses(){
   const { data } = await sb.from('responses').select('*, jobs(title, status, price, price_type, description)').eq('master_id', currentUser.id).order('created_at', { ascending:false });
   const el = $('pane-responses');
   if(!data || !data.length){ el.innerHTML = '<p style="color:var(--muted)">Вы ещё не откликались</p>'; return; }
-  el.innerHTML = data.map(r => `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4>${esc(r.jobs?.title || 'Заявка')}</h4><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div><div class="inc-msg">${esc(r.message || '')}</div>${r.status === 'accepted' ? '<div class="meta" style="color:#067647;font-weight:700;margin-top:6px">Заказчик принял ваш отклик — скоро свяжется с вами.</div>' : ''}</div>`).join('');
+  el.innerHTML = data.map(r => `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4>${esc(r.jobs?.title || 'Заявка')}</h4><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div><div class="inc-msg">${esc(r.message || '')}</div></div>`).join('');
 }
 
+/* Во «Входящих» контакты откликнувшихся открыты сразу */
 async function renderIncoming(){
   if(!currentUser) return;
   const { data: myJobs } = await sb.from('jobs').select('id, title, category, district').eq('user_id', currentUser.id).order('created_at', { ascending:false });
@@ -2751,7 +2655,7 @@ async function renderIncoming(){
     const items = grouped[j.id], newCount = items.filter(x => x.status === 'sent').length;
     return `<div class="inc-group"><div class="inc-group-head"><div><div class="inc-group-title">${esc(j.title)}</div><div class="inc-group-sub">${esc(j.category || '')}${j.district ? ' · ' + esc(j.district) : ''}</div></div><div style="display:flex;gap:6px;align-items:center">${newCount > 0 ? `<span class="badge sent">${newCount} новых</span>` : ''}<span class="badge">${items.length} всего</span></div></div><div class="inc-list">${items.map(r => {
       const p = r.profiles || {}, ageTown = [p.age ? `${p.age} лет` : '', p.district || ''].filter(Boolean).join(' · '), cats = (p.categories || []).length ? `Навыки: ${esc(p.categories.join(', '))}` : '', phoneClean = (p.phone || '').replace(/\D/g, '');
-      return `<div class="inc-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:14px">${esc(p.name || 'Исполнитель')}</b>${ageTown ? `<span style="font-size:12px;color:var(--muted);margin-left:6px">${esc(ageTown)}</span>` : ''}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${renderJuniorBadge(p)}<span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div></div><div class="inc-msg">${esc(r.message || 'Без сообщения')}</div>${p.bio || cats ? `<div class="inc-bio">${p.bio ? esc(p.bio) : ''}${p.bio && cats ? ' · ' : ''}${cats}</div>` : ''}${r.status === 'accepted' ? `<div class="inc-contacts">${phoneClean ? `<a class="contact-chip" href="tel:+${phoneClean}">Позвонить: ${esc(p.phone)}</a>` : '<span class="inc-locked" style="margin-top:0">Телефон не указан в профиле</span>'}</div>` : r.status === 'sent' ? `<div class="inc-locked">Контакты откроются после нажатия «Принять»</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-pill success" onclick="decideResponse('${r.id}','accepted')">Принять</button><button class="btn-pill danger" onclick="decideResponse('${r.id}','rejected')">Отклонить</button></div>` : ''}</div>`;
+      return `<div class="inc-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b style="font-size:14px">${esc(p.name || 'Исполнитель')}</b>${ageTown ? `<span style="font-size:12px;color:var(--muted);margin-left:6px">${esc(ageTown)}</span>` : ''}</div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${renderJuniorBadge(p)}<span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div></div><div class="inc-msg">${esc(r.message || 'Без сообщения')}</div>${p.bio || cats ? `<div class="inc-bio">${p.bio ? esc(p.bio) : ''}${p.bio && cats ? ' · ' : ''}${cats}</div>` : ''}<div class="inc-contacts">${phoneClean ? `<a class="contact-chip" href="tel:+${phoneClean}">Позвонить: ${esc(p.phone)}</a>` : '<span class="inc-locked" style="margin-top:0">Телефон не указан в профиле</span>'}</div>${r.status === 'sent' ? `<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-pill success" onclick="decideResponse('${r.id}','accepted')">Отметить принятым</button><button class="btn-pill danger" onclick="decideResponse('${r.id}','rejected')">Скрыть</button></div>` : ''}</div>`;
     }).join('')}</div></div>`;
   }).join('');
 }
@@ -2759,7 +2663,7 @@ async function renderIncoming(){
 window.decideResponse = async function(id, status){
   const { error } = await sb.from('responses').update({ status }).eq('id', id);
   if(error){ showToast(error.message); return; }
-  showToast(status === 'accepted' ? 'Отклик принят — контакты открыты' : 'Отклик отклонён');
+  showToast(status === 'accepted' ? 'Отклик отмечен как принятый' : 'Отклик скрыт');
   await updateIncomingCounter(); await renderIncoming();
 };
 
@@ -2774,7 +2678,6 @@ async function renderAdminPayments() {
     sb.from('payment_orders').select('*').eq('status', 'pending').order('created_at', { ascending: false })
   ]);
   if (e1 || e2) { console.error(e1 || e2); return; }
-
   adminPaymentsCache = [...(awaiting || []), ...(pending || [])];
   const btnPay = $('adminTabPayments');
   if (btnPay) { btnPay.textContent = `Оплаты (${adminPaymentsCache.length})`; btnPay.classList.toggle('active', adminTab === 'payments'); }
@@ -2786,7 +2689,6 @@ async function renderAdminPayments() {
     const { data: profs } = await sb.from('profiles').select('id, name, phone, telegram_chat_id').in('id', userIds);
     (profs || []).forEach(p => { profilesMap[p.id] = p; });
   }
-
   if (!adminPaymentsCache.length) { $('adminList').innerHTML = '<div class="empty">Нет оплат, ожидающих подтверждения</div>'; return; }
 
   const cards = await Promise.all(adminPaymentsCache.map(async (o) => {
@@ -2823,7 +2725,6 @@ async function renderAdminPayments() {
         </div>
       </div>`;
   }));
-
   $('adminList').innerHTML = cards.join('');
 }
 
@@ -2838,8 +2739,7 @@ window.adminApprovePayment = async function(orderId) {
       is_read: false
     });
   }
-  showToast('Оплата подтверждена, доступ выдан');
-  await renderAdmin(); await loadBillingData();
+  showToast('Оплата подтверждена, доступ выдан'); await renderAdmin(); await loadBillingData();
 };
 
 window.adminRejectPayment = async function(orderId) {
@@ -2854,25 +2754,17 @@ async function renderAdmin(){
   const isAdmin = currentProfile?.is_admin;
   $('adminSection').style.display = isAdmin ? 'block' : 'none';
   if(!isAdmin){ $('adminList').innerHTML = ''; return; }
-
   const [{ data: pendingData }, { data: activeData }] = await Promise.all([
     sb.from('jobs').select('*, profiles(name, phone, age, role, district)').eq('status', 'pending').order('created_at', { ascending:false }),
     sb.from('jobs').select('*, profiles(name, phone, age, role, district)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false })
   ]);
-
   const pList = pendingData || [], aList = activeData || [];
-  $('adminTabPending').textContent = `На проверке (${pList.length})`;
-  $('adminTabActive').textContent = `Действующие (${aList.length})`;
-  $('adminTabPending').classList.toggle('active', adminTab === 'pending');
-  $('adminTabActive').classList.toggle('active', adminTab === 'active');
+  $('adminTabPending').textContent = `На проверке (${pList.length})`; $('adminTabActive').textContent = `Действующие (${aList.length})`;
+  $('adminTabPending').classList.toggle('active', adminTab === 'pending'); $('adminTabActive').classList.toggle('active', adminTab === 'active');
   $('adminTabPayments')?.classList.toggle('active', adminTab === 'payments');
-
-  await renderAdminPayments();
-  if (adminTab === 'payments') return;
-
+  await renderAdminPayments(); if (adminTab === 'payments') return;
   const list = adminTab === 'pending' ? pList : aList;
   if(!list.length){ $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`; return; }
-
   $('adminList').innerHTML = list.map(j => {
     const meta = parseJobMeta(j.description || ''), p = j.profiles || {};
     const hasReports = j.reported || meta.reports.length > 0, repCount = meta.reports.length || (j.reported ? 1 : 0);
@@ -2911,44 +2803,26 @@ async function renderAdmin(){
   }).join('');
 }
 
-window.adminSetStatus = async function(id, status){
-  const { error } = await sb.from('jobs').update({ status }).eq('id', id);
-  if(error){ showToast(error.message); return; }
-  showToast(status === 'open' ? 'Заявка одобрена' : status === 'done' ? 'Снята с публикации' : 'Статус обновлён');
-  await renderAdmin(); await loadJobs();
-};
-
+window.adminSetStatus = async function(id, status){ const { error } = await sb.from('jobs').update({ status }).eq('id', id); if(error){ showToast(error.message); return; } showToast(status === 'open' ? 'Заявка одобрена' : 'Статус обновлён'); await renderAdmin(); await loadJobs(); };
 window.adminRejectJob = async function(id){
-  const reason = prompt('Причина отклонения (необязательно):', 'Уточните детали или номер телефона');
-  if(reason === null) return;
+  const reason = prompt('Причина отклонения (необязательно):', 'Уточните детали или номер телефона'); if(reason === null) return;
   const { data: job } = await sb.from('jobs').select('description').eq('id', id).single();
   const base = (job?.description || '').replace(/\n?\[причина:.*\]$/, '');
   const updatedDesc = reason.trim() ? `${base}\n[причина:${reason.trim()}]` : base;
   const { error } = await sb.from('jobs').update({ status:'rejected', description: updatedDesc }).eq('id', id);
-  if(error){ showToast(error.message); return; }
-  showToast('Заявка отклонена'); await renderAdmin(); await loadJobs();
+  if(error){ showToast(error.message); return; } showToast('Заявка отклонена'); await renderAdmin(); await loadJobs();
 };
 
 if(!isStandaloneMode()) $('installBanner').style.display = 'flex';
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault(); deferredInstallPrompt = e; $('installBanner').style.display = 'flex';
-});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; $('installBanner').style.display = 'flex'; });
 $('btnInstallApp').addEventListener('click', async () => {
-  if(deferredInstallPrompt){
-    deferredInstallPrompt.prompt();
-    const { outcome } = await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; }
-    return;
-  }
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; }
   $('modalInstall').classList.add('open');
 });
 
 (async function init(){
   registerPwa(); syncPayUI(); observeReveals(); await refreshUser();
-  sb.auth.onAuthStateChange(async (event) => {
-    if(event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') await refreshUser();
-  });
+  sb.auth.onAuthStateChange(async (event) => { if(event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') await refreshUser(); });
 })();
 </script>
 </body>
