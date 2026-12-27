@@ -433,6 +433,9 @@ button{font-family:inherit;cursor:pointer}
   <div class="pwa-banner-text">
     <b>Установите «Столбцы Работа» на экран «Домой»</b>
     <span>iPhone: «Поделиться» → «На экран „Домой“». Android: меню → «Установить».</span>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:#6B6B6B;cursor:pointer;">
+      <input type="checkbox" id="pwaDontShow"> Больше не показывать
+    </label>
   </div>
   <div class="pwa-banner-actions">
     <button type="button" id="pwaBannerInstall" class="pwa-banner-cta">Как добавить</button>
@@ -1320,14 +1323,22 @@ window.addEventListener('focus', () => {
   const banner = $('pwaBanner');
   const closeBtn = $('pwaBannerClose');
   const installBtn = $('pwaBannerInstall');
+  const dontShowChk = $('pwaDontShow');
   if(!banner || !closeBtn) return;
 
-  if(!isStandaloneMode()){
+  const isDismissed = localStorage.getItem('pwaBannerHidden') === '1';
+
+  if(!isStandaloneMode() && !isDismissed){
     banner.style.display = 'flex';
   }
+
   closeBtn.addEventListener('click', () => {
+    if(dontShowChk && dontShowChk.checked){
+      localStorage.setItem('pwaBannerHidden', '1');
+    }
     banner.style.display = 'none';
   });
+
   installBtn?.addEventListener('click', async () => {
     if(deferredInstallPrompt){
       deferredInstallPrompt.prompt();
@@ -2213,8 +2224,13 @@ function parseJobMeta(desc){
     text = text.replace(/\n?\[жалобы:.*\]/, '');
   }
   const repLegacy = text.match(/\n?\[жалоба:(.*)\]/);
-  if(repLegacy){ reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' }); text = text.replace(/\n?\[жалоба:.*\]/, ''); }
-
+}if(repLegacy){ reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' }); text = text.replace(/\n?\[жалоба:.*\]/, ''); }
+let contact = '';
+const cm = text.match(/^Контакт:\s*(.+)$/m);
+if(cm){
+  contact = cm[1].trim();
+  text = text.replace(/^Контакт:.*(\n|$)/gm, '');
+}
   return { mode, workers, split, kind, reason, reports, reportReason: reports.length ? reports[reports.length - 1].text : null, cleanDesc: text.trim() };
 }
 
