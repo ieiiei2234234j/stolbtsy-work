@@ -1295,7 +1295,70 @@ const TG_BOT_USERNAME = 'stolbtsyworkbot';
 
 const { createClient } = window.supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+let tgProfileChannel = null;
 
+async function refreshTelegramProfile() {
+  const user = currentUser || (await sb.auth.getUser()).data?.user;
+  if (!user) return;
+
+  const { data, error } = await sb
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  if (typeof currentProfile !== 'undefined') {
+    currentProfile = { ...(currentProfile || {}), ...data };
+  }
+  if (typeof syncTelegramProfileUI === 'function') {
+    syncTelegramProfileUI(currentProfile || data);
+  }
+}
+
+async function subscribeTelegramRealtime() {
+  const user = currentUser || (await sb.auth.getUser()).data?.user;
+  if (!user) return;
+
+  if (tgProfileChannel) {
+    await sb.removeChannel(tgProfileChannel);
+    tgProfileChannel = null;
+  }
+
+  tgProfileChannel = sb
+    .channel(`profile-tg-${user.id}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'profiles',
+        filter: `id=eq.${user.id}`,
+      },
+      (payload) => {
+        const nextProfile = payload.new;
+        if (!nextProfile) return;
+
+        if (typeof currentProfile !== 'undefined') {
+          currentProfile = { ...(currentProfile || {}), ...nextProfile };
+        }
+        if (typeof syncTelegramProfileUI === 'function') {
+          syncTelegramProfileUI(currentProfile || nextProfile);
+        }
+      }
+    )
+    .subscribe();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    refreshTelegramProfile();
+  }
+});
+window.addEventListener('focus', () => {
+  refreshTelegramProfile();
+});
 const JOB_STATUS_RU = {
   pending: 'На проверке',
   open: 'Активна',
