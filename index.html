@@ -54,7 +54,7 @@ button{font-family:inherit;cursor:pointer}
 .brand-mark svg{width:24px;height:24px}
 .brand-name{font-family:'Unbounded',sans-serif;font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-sub{font-family:'Inter',sans-serif;font-size:10px;font-weight:800;letter-spacing:.02em;color:var(--muted-2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.header-actions{display:flex;gap:6px;flex-shrink:0}
+.header-actions{display:flex;gap:6px;flex-shrink:0;align-items:center}
 .btn-pill{border-radius:999px;padding:8px 14px;font-size:12px;font-weight:700;border:1px solid var(--line-2);background:transparent;color:var(--text);transition:transform .2s var(--ease),border-color .2s,background .2s,color .2s;white-space:nowrap}
 .btn-pill:hover{border-color:var(--orange);color:var(--orange-deep)}
 .btn-pill:active{transform:scale(.96)}
@@ -64,6 +64,8 @@ button{font-family:inherit;cursor:pointer}
 .btn-pill.danger:hover{background:#b42318;border-color:#b42318;color:#fff}
 .btn-pill.success{border-color:#bfe8cd;color:#067647;background:#eaf8ee}
 .btn-pill.success:hover{background:#067647;border-color:#067647;color:#fff}
+.btn-pill.pro-badge{background:#141414;border-color:#FFB800;color:#FFE58F}
+.btn-pill.pro-badge.active{background:#067647;border-color:#067647;color:#fff}
 
 /* HERO */
 .hero{padding:48px 0 34px;text-align:center;position:relative}
@@ -258,6 +260,17 @@ button{font-family:inherit;cursor:pointer}
 .split-btn.active{background:var(--orange);color:#111}
 .pay-summary{font-size:12px;font-weight:700;color:var(--orange-deep)}
 
+/* Банковские реквизиты и шторки монетизации */
+.bank-card{background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.bank-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bank-iban{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800;color:var(--text);word-break:break-all}
+.plan-grid{display:grid;gap:8px}
+.plan-opt{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
+.plan-opt.active{border-color:var(--orange);background:#fffaf5;box-shadow:0 0 0 3px rgba(255,106,0,.12)}
+.status-card{background:#eaf8ee;border:1px solid #bfe8cd;border-radius:14px;padding:12px 14px;font-size:13px;color:#067647;display:grid;gap:6px}
+.circle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.circle-row:first-child{border-top:none;padding-top:0}
+
 /* Контакты */
 .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .contact-hint{font-size:11px;color:var(--muted-2);margin-top:4px}
@@ -415,7 +428,7 @@ button{font-family:inherit;cursor:pointer}
   .hero{padding:36px 0 24px}
   .brand-name{font-size:13px}
   .brand-sub{display:none}
-  .btn-pill{padding:7px 11px;font-size:12px}
+  .btn-pill{padding:7px 10px;font-size:11px}
   .f-row{grid-template-columns:1fr}
   .pwa-banner{align-items:flex-start;flex-wrap:wrap}
 }
@@ -465,6 +478,8 @@ button{font-family:inherit;cursor:pointer}
       </span>
     </a>
     <div class="header-actions">
+      <button class="btn-pill" id="balCard" type="button" onclick="openWalletModal()">Баллы: <b id="balView">0</b></button>
+      <button class="btn-pill pro-badge" id="proBtn" type="button" onclick="openProModal()"><span id="proKicker">PRO</span> · <span id="proMain">4,50 BYN</span></button>
       <button class="btn-pill" id="btnProfile" style="display:none">Профиль</button>
       <button class="btn-pill" id="btnLogin">Войти</button>
       <button class="btn-pill primary" onclick="openOrderModal()">Заявка</button>
@@ -619,7 +634,7 @@ button{font-family:inherit;cursor:pointer}
       <button type="button" class="btn-pill primary" id="btnInstallApp">Добавить</button>
     </div>
 
-    <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ -->
+    <!-- АДМИНКА: МОДЕРАЦИЯ + УПРАВЛЕНИЕ ДЕЙСТВУЮЩИМИ ЗАЯВКАМИ + ОПЛАТЫ -->
     <div id="adminSection" class="admin-section" style="display:none">
       <div class="admin-head">
         <div class="admin-title">Управление заявками (админ)</div>
@@ -627,6 +642,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="admin-tabs">
         <button type="button" class="ptab active" id="adminTabPending">На проверке (0)</button>
         <button type="button" class="ptab" id="adminTabActive">Действующие (0)</button>
+        <button type="button" class="ptab" id="adminTabPayments">Оплаты (0)</button>
       </div>
       <div id="adminList"></div>
     </div>
@@ -660,6 +676,7 @@ button{font-family:inherit;cursor:pointer}
         <a href="#jobsList">Заявки</a>
         <a href="#" onclick="openOrderModal();return false;">Разместить заявку</a>
         <a href="#" onclick="handleMasterClick();return false;">Ищу работу</a>
+        <a href="#" onclick="openProModal();return false;">PRO-подписка</a>
         <a href="#" onclick="openTerms();return false;">Условия</a>
       </div>
       <div>
@@ -934,6 +951,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="profile-tab-list" id="profileTabs">
       <button class="ptab active" data-tab="edit" type="button">Настройки</button>
       <button class="ptab" data-tab="notifications" type="button" id="tabNotifsBtn">Уведомления</button>
+      <button class="ptab" data-tab="subpeople" type="button">Подписка и люди</button>
       <button class="ptab" data-tab="jobs" type="button">Мои заявки</button>
       <button class="ptab" data-tab="responses" type="button">Мои отклики</button>
       <button class="ptab" data-tab="incoming" type="button" id="tabIncomingBtn">Входящие</button>
@@ -1064,9 +1082,127 @@ button{font-family:inherit;cursor:pointer}
     </div>
 
     <div id="pane-notifications" style="display:none"></div>
+    <div id="pane-subpeople" style="display:none"></div>
     <div id="pane-jobs" style="display:none"></div>
     <div id="pane-responses" style="display:none"></div>
     <div id="pane-incoming" style="display:none"></div>
+  </div>
+</div>
+
+<!-- МОДАЛКА PRO-ПОДПИСКИ -->
+<div class="modal-bg" id="modalPro" style="z-index:125">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Подписка и лимиты</div>
+        <div class="modal-title" id="proModalTitle">PRO-доступ</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('pro')">×</button>
+    </div>
+    <div id="proStatusCard" class="status-card" style="display:none;margin-bottom:12px"></div>
+    <div class="plan-grid" id="proPlansList">
+      <button type="button" class="plan-opt active" data-sku="pro_30d" data-days="30" data-pts="120" data-byn="12">
+        <div><b>PRO · 30 дней</b><div class="field-hint" style="margin-top:2px">Лимит до 15 заявок · «Свои люди» безлимит · авто-сигналы</div></div>
+        <div style="text-align:right"><b>12 BYN</b><div class="field-hint" style="margin-top:2px">или 120 Б</div></div>
+      </button>
+      <button type="button" class="plan-opt" data-sku="pro_7d" data-days="7" data-pts="45" data-byn="4.5">
+        <div><b>PRO · 7 дней</b><div class="field-hint" style="margin-top:2px">На одну неделю для бригады или мастера</div></div>
+        <div style="text-align:right"><b>4,50 BYN</b><div class="field-hint" style="margin-top:2px">или 45 Б</div></div>
+      </button>
+    </div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      <button type="button" class="btn-pill primary" style="padding:13px;font-size:13px" onclick="buyProWithPoints()">Оплатить баллами (RPC)</button>
+      <button type="button" class="btn-pill" style="padding:13px;font-size:13px" onclick="createBankOrder(selectedProPlan.sku)">Переводом на IBAN (Сбер Банк / Беларусбанк)</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛКА КОШЕЛЬКА БАЛЛОВ И СЛОТОВ -->
+<div class="modal-bg" id="modalWallet" style="z-index:125">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Кошелёк и слоты</div>
+        <div class="modal-title">Баллы: <span id="walletBalText">0</span></div>
+      </div>
+      <button class="modal-x" onclick="closeModal('wallet')">×</button>
+    </div>
+    <div class="tg-box" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b style="font-size:13px">Лимит открытых заявок: <span id="walletSlotsText">0/3</span></b>
+          <div class="field-hint" style="margin-top:2px">База 3 (по PRO 15) + доп. слоты</div>
+        </div>
+        <button type="button" class="btn-pill success" onclick="buyExtraSlot()">+1 слот (25 Б)</button>
+      </div>
+    </div>
+    <div class="plan-grid" id="walletPackagesList">
+      <button type="button" class="plan-opt" data-sku="topup_40" data-pts="40" data-byn="4">
+        <div><b>40 баллов</b><div class="field-hint" style="margin-top:2px">На +1 слот или повторы заявок</div></div>
+        <b>4,00 BYN</b>
+      </button>
+      <button type="button" class="plan-opt active" data-sku="topup_100" data-pts="100" data-byn="9.5">
+        <div><b>100 баллов</b><div class="field-hint" style="margin-top:2px">Популярный пакет</div></div>
+        <b>9,50 BYN</b>
+      </button>
+      <button type="button" class="plan-opt" data-sku="topup_250" data-pts="250" data-byn="22">
+        <div><b>250 баллов</b><div class="field-hint" style="margin-top:2px">Максимальный пакет</div></div>
+        <b>22,00 BYN</b>
+      </button>
+    </div>
+    <button type="button" class="btn-pill primary" style="width:100%;padding:13px;font-size:13px;margin-top:14px" onclick="createBankOrder(selectedTopupPlan.sku)">Оформить перевод на IBAN (без ИП)</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА РУЧНОЙ ОПЛАТЫ (БЕЗ ИП, IBAN РБ + ИНСТРУКЦИЯ) -->
+<div class="modal-bg" id="modalManualPay" style="z-index:135">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Перевод без ИП · проверка админом</div>
+        <div class="modal-title" style="font-size:18px">Оплата по IBAN</div>
+      </div>
+      <button class="modal-x" onclick="closeModal('manualPay')">×</button>
+    </div>
+    <form id="manualPayForm" style="display:flex;flex-direction:column;gap:12px">
+      <div class="tg-box">
+        <div style="font-size:12px;color:var(--muted)">Номер заказа: <b id="mpOrderId">—</b></div>
+        <div style="font-size:15px;font-weight:800" id="mpOrderSummary">—</div>
+      </div>
+
+      <div class="bank-card">
+        <div class="bank-card-top">
+          <b>Сбер Банк Беларусь (IBAN)</b>
+          <button type="button" class="btn-pill" onclick="copyText('BY19BPSB3034F000000011777490', 'IBAN Сбер Банка скопирован')">Копировать</button>
+        </div>
+        <div class="bank-iban">BY19BPSB3034F000000011777490</div>
+      </div>
+
+      <div class="bank-card">
+        <div class="bank-card-top">
+          <b>Беларусбанк (IBAN)</b>
+          <button type="button" class="btn-pill" onclick="copyText('BY04AKBB30140017744060070000', 'IBAN Беларусбанка скопирован')">Копировать</button>
+        </div>
+        <div class="bank-iban">BY04AKBB30140017744060070000</div>
+      </div>
+
+      <div class="teen-banner" style="background:var(--surface-2);border-color:var(--line)">
+        <b>Как оплатить (шаги):</b>
+        <span>1. Откройте приложение <b>Сбер Банк Онлайн</b> или <b>M-Belarusbank</b> (раздел «Переводы по реквизитам / IBAN»; если появится ЕРИП-код — укажите его).</span>
+        <span>2. Вставьте один из IBAN выше и переведите точную сумму заказа.</span>
+        <span>3. В назначении/комментарии укажите короткий код заказа из строки выше, затем отправьте чек ниже — заказ перейдёт в статус <b>«Ждёт проверки»</b>.</span>
+      </div>
+
+      <div class="field">
+        <label>Чек, время перевода или комментарий</label>
+        <textarea id="mpProofNote" required maxlength="450" placeholder="Например: перевод 12 BYN со Сбер Банка в 14:20, чек #..., код заказа ..."></textarea>
+      </div>
+      <div id="manualPayMsg"></div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-pill" onclick="closeModal('manualPay')" style="flex:1;padding:12px">Отмена</button>
+        <button type="submit" class="btn-pill primary" id="btnManualPaySubmit" style="flex:1;padding:12px">Отправить на проверку</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1219,6 +1355,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let tgProfileChannel = null;
 let tgSubscribedUserId = null;
+let billingChannel = null;
 let deferredInstallPrompt = null;
 
 const JOB_STATUS_RU = {
@@ -1250,27 +1387,275 @@ let pendingReportJobId = null;
 let pendingRespondJobId = null;
 let renderJobsTimer = null;
 
+let walletBalance = 0;
+let entitlements = { pro_until: null, extra_slots: 0, free_jobs_left: 2, last_plan: null };
+let circleContacts = [];
+let alertSub = { role: 'all', area: '', min_pay: 0, enabled: true };
+let selectedProPlan = { sku: 'pro_30d', days: 30, pts: 120, byn: 12 };
+let selectedTopupPlan = { sku: 'topup_100', pts: 100, byn: 9.5 };
+let adminPaymentsCache = [];
+let pendingManualOrder = null;
+
 const $ = id => document.getElementById(id);
 function esc(s){ return (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function showMsg(el, text, ok=false){ el.innerHTML = `<div class="msg ${ok?'ok':'err'}">${esc(text)}</div>`; if(ok) setTimeout(()=>el.innerHTML='', 4000); }
 function showToast(text){ const t=$('toast'); t.textContent=text; t.classList.add('show'); clearTimeout(t._timer); t._timer=setTimeout(()=>t.classList.remove('show'),2600); }
+function copyText(text, msg){ navigator.clipboard?.writeText(text).catch(()=>{}); showToast(msg || 'Скопировано'); }
 
 function isStandaloneMode(){
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function isProActive(){
+  return entitlements?.pro_until ? new Date(entitlements.pro_until).getTime() > Date.now() : false;
+}
+function activeSlotsLimit(){
+  return (isProActive() ? 15 : 3) + Number(entitlements?.extra_slots || 0);
 }
 
 function closeModal(type){
   const map = {
     order:'modalOrder', auth:'modalAuth', profile:'modalProfile',
     terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob',
-    report:'modalReport', respond:'modalRespond', install:'modalInstall'
+    report:'modalReport', respond:'modalRespond', install:'modalInstall',
+    pro:'modalPro', wallet:'modalWallet', manualPay:'modalManualPay'
   };
-  $(map[type]).classList.remove('open');
+  $(map[type])?.classList.remove('open');
 }
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => {
   if(e.target === bg) bg.classList.remove('open');
 }));
 function openTerms(){ $('modalTerms').classList.add('open'); }
+
+/* БИЛЛИНГ, БАЛЛЫ, PRO, СВОИ ЛЮДИ */
+function renderBillingHeader(){
+  $('balView').textContent = String(walletBalance);
+  const pro = isProActive();
+  const btn = $('proBtn');
+  btn.classList.toggle('active', pro);
+  $('proKicker').textContent = pro ? 'PRO' : 'PRO';
+  $('proMain').textContent = pro
+    ? `до ${new Date(entitlements.pro_until).toLocaleDateString('ru-RU')}`
+    : 'от 4,50 BYN';
+}
+
+async function loadBillingData(){
+  if(!currentUser){
+    walletBalance = 0;
+    entitlements = { pro_until: null, extra_slots: 0, free_jobs_left: 2, last_plan: null };
+    circleContacts = [];
+    alertSub = { role: 'all', area: '', min_pay: 0, enabled: true };
+    renderBillingHeader();
+    return;
+  }
+
+  const [wRes, eRes, cRes, aRes] = await Promise.all([
+    sb.from('points_wallets').select('balance').eq('user_id', currentUser.id).maybeSingle(),
+    sb.from('user_entitlements').select('*').eq('user_id', currentUser.id).maybeSingle(),
+    sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
+    sb.from('alert_subscriptions').select('*').eq('user_id', currentUser.id).maybeSingle()
+  ]);
+
+  walletBalance = Number(wRes.data?.balance || 0);
+  if(eRes.data) entitlements = eRes.data;
+  circleContacts = cRes.data || [];
+  if(aRes.data) alertSub = aRes.data;
+  renderBillingHeader();
+}
+
+async function subscribeBillingRealtime(){
+  if(billingChannel){ await sb.removeChannel(billingChannel); billingChannel = null; }
+  if(!currentUser) return;
+  billingChannel = sb.channel(`billing-${currentUser.id}`)
+    .on('postgres_changes', { event:'*', schema:'public', table:'points_wallets', filter:`user_id=eq.${currentUser.id}` }, (p) => {
+      if(p.new) walletBalance = Number(p.new.balance || 0);
+      renderBillingHeader();
+      if($('pane-subpeople').style.display === 'block') renderSubPeoplePane();
+    })
+    .on('postgres_changes', { event:'*', schema:'public', table:'user_entitlements', filter:`user_id=eq.${currentUser.id}` }, (p) => {
+      if(p.new) entitlements = p.new;
+      renderBillingHeader();
+      if($('pane-subpeople').style.display === 'block') renderSubPeoplePane();
+    })
+    .on('postgres_changes', { event:'*', schema:'public', table:'circle_contacts', filter:`user_id=eq.${currentUser.id}` }, async () => {
+      const { data } = await sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      circleContacts = data || [];
+      if($('pane-subpeople').style.display === 'block') renderSubPeoplePane();
+    })
+    .subscribe();
+}
+
+function openProModal(){
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы подключить PRO'); return; }
+  const pro = isProActive();
+  const card = $('proStatusCard');
+  if(pro){
+    card.style.display = 'grid';
+    card.innerHTML = `<div><b>PRO активна</b> до ${esc(new Date(entitlements.pro_until).toLocaleDateString('ru-RU'))}</div><div>Лимит заявок: <b>${activeSlotsLimit()}</b> · «Свои люди»: <b>безлимит</b></div>`;
+  } else {
+    card.style.display = 'none';
+  }
+  $('modalPro').classList.add('open');
+}
+
+function openWalletModal(){
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы открыть кошелёк'); return; }
+  $('walletBalText').textContent = String(walletBalance);
+  $('walletSlotsText').textContent = `0/${activeSlotsLimit()}`;
+  $('modalWallet').classList.add('open');
+}
+
+window.buyProWithPoints = async function(){
+  if(!currentUser) return;
+  const idem = `pro_pts_${currentUser.id}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+  const { error } = await sb.rpc('rpc_buy_pro_points', {
+    p_days: selectedProPlan.days,
+    p_pts: selectedProPlan.pts,
+    p_idem_key: idem
+  });
+  if(error){ showToast(error.message.includes('INSUFFICIENT_POINTS') ? 'Не хватает баллов' : error.message); return; }
+  await loadBillingData();
+  closeModal('pro');
+  showToast(`PRO продлена на ${selectedProPlan.days} дн.`);
+};
+
+window.buyExtraSlot = async function(){
+  if(!currentUser) return;
+  const idem = `slot_pts_${currentUser.id}_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+  const { error } = await sb.rpc('rpc_buy_slot_points', { p_idem_key: idem });
+  if(error){ showToast(error.message.includes('INSUFFICIENT_POINTS') ? 'Нужно 25 баллов' : error.message); return; }
+  await loadBillingData();
+  $('walletBalText').textContent = String(walletBalance);
+  $('walletSlotsText').textContent = `0/${activeSlotsLimit()}`;
+  showToast('+1 слот добавлен навсегда');
+};
+
+window.createBankOrder = async function(sku){
+  if(!currentUser){ openAuth(); return; }
+  const { data, error } = await sb.rpc('rpc_create_payment_order', { p_sku: sku });
+  if(error || !data){ showToast(error?.message || 'Ошибка создания заказа'); return; }
+  closeModal('pro');
+  closeModal('wallet');
+  openManualPayModal(data);
+};
+
+document.querySelectorAll('#proPlansList .plan-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#proPlansList .plan-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedProPlan = {
+      sku: btn.dataset.sku,
+      days: Number(btn.dataset.days),
+      pts: Number(btn.dataset.pts),
+      byn: Number(btn.dataset.byn)
+    };
+  });
+});
+
+document.querySelectorAll('#walletPackagesList .plan-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#walletPackagesList .plan-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedTopupPlan = {
+      sku: btn.dataset.sku,
+      pts: Number(btn.dataset.pts),
+      byn: Number(btn.dataset.byn)
+    };
+  });
+});
+
+function renderSubPeoplePane(){
+  const el = $('pane-subpeople');
+  const pro = isProActive();
+  el.innerHTML = `
+    <div class="tg-box" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b style="font-size:14px">${pro ? 'PRO активна' : 'Тариф: Бесплатно'}</b>
+          <div class="field-hint" style="margin-top:2px">Баланс: <b>${walletBalance} Б</b> · Слотов: <b>${activeSlotsLimit()}</b>${pro ? ` · до ${new Date(entitlements.pro_until).toLocaleDateString('ru-RU')}` : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-pill primary" onclick="openProModal()">PRO</button>
+          <button type="button" class="btn-pill" onclick="openWalletModal()">Кошелёк</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="list-item">
+      <h4>Авто-сигналы</h4>
+      <div class="field" style="margin-top:8px">
+        <label>Район / город</label>
+        <input id="subAlertArea" value="${esc(alertSub.area || '')}" placeholder="Столбцы">
+      </div>
+      <div class="field">
+        <label>Минимальная оплата (BYN)</label>
+        <input id="subAlertMinPay" type="number" min="0" value="${Number(alertSub.min_pay || 0)}">
+      </div>
+      <button type="button" class="btn-pill success" onclick="saveAlertSub()">Сохранить фильтр</button>
+    </div>
+
+    <div class="list-item">
+      <h4>Свои люди (${circleContacts.length}${pro ? '' : '/2'})</h4>
+      <div class="field" style="margin-top:8px">
+        <label>Имя или бригада</label>
+        <input id="circleNameInput" placeholder="Например: Алексей · покос">
+      </div>
+      <div class="field">
+        <label>Пометка</label>
+        <input id="circleNoteInput" placeholder="Свой триммер, без опозданий">
+      </div>
+      <button type="button" class="btn-pill primary" onclick="addCircleContactRpc()">Добавить контакт</button>
+      <div style="margin-top:12px">
+        ${circleContacts.length ? circleContacts.map(c => `
+          <div class="circle-row">
+            <div><b>${esc(c.name)}</b><div class="meta">${esc(c.note || '')}</div></div>
+            <button type="button" class="btn-pill danger" onclick="deleteCircleContact('${c.id}')">Удалить</button>
+          </div>
+        `).join('') : '<div class="meta">Пока никого нет</div>'}
+      </div>
+    </div>
+  `;
+}
+
+window.saveAlertSub = async function(){
+  if(!currentUser) return;
+  const area = $('subAlertArea').value.trim();
+  const minPay = Math.max(0, Number($('subAlertMinPay').value || 0));
+  const { error } = await sb.from('alert_subscriptions').upsert({
+    user_id: currentUser.id,
+    role: alertSub.role || 'all',
+    area,
+    min_pay: minPay,
+    enabled: true,
+    updated_at: new Date().toISOString()
+  });
+  if(error){ showToast(error.message); return; }
+  alertSub = { ...alertSub, area, min_pay: minPay };
+  showToast('Фильтр авто-сигналов сохранён');
+};
+
+window.addCircleContactRpc = async function(){
+  if(!currentUser) return;
+  const name = $('circleNameInput').value.trim();
+  const note = $('circleNoteInput').value.trim();
+  if(!name){ showToast('Введите имя контакта'); return; }
+  const { error } = await sb.rpc('rpc_add_circle_contact', { p_name: name, p_note: note });
+  if(error){
+    if(error.message.includes('CIRCLE_LIMIT_REACHED')){ showToast('Лимит 2 контакта — подключите PRO'); openProModal(); return; }
+    showToast(error.message); return;
+  }
+  const { data } = await sb.from('circle_contacts').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+  circleContacts = data || [];
+  showToast('Контакт сохранён');
+  renderSubPeoplePane();
+};
+
+window.deleteCircleContact = async function(id){
+  const { error } = await sb.from('circle_contacts').delete().eq('id', id);
+  if(error){ showToast(error.message); return; }
+  circleContacts = circleContacts.filter(c => c.id !== id);
+  renderSubPeoplePane();
+};
 
 /* Realtime профиля (Telegram привязка / отвязка) */
 async function refreshTelegramProfile(){
@@ -1673,7 +2058,7 @@ $('profileTabs').addEventListener('click', e => {
 
 function switchProfileTab(name){
   document.querySelectorAll('#profileTabs .ptab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
-  ['edit','notifications','jobs','responses','incoming'].forEach(n => {
+  ['edit','notifications','subpeople','jobs','responses','incoming'].forEach(n => {
     const pane = $('pane-'+n);
     const active = (n === name);
     pane.style.display = active ? 'block' : 'none';
@@ -1684,6 +2069,7 @@ function switchProfileTab(name){
     }
   });
   if(name === 'notifications') renderNotificationsPane();
+  if(name === 'subpeople') renderSubPeoplePane();
   if(name === 'jobs') renderMyJobs();
   if(name === 'responses') renderMyResponses();
   if(name === 'incoming') renderIncoming();
@@ -2056,6 +2442,8 @@ async function refreshUser(){
     notificationsCache = [];
     if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
     if(tgProfileChannel){ await sb.removeChannel(tgProfileChannel); tgProfileChannel = null; tgSubscribedUserId = null; }
+    if(billingChannel){ await sb.removeChannel(billingChannel); billingChannel = null; }
+    await loadBillingData();
     updateHeader();
     updateNotifCounter();
     $('adminSection').style.display = 'none';
@@ -2070,6 +2458,8 @@ async function refreshUser(){
   updateHeader();
   updateMinePill();
   await subscribeTelegramRealtime();
+  await subscribeBillingRealtime();
+  await loadBillingData();
   await updateIncomingCounter();
   await loadNotifications();
   subscribeNotificationsRealtime();
@@ -2584,6 +2974,158 @@ window.decideResponse = async function(id, status){
 /* АДМИНКА */
 $('adminTabPending').onclick = () => { adminTab = 'pending'; renderAdmin(); };
 $('adminTabActive').onclick = () => { adminTab = 'active'; renderAdmin(); };
+$('adminTabPayments')?.addEventListener('click', () => { adminTab = 'payments'; renderAdmin(); });
+
+function paymentSkuLabel(sku) {
+  const map = {
+    pro_7d: 'PRO · 7 дней',
+    pro_30d: 'PRO · 30 дней',
+    topup_40: 'Пакет · 40 баллов',
+    topup_100: 'Пакет · 100 баллов',
+    topup_250: 'Пакет · 250 баллов'
+  };
+  return map[sku] || sku;
+}
+
+window.openManualPayModal = function(order) {
+  if (!order?.id) return;
+  pendingManualOrder = order;
+  $('mpOrderId').textContent = String(order.id).slice(0, 8);
+  $('mpOrderSummary').textContent = `${paymentSkuLabel(order.sku)} · ${order.amount_byn} BYN`;
+  $('mpProofNote').value = order.proof_note || '';
+  $('manualPayMsg').innerHTML = '';
+  $('btnManualPaySubmit').disabled = false;
+  $('modalManualPay').classList.add('open');
+};
+
+$('manualPayForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!pendingManualOrder?.id) return;
+  const note = $('mpProofNote').value.trim();
+  if (!note) {
+    showMsg($('manualPayMsg'), 'Укажите чек или комментарий');
+    return;
+  }
+  const btn = $('btnManualPaySubmit');
+  btn.disabled = true;
+  const { error } = await sb.rpc('rpc_submit_payment_proof', {
+    p_order_id: pendingManualOrder.id,
+    p_proof_note: note
+  });
+  btn.disabled = false;
+  if (error) {
+    showMsg($('manualPayMsg'), error.message);
+    return;
+  }
+  pendingManualOrder = null;
+  closeModal('manualPay');
+  showToast('Чек отправлен — ждёт проверки админа');
+  if (currentProfile?.is_admin) await renderAdmin();
+});
+
+async function renderAdminPayments() {
+  const [{ data: awaiting, error: e1 }, { data: pending, error: e2 }] = await Promise.all([
+    sb.from('payment_orders')
+      .select('*')
+      .eq('status', 'awaiting_proof')
+      .order('proof_submitted_at', { ascending: false }),
+    sb.from('payment_orders')
+      .select('*')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+  ]);
+
+  if (e1 || e2) {
+    console.error(e1 || e2);
+    return;
+  }
+
+  adminPaymentsCache = [...(awaiting || []), ...(pending || [])];
+  const btnPay = $('adminTabPayments');
+  if (btnPay) {
+    btnPay.textContent = `Оплаты (${adminPaymentsCache.length})`;
+    btnPay.classList.toggle('active', adminTab === 'payments');
+  }
+
+  if (adminTab !== 'payments') return;
+
+  const userIds = [...new Set(adminPaymentsCache.map(o => o.user_id))];
+  const profilesMap = {};
+  if (userIds.length) {
+    const { data: profs } = await sb
+      .from('profiles')
+      .select('id, name, phone, telegram_chat_id')
+      .in('id', userIds);
+    (profs || []).forEach(p => { profilesMap[p.id] = p; });
+  }
+
+  if (!adminPaymentsCache.length) {
+    $('adminList').innerHTML = '<div class="empty">Нет оплат, ожидающих подтверждения</div>';
+    return;
+  }
+
+  $('adminList').innerHTML = adminPaymentsCache.map(o => {
+    const p = profilesMap[o.user_id] || {};
+    const dt = o.proof_submitted_at || o.created_at;
+    const dtStr = dt ? new Date(dt).toLocaleString('ru-RU') : '—';
+    const badgeClass = o.status === 'awaiting_proof' ? 'pending' : 'sent';
+    const badgeText = o.status === 'awaiting_proof' ? 'Ждёт проверки' : 'Создан';
+
+    return `
+      <div class="admin-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <h4 style="font-size:16px;font-weight:800">${esc(paymentSkuLabel(o.sku))} · ${esc(o.amount_byn)} BYN</h4>
+          <span class="badge ${badgeClass}">${esc(badgeText)}</span>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-kv"><span>Заказ</span><b>${esc(String(o.id).slice(0, 8))}</b></div>
+          <div class="admin-kv"><span>Пользователь</span><b>${esc(p.name || o.user_id.slice(0, 8))}</b></div>
+          <div class="admin-kv"><span>Телефон</span><b>${esc(p.phone || '—')}</b></div>
+          <div class="admin-kv"><span>Время</span><b>${esc(dtStr)}</b></div>
+        </div>
+        <div class="admin-desc"><b>Чек / комментарий:</b> ${esc(o.proof_note || 'Не указан')}</div>
+        <div class="admin-actions">
+          <button type="button" class="btn-pill success" onclick="adminApprovePayment('${o.id}')">Подтвердить оплату</button>
+          <button type="button" class="btn-pill danger" onclick="adminRejectPayment('${o.id}')">Отклонить</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.adminApprovePayment = async function(orderId) {
+  const { data, error } = await sb.rpc('admin_approve_payment_order', { p_order_id: orderId });
+  if (error) {
+    showToast('Ошибка подтверждения: ' + error.message);
+    return;
+  }
+  if (data?.user_id) {
+    await sb.from('notifications').insert({
+      user_id: data.user_id,
+      title: Number(data.pro_days || 0) > 0 ? `PRO активирована (${data.pro_days} дн.)` : `Начислено +${data.points_amount} баллов`,
+      body: 'Оплата подтверждена администратором.',
+      is_read: false
+    });
+  }
+  showToast('Оплата подтверждена, доступ выдан');
+  await renderAdmin();
+  await loadBillingData();
+};
+
+window.adminRejectPayment = async function(orderId) {
+  const reason = prompt('Причина отклонения оплаты:', 'Перевод не поступил');
+  if (reason === null) return;
+  const { error } = await sb.rpc('admin_reject_payment_order', {
+    p_order_id: orderId,
+    p_reason: reason
+  });
+  if (error) {
+    showToast('Ошибка отклонения: ' + error.message);
+    return;
+  }
+  showToast('Заказ отклонён');
+  await renderAdmin();
+};
 
 async function renderAdmin(){
   const isAdmin = currentProfile?.is_admin;
@@ -2601,6 +3143,10 @@ async function renderAdmin(){
   $('adminTabActive').textContent = `Действующие (${aList.length})`;
   $('adminTabPending').classList.toggle('active', adminTab === 'pending');
   $('adminTabActive').classList.toggle('active', adminTab === 'active');
+  $('adminTabPayments')?.classList.toggle('active', adminTab === 'payments');
+
+  await renderAdminPayments();
+  if (adminTab === 'payments') return;
 
   const list = adminTab === 'pending' ? pList : aList;
   if(!list.length){ $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`; return; }
