@@ -2329,7 +2329,8 @@ function renderJobs(){
           </div>
         </div>
         <div class="job-title">${esc(j.title)}</div>
-        <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
+                <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
+        <div class="job-contact-box" id="contact-box-${j.id}"></div>
         <div class="job-meta">
           <span>${kindLabel}</span>
           <span>${esc(j.district || '')}</span>
@@ -2340,7 +2341,10 @@ function renderJobs(){
         </div>
         <div class="job-foot">
           <div class="job-pay">${formatJobPay(j, meta)}</div>
-          <button class="job-btn" onclick="respondJob('${j.id}')">Откликнуться</button>
+          <div class="job-actions">
+            <button class="btn-pill success" type="button" onclick="revealContactAndRespond('${j.id}')">Показать контакт</button>
+            <button class="job-btn" type="button" onclick="respondJob('${j.id}')">Откликнуться</button>
+          </div>
         </div>
       </article>
       `;
