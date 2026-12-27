@@ -154,7 +154,7 @@ button{font-family:inherit;cursor:pointer}
 .job-pay small{font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--muted-2);margin-left:3px}
 .job-btn{background:transparent;border:1px solid var(--orange);color:var(--orange-deep);border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700;transition:.2s;flex-shrink:0}
 .job-btn:hover{background:var(--orange);color:#111}
-  .job-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.job-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .job-contact-box{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:#eaf8ee;border:1px solid #bfe8cd;color:#067647;font-size:13px;font-weight:700}
 .job-report{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;flex-shrink:0}
 .job-report:hover{border-color:#f5c2c2;background:#fdecec;color:#b42318}
@@ -1320,7 +1320,7 @@ window.addEventListener('focus', () => {
   refreshTelegramProfile();
 });
 
-/* Плавающий PWA-баннер: появляется при каждом обновлении, пока сайт не в standalone */
+/* Плавающий PWA-баннер */
 (function initPwaBanner(){
   const banner = $('pwaBanner');
   const closeBtn = $('pwaBannerClose');
@@ -2065,7 +2065,7 @@ async function refreshUser(){
     return;
   }
 
-  const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+  const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
   currentProfile = prof;
   updateHeader();
   updateMinePill();
@@ -2226,14 +2226,21 @@ function parseJobMeta(desc){
     text = text.replace(/\n?\[жалобы:.*\]/, '');
   }
   const repLegacy = text.match(/\n?\[жалоба:(.*)\]/);
-}if(repLegacy){ reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' }); text = text.replace(/\n?\[жалоба:.*\]/, ''); }
-let contact = '';
-const cm = text.match(/^Контакт:\s*(.+)$/m);
-if(cm){
-  contact = cm[1].trim();
-  text = text.replace(/^Контакт:.*(\n|$)/gm, '');
-}
-  return { mode, workers, split, kind, reason, reports, reportReason: reports.length ? reports[reports.length - 1].text : null, cleanDesc: text.trim() };
+  if(repLegacy){ reports.unshift({ uid:'legacy', name:'Пользователь', text:repLegacy[1].trim(), at:'' }); text = text.replace(/\n?\[жалоба:.*\]/, ''); }
+
+  let contact = '';
+  const cm = text.match(/^Контакт:\s*(.+)$/m);
+  if(cm){
+    contact = cm[1].trim();
+    text = text.replace(/^Контакт:.*(\n|$)/gm, '');
+  }
+
+  return {
+    mode, workers, split, kind, reason, reports,
+    reportReason: reports.length ? reports[reports.length - 1].text : null,
+    contact,
+    cleanDesc: text.trim()
+  };
 }
 
 function formatJobPay(j, meta){
@@ -2329,7 +2336,7 @@ function renderJobs(){
           </div>
         </div>
         <div class="job-title">${esc(j.title)}</div>
-                <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
+        <div class="job-desc">${esc(meta.cleanDesc).replace(/\n/g, '<br>')}</div>
         <div class="job-contact-box" id="contact-box-${j.id}"></div>
         <div class="job-meta">
           <span>${kindLabel}</span>
@@ -2390,7 +2397,7 @@ function resetFilters(){
 }
 
 /* ОТКЛИК */
-  window.revealContactAndRespond = async function(jobId){
+window.revealContactAndRespond = async function(jobId){
   if(!currentUser){
     openAuth();
     showToast('Войдите, чтобы увидеть контакт и откликнуться');
@@ -2420,6 +2427,7 @@ function resetFilters(){
   }
   showToast('Контакт открыт, отклик зафиксирован');
 };
+
 window.respondJob = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы откликаться на заявки'); return; }
   pendingRespondJobId = jobId;
