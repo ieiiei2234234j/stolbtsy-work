@@ -3408,7 +3408,7 @@ async function renderAdmin(){
 async function renderAdminUsers(){
   const box = $('adminList');
   box.innerHTML = '<div class="meta">Загрузка пользователей...</div>';
-  const { data: users, error } = await sb.from('profiles').select('id, name, email, phone, profile_code, is_admin, is_banned, is_frozen, muted_until, created_at').order('created_at', { ascending:false }).limit(80);
+   const { data: users, error } = await sb.from('profiles').select('id, name, phone, profile_code, is_admin, is_banned, is_frozen, muted_until, created_at').order('created_at', { ascending:false }).limit(80);
   if(error){ box.innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
   if(!users || !users.length){ box.innerHTML = '<div class="empty">Пользователей нет</div>'; return; }
 
@@ -3420,7 +3420,7 @@ async function renderAdminUsers(){
         <div class="admin-user-head">
           <div>
             <b>${esc(u.name || 'Без имени')}</b> <span class="code-pill">${esc(code)}</span>
-            <div class="meta">${esc(u.email || '')} ${u.phone ? '· ' + esc(u.phone) : ''}</div>
+                        <div class="meta">${esc(u.id)} ${u.phone ? '· ' + esc(u.phone) : ''}</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             ${u.is_admin ? '<span class="badge open">Админ</span>' : ''}
