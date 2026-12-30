@@ -67,6 +67,14 @@ button{font-family:inherit;cursor:pointer}
 .btn-pill.pro-badge{background:#141414;border-color:#FFB800;color:#FFE58F}
 .btn-pill.pro-badge.active{background:#067647;border-color:#067647;color:#fff}
 
+.hdr-profile-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);
+  background:#fff;color:var(--text);font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;
+}
+.hdr-profile-btn:hover{border-color:var(--orange);color:var(--orange-deep)}
+.hdr-profile-btn svg{width:15px;height:15px;flex-shrink:0}
+
 /* HERO */
 .hero{padding:48px 0 34px;text-align:center;position:relative}
 .hero-kicker{font-family:'Inter',sans-serif;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted-2);text-transform:uppercase;margin-bottom:18px;padding:0 8px}
@@ -142,6 +150,7 @@ button{font-family:inherit;cursor:pointer}
 .job:hover{border-color:var(--line-2);transform:translateY(-2px)}
 .job.urgent{border-color:var(--orange)}
 .job.urgent::before{content:'СРОЧНО';position:absolute;top:-10px;right:16px;background:var(--orange);color:#111;font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
+.job.boosted{box-shadow:0 10px 30px rgba(255,106,0,.14);border-color:rgba(255,106,0,.55)}
 .job-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
 .job-cat{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--orange-deep)}
 .job-time{font-family:'Inter',sans-serif;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--muted-2)}
@@ -264,12 +273,37 @@ button{font-family:inherit;cursor:pointer}
 .bank-card{background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
 .bank-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .bank-iban{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800;color:var(--text);word-break:break-all}
-.plan-grid{display:grid;gap:8px}
-.plan-opt{width:100%;border:1px solid var(--line-2);background:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}
-.plan-opt.active{border-color:var(--orange);background:#fffaf5;box-shadow:0 0 0 3px rgba(255,106,0,.12)}
+
+/* КРУПНЫЕ ЦЕНЫ БЕЗ ПЕРЕНОСОВ */
+.plan-grid{display:grid;gap:10px}
+.plan-opt{
+  width:100%;border:1.5px solid var(--line-2);background:#fff;border-radius:16px;
+  padding:14px 16px;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;text-align:left;transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.plan-opt.active{border-color:var(--orange);background:#fffaf5;box-shadow:0 0 0 3px rgba(255,106,0,.14)}
+.plan-info{min-width:0;flex:1}
+.plan-title{font-size:15px;font-weight:800;color:var(--text);line-height:1.25}
+.plan-desc{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+.plan-price{flex-shrink:0;text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.plan-price-main{font-family:'Unbounded',sans-serif;font-size:19px;font-weight:800;color:var(--text);line-height:1.1;white-space:nowrap}
+.plan-price-sub{font-size:11px;font-weight:800;color:var(--orange-deep);background:rgba(255,106,0,.1);padding:2px 8px;border-radius:999px;white-space:nowrap}
+
 .status-card{background:#eaf8ee;border:1px solid #bfe8cd;border-radius:14px;padding:12px 14px;font-size:13px;color:#067647;display:grid;gap:6px}
-.circle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.circle-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .circle-row:first-child{border-top:none;padding-top:0}
+.circle-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.circle-actions .btn-pill{padding:6px 10px;font-size:11px}
+
+.myjob-card{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.myjob-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.myjob-actions{display:flex;flex-wrap:wrap;gap:6px}
+.myjob-actions .btn-pill{padding:6px 11px;font-size:11px}
+
+.admin-user-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}
+.admin-user-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.code-pill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line-2)}
+
 .receipt-preview{width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);display:none}
 .receipt-preview.show{display:block}
 .upload-box{border:1.5px dashed var(--line-2);border-radius:14px;padding:14px;text-align:center;background:var(--surface-2);cursor:pointer;transition:.2s}
@@ -298,8 +332,8 @@ button{font-family:inherit;cursor:pointer}
 .profile-tab-list{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:10px 0 14px;padding-bottom:4px;scrollbar-width:none}
 .profile-tab-list::-webkit-scrollbar{display:none}
 .sub-tab-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 14px}
-@media(min-width:520px){.sub-tab-grid{grid-template-columns:repeat(4,1fr)}}
-.sub-tab-grid .ptab{width:100%;text-align:center;padding:9px 8px}
+@media(min-width:520px){.sub-tab-grid{grid-template-columns:repeat(5,1fr)}}
+.sub-tab-grid .ptab{width:100%;text-align:center;padding:9px 6px;font-size:12px}
 .ptab{padding:8px 13px;border-radius:999px;border:1px solid var(--line-2);background:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;flex-shrink:0}
 .ptab.active{background:#111;color:#fff;border-color:#111}
 .ptab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--orange);color:#111;font-size:10px;font-weight:900;margin-left:5px}
@@ -454,9 +488,16 @@ button{font-family:inherit;cursor:pointer}
     </a>
     <div class="header-actions">
       <button class="btn-pill pro-badge" id="proBtn" type="button" onclick="openSubModal('pro')"><span id="proKicker">PRO</span> · <span id="proMain">4,50 BYN</span></button>
-      <button class="btn-pill" id="btnProfile" style="display:none">Профиль</button>
-      <button class="btn-pill" id="btnLogin">Войти</button>
-      <button class="btn-pill primary" onclick="openOrderModal()">Заявка</button>
+      <button class="btn-pill" id="btnAdminJump" type="button" style="display:none" onclick="scrollToAdmin()">Админ</button>
+      <button class="hdr-profile-btn" id="btnProfile" type="button" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21a8 8 0 0 0-16 0"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span id="btnProfileLabel">Профиль</span>
+      </button>
+      <button class="btn-pill" id="btnLogin" type="button">Войти</button>
+      <button class="btn-pill primary" type="button" onclick="openOrderModal()">Заявка</button>
     </div>
   </div>
 </header>
@@ -484,7 +525,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="filters reveal">
       <div class="filters-head">
         <h2>Фильтры</h2>
-        <button class="reset" onclick="resetFilters()">Сбросить</button>
+        <button class="reset" type="button" onclick="resetFilters()">Сбросить</button>
       </div>
       <div class="f-row">
         <div class="field">
@@ -597,7 +638,7 @@ button{font-family:inherit;cursor:pointer}
         <h2>Нужны люди на сегодня или в штат?</h2>
         <p>Разместите заявку — люди из Столбцов и района увидят её сразу и позвонят.</p>
       </div>
-      <button class="btn-pill" onclick="openOrderModal()">Разместить заявку</button>
+      <button class="btn-pill" type="button" onclick="openOrderModal()">Разместить заявку</button>
     </div>
 
     <div class="install-banner reveal" id="installBanner" style="display:none">
@@ -616,6 +657,7 @@ button{font-family:inherit;cursor:pointer}
         <button type="button" class="ptab active" id="adminTabPending">На проверке (0)</button>
         <button type="button" class="ptab" id="adminTabActive">Действующие (0)</button>
         <button type="button" class="ptab" id="adminTabPayments">Оплаты (0)</button>
+        <button type="button" class="ptab" id="adminTabUsers">Люди</button>
       </div>
       <div id="adminList"></div>
     </div>
@@ -650,6 +692,7 @@ button{font-family:inherit;cursor:pointer}
         <a href="#" onclick="openOrderModal();return false;">Разместить заявку</a>
         <a href="#" onclick="handleMasterClick();return false;">Ищу работу</a>
         <a href="#" onclick="openSubModal('pro');return false;">Подписка и люди</a>
+        <a href="#" onclick="openCabinetModal();return false;">Личный кабинет</a>
         <a href="#" onclick="openTerms();return false;">Условия</a>
       </div>
       <div>
@@ -665,21 +708,21 @@ button{font-family:inherit;cursor:pointer}
 </footer>
 
 <div class="floating">
-  <button class="float-btn primary" onclick="openOrderModal()" aria-label="Разместить заявку">
+  <button class="float-btn primary" type="button" onclick="openOrderModal()" aria-label="Разместить заявку">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
   </button>
-  <button class="float-btn" id="btnFloatNotif" onclick="openNotificationsTab()" aria-label="Уведомления">
+  <button class="float-btn" id="btnFloatNotif" type="button" onclick="openNotificationsTab()" aria-label="Уведомления">
     <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
     <span class="notif-dot" id="floatNotifDot">0</span>
   </button>
-  <button class="float-btn" onclick="handleMasterClick()" aria-label="К заявкам">
+  <button class="float-btn" type="button" onclick="handleMasterClick()" aria-label="К заявкам">
     <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
   </button>
 </div>
 
 <div class="bottom">
-  <button class="b-order" onclick="openOrderModal()">Нужны люди</button>
-  <button class="b-master" onclick="handleMasterClick()">Ищу работу</button>
+  <button class="b-order" type="button" onclick="openOrderModal()">Нужны люди</button>
+  <button class="b-master" type="button" onclick="handleMasterClick()">Ищу работу</button>
 </div>
 
 <!-- ОТДЕЛЬНОЕ ОКНО «ПОДПИСКА» -->
@@ -690,12 +733,13 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Клубные функции и лимиты</div>
         <div class="modal-title">Подписка</div>
       </div>
-      <button class="modal-x" onclick="closeModal('sub')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('sub')">×</button>
     </div>
 
     <div class="sub-tab-grid" id="subTabs">
       <button type="button" class="ptab active" data-subtab="pro">PRO</button>
       <button type="button" class="ptab" data-subtab="wallet">Баллы</button>
+      <button type="button" class="ptab" data-subtab="myjobs">Мои</button>
       <button type="button" class="ptab" data-subtab="circle">Свои люди</button>
       <button type="button" class="ptab" data-subtab="alerts">Авто-сигналы</button>
     </div>
@@ -716,12 +760,24 @@ button{font-family:inherit;cursor:pointer}
 
       <div class="plan-grid" id="proPlansList">
         <button type="button" class="plan-opt active" data-sku="pro_30d" data-days="30" data-pts="120" data-byn="12">
-          <div><b>PRO · 30 дней</b><div class="field-hint" style="margin-top:2px">Лимит до 15 заявок · «Свои люди» безлимит · авто-сигналы</div></div>
-          <div style="text-align:right"><b>12 BYN</b><div class="field-hint" style="margin-top:2px">или 120 Б</div></div>
+          <div class="plan-info">
+            <div class="plan-title">PRO · 30 дней</div>
+            <div class="plan-desc">Лимит до 15 заявок · «Свои люди» безлимит · авто-сигналы</div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-main">12 BYN</span>
+            <span class="plan-price-sub">или 120 Б</span>
+          </div>
         </button>
         <button type="button" class="plan-opt" data-sku="pro_7d" data-days="7" data-pts="45" data-byn="4.5">
-          <div><b>PRO · 7 дней</b><div class="field-hint" style="margin-top:2px">На одну неделю для бригады или мастера</div></div>
-          <div style="text-align:right"><b>4,50 BYN</b><div class="field-hint" style="margin-top:2px">или 45 Б</div></div>
+          <div class="plan-info">
+            <div class="plan-title">PRO · 7 дней</div>
+            <div class="plan-desc">На одну неделю для бригады или мастера</div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-main">4,50 BYN</span>
+            <span class="plan-price-sub">или 45 Б</span>
+          </div>
         </button>
       </div>
       <div style="display:grid;gap:8px;margin-top:14px">
@@ -744,7 +800,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="guide-card" style="margin-bottom:12px">
         <b>Как работают баллы (Б)?</b>
         <ul class="guide-list">
-          <li><b>Зачем нужны:</b> оплата или продление PRO (45 Б за 7 дней, 120 Б за 30 дней) и покупка постоянных слотов под заявки (25 Б за +1 слот).</li>
+          <li><b>Зачем нужны:</b> оплата или продление PRO (45 Б за 7 дней, 120 Б за 30 дней), поднятие объявлений и покупка слотов (25 Б за +1 слот).</li>
           <li><b>Как пополнить:</b> выберите пакет ниже, переведите по IBAN и прикрепите скрин чека.</li>
           <li><b>Когда начисляются:</b> сразу после проверки чека администратором в разделе «Оплаты».</li>
         </ul>
@@ -752,23 +808,99 @@ button{font-family:inherit;cursor:pointer}
 
       <div class="plan-grid" id="walletPackagesList">
         <button type="button" class="plan-opt" data-sku="topup_40" data-pts="40" data-byn="4">
-          <div><b>40 баллов</b><div class="field-hint" style="margin-top:2px">На +1 слот или часть PRO</div></div>
-          <b>4,00 BYN</b>
+          <div class="plan-info">
+            <div class="plan-title">40 баллов</div>
+            <div class="plan-desc">На +1 слот, поднятие или часть PRO</div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-main">4,00 BYN</span>
+            <span class="plan-price-sub">0,10 BYN / Б</span>
+          </div>
         </button>
         <button type="button" class="plan-opt active" data-sku="topup_100" data-pts="100" data-byn="9.5">
-          <div><b>100 баллов</b><div class="field-hint" style="margin-top:2px">Популярный пакет</div></div>
-          <b>9,50 BYN</b>
+          <div class="plan-info">
+            <div class="plan-title">100 баллов</div>
+            <div class="plan-desc">Популярный пакет</div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-main">9,50 BYN</span>
+            <span class="plan-price-sub">выгоднее на 5%</span>
+          </div>
         </button>
         <button type="button" class="plan-opt" data-sku="topup_250" data-pts="250" data-byn="22">
-          <div><b>250 баллов</b><div class="field-hint" style="margin-top:2px">Максимальный пакет</div></div>
-          <b>22,00 BYN</b>
+          <div class="plan-info">
+            <div class="plan-title">250 баллов</div>
+            <div class="plan-desc">Максимальный пакет</div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-main">22,00 BYN</span>
+            <span class="plan-price-sub">выгоднее на 12%</span>
+          </div>
         </button>
       </div>
       <button type="button" class="btn-pill primary" style="width:100%;padding:13px;font-size:13px;margin-top:14px" onclick="createBankOrder(selectedTopupPlan.sku)">Пополнить по IBAN</button>
     </div>
 
+    <div id="sub-pane-myjobs" style="display:none"></div>
     <div id="sub-pane-circle" style="display:none"></div>
     <div id="sub-pane-alerts" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ЛИЧНЫЙ КАБИНЕТ -->
+<div class="modal-bg" id="modalCabinet" style="z-index:128">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Личный кабинет</div>
+        <div class="modal-title" id="cabTitle">Профиль</div>
+      </div>
+      <button class="modal-x" type="button" onclick="closeModal('cabinet')">×</button>
+    </div>
+    <div id="cabBody"></div>
+  </div>
+</div>
+
+<!-- РЕДАКТИРОВАНИЕ ЗАЯВКИ -->
+<div class="modal-bg" id="modalEditJob" style="z-index:136">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">Мои объявления</div>
+        <div class="modal-title" style="font-size:18px">Редактировать заявку</div>
+      </div>
+      <button class="modal-x" type="button" onclick="closeModal('editJob')">×</button>
+    </div>
+    <form id="editJobForm">
+      <input type="hidden" id="editJobId">
+      <div class="field">
+        <label>Заголовок</label>
+        <input type="text" id="editJobTitle" required>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Город / посёлок</label>
+          <input type="text" id="editJobDistrict" required>
+        </div>
+        <div class="field">
+          <label>Когда</label>
+          <input type="text" id="editJobWhen" required>
+        </div>
+      </div>
+      <div class="field">
+        <label>Оплата (BYN)</label>
+        <input type="number" id="editJobPrice" min="0" max="99999" placeholder="Пусто = договорная">
+      </div>
+      <div class="field">
+        <label>Описание</label>
+        <textarea id="editJobDesc"></textarea>
+      </div>
+      <div id="editJobMsg"></div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-pill" style="flex:1;padding:12px" onclick="closeModal('editJob')">Отмена</button>
+        <button type="submit" class="btn-pill primary" style="flex:1;padding:12px">Сохранить</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -780,7 +912,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Перевод и проверка админом</div>
         <div class="modal-title" style="font-size:18px">Оплата по IBAN</div>
       </div>
-      <button class="modal-x" onclick="closeModal('manualPay')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('manualPay')">×</button>
     </div>
     <form id="manualPayForm" style="display:flex;flex-direction:column;gap:12px">
       <div class="tg-box">
@@ -806,7 +938,7 @@ button{font-family:inherit;cursor:pointer}
 
       <div class="teen-banner" style="background:var(--surface-2);border-color:var(--line)">
         <b>Как оплатить (шаги):</b>
-        <span>1. Откройте <b>Сбер Банк Онлайн</b> или <b>M-Belarusbank</b> (перевод по реквизитам / IBAN; если нужен ЕРИП — укажите код из шага 3).</span>
+        <span>1. Откройте <b>Сбер Банк Онлайн</b> или <b>M-Belarusbank</b> (перевод по реквизитам / IBAN).</span>
         <span>2. Переведите точную сумму заказа и сделайте скриншот чека.</span>
         <span>3. Прикрепите скрин чека ниже — заказ перейдёт в статус <b>«Ждёт проверки»</b>. Платные функции откроются сразу после подтверждения админом.</span>
       </div>
@@ -843,7 +975,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Для заказчика / работодателя</div>
         <div class="modal-title">Разместить заявку</div>
       </div>
-      <button class="modal-x" onclick="closeModal('order')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('order')">×</button>
     </div>
     <form id="orderForm">
       <div class="field">
@@ -1004,15 +1136,15 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Быстрый вход</div>
         <div class="modal-title">Войти в аккаунт</div>
       </div>
-      <button class="modal-x" onclick="closeModal('auth')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('auth')">×</button>
     </div>
 
-    <button class="oauth-btn" onclick="loginWithTelegram()">
+    <button class="oauth-btn" type="button" onclick="loginWithTelegram()">
       <svg viewBox="0 0 24 24" fill="#229ED9"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
       Войти через Телеграм
     </button>
 
-    <button class="oauth-btn" onclick="loginWithGoogle()">
+    <button class="oauth-btn" type="button" onclick="loginWithGoogle()">
       <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
       Войти через Google
     </button>
@@ -1067,7 +1199,7 @@ button{font-family:inherit;cursor:pointer}
           <span id="profileJuniorBadge"></span>
         </div>
       </div>
-      <button class="modal-x" onclick="closeModal('profile')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('profile')">×</button>
     </div>
 
     <div class="teen-banner" id="profileTeenBanner" style="display:none;margin-bottom:10px">
@@ -1221,7 +1353,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Документы</div>
         <div class="modal-title">Условия использования</div>
       </div>
-      <button class="modal-x" onclick="closeModal('terms')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('terms')">×</button>
     </div>
     <div style="font-size:13px;color:var(--muted);line-height:1.65;display:flex;flex-direction:column;gap:10px">
       <p><b>1. Общие положения.</b> Сайт «Столбцы Работа» является информационной площадкой для размещения и поиска разовых заявок, подработок и постоянной работы.</p>
@@ -1230,7 +1362,7 @@ button{font-family:inherit;cursor:pointer}
       <p><b>4. Модерация.</b> Сайт вправе отклонять, скрывать или удалять заявки, нарушающие законодательство или правила площадки.</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
-      <button class="btn-pill primary" onclick="closeModal('terms')">Понятно</button>
+      <button class="btn-pill primary" type="button" onclick="closeModal('terms')">Понятно</button>
     </div>
   </div>
 </div>
@@ -1267,7 +1399,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Модерация</div>
         <div class="modal-title" style="font-size:19px">Пожаловаться на заявку</div>
       </div>
-      <button class="modal-x" onclick="closeModal('report')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('report')">×</button>
     </div>
     <form id="reportForm" style="display:flex;flex-direction:column;gap:12px">
       <div class="field">
@@ -1302,7 +1434,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Отклик на заявку</div>
         <div class="modal-title" id="respJobTitle" style="font-size:18px">Откликнуться</div>
       </div>
-      <button class="modal-x" onclick="closeModal('respond')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('respond')">×</button>
     </div>
     <form id="respondForm" style="display:flex;flex-direction:column;gap:12px">
       <div class="field">
@@ -1331,14 +1463,14 @@ button{font-family:inherit;cursor:pointer}
         <div class="modal-kicker">Установка PWA</div>
         <div class="modal-title" style="font-size:18px">На экран «Домой»</div>
       </div>
-      <button class="modal-x" onclick="closeModal('install')">×</button>
+      <button class="modal-x" type="button" onclick="closeModal('install')">×</button>
     </div>
     <div style="font-size:13px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:8px">
       <p><b>На iPhone (Safari):</b> «Поделиться» → «На экран „Домой“» → «Добавить».</p>
       <p><b>На Android (Chrome):</b> меню (⋮) → «Установить приложение».</p>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
-      <button class="btn-pill primary" onclick="closeModal('install')">Понятно</button>
+      <button class="btn-pill primary" type="button" onclick="closeModal('install')">Понятно</button>
     </div>
   </div>
 </div>
@@ -1350,6 +1482,7 @@ const SUPABASE_URL = 'https://adnsbncugzcovhimwdxw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_wQlmZ5paBH0ks7k53W1IPw_swiDfeUX';
 const TG_BOT_USERNAME = 'stolbtsyworkbot';
 const RECEIPTS_BUCKET = 'payment-proofs';
+const BOOST_COST = 15;
 
 const { createClient } = window.supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -1432,7 +1565,8 @@ function closeModal(type){
     order:'modalOrder', auth:'modalAuth', profile:'modalProfile',
     terms:'modalTerms', logout:'modalLogout', deleteJob:'modalDeleteJob',
     report:'modalReport', respond:'modalRespond', install:'modalInstall',
-    sub:'modalSub', manualPay:'modalManualPay'
+    sub:'modalSub', manualPay:'modalManualPay', cabinet:'modalCabinet',
+    editJob:'modalEditJob'
   };
   $(map[type])?.classList.remove('open');
 }
@@ -1440,6 +1574,147 @@ document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click'
   if(e.target === bg) bg.classList.remove('open');
 }));
 function openTerms(){ $('modalTerms').classList.add('open'); }
+function scrollToAdmin(){ $('adminSection')?.scrollIntoView({ behavior:'smooth', block:'start' }); }
+
+/* ЛИЧНЫЙ КАБИНЕТ */
+window.openCabinetModal = async function(){
+  if(!currentUser){ openAuth(); return; }
+  $('modalCabinet').classList.add('open');
+  await renderCabinet();
+};
+
+async function renderCabinet(){
+  const body = $('cabBody');
+  const code = currentProfile?.profile_code || 'ID-0000';
+  const pro = isProActive();
+  const muted = currentProfile?.muted_until && new Date(currentProfile.muted_until) > new Date();
+
+  $('cabTitle').textContent = currentProfile?.name || 'Профиль';
+
+  body.innerHTML = `
+    <div class="tg-box" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:13px;font-weight:800">Код профиля: <span class="code-pill">${esc(code)}</span></div>
+          <div class="meta">Баллов: <b>${walletBalance} Б</b> · Статус: <b>${pro ? 'PRO активен' : 'Базовый'}</b>${muted ? ' · <span style="color:#b45309">Временный мут</span>' : ''}</div>
+        </div>
+        <button type="button" class="btn-pill" onclick="copyText('${esc(code)}','Код профиля скопирован')">Копировать код</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button type="button" class="btn-pill primary" onclick="closeModal('cabinet');openSubModal('pro')">${pro ? 'Управление подпиской' : 'Купить PRO'}</button>
+        ${pro ? `<button type="button" class="btn-pill danger" onclick="cancelMySubscription()">Отменить подписку</button>` : ''}
+        <button type="button" class="btn-pill" onclick="closeModal('cabinet');openProfile()">Настройки профиля</button>
+        <button type="button" class="btn-pill" onclick="closeModal('cabinet');openOrderModal()">+ Новая заявка</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h4 style="margin:0">Мои объявления</h4>
+      <span class="meta">Поднятие: ${BOOST_COST} Б / 24ч</span>
+    </div>
+    <div id="cabMyJobsList"><div class="meta">Загрузка...</div></div>
+  `;
+
+  await loadCabinetMyJobs();
+}
+
+async function loadCabinetMyJobs(){
+  const box = $('cabMyJobsList');
+  if(!box || !currentUser) return;
+  const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false });
+  const list = data || [];
+  if(!list.length){
+    box.innerHTML = '<div class="meta">У вас пока нет объявлений.</div>';
+    return;
+  }
+  box.innerHTML = list.map(j => {
+    const isBoosted = j.boosted_until && new Date(j.boosted_until) > new Date();
+    return `
+      <div class="myjob-card">
+        <div class="myjob-top">
+          <div>
+            <b>${esc(j.title)}</b>
+            <div class="meta">${esc(j.category || '')} · ${esc(j.district || '')} ${isBoosted ? '· <b>В топе 24ч</b>' : ''}</div>
+          </div>
+          <span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span>
+        </div>
+        <div class="myjob-actions">
+          <button type="button" class="btn-pill primary" onclick="boostJob('${j.id}')">Поднять (${BOOST_COST} Б)</button>
+          ${j.status === 'open'
+            ? `<button type="button" class="btn-pill" onclick="subToggleJobStatus('${j.id}','done')">Снять с публикации</button>`
+            : `<button type="button" class="btn-pill success" onclick="subToggleJobStatus('${j.id}','open')">Вернуть в ленту</button>`}
+          <button type="button" class="btn-pill" onclick="openEditJobModal('${j.id}')">Редактировать</button>
+          <button type="button" class="btn-pill danger" onclick="askDeleteJob('${j.id}','${esc(j.title).replace(/'/g,'')}')">Удалить</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.boostJob = async function(jobId){
+  const { error } = await sb.rpc('boost_job_with_points', { p_job_id: jobId, p_cost: BOOST_COST });
+  if(error){ showToast(error.message); return; }
+  showToast('Объявление поднято в ленте на 24 часа');
+  await loadBillingData();
+  await loadJobs();
+  if($('modalCabinet').classList.contains('open')) await renderCabinet();
+  if($('modalSub').classList.contains('open') && $('sub-pane-myjobs').style.display === 'block') await renderSubMyJobsPane();
+};
+
+window.cancelMySubscription = async function(){
+  if(!confirm('Отменить активную подписку PRO?')) return;
+  const { error } = await sb.rpc('cancel_my_pro');
+  if(error){ showToast(error.message); return; }
+  showToast('Подписка отключена');
+  await loadBillingData();
+  if($('modalCabinet').classList.contains('open')) await renderCabinet();
+  if($('modalSub').classList.contains('open')) renderProPane();
+};
+
+window.openEditJobModal = async function(jobId){
+  const { data: j, error } = await sb.from('jobs').select('*').eq('id', jobId).single();
+  if(error || !j){ showToast('Не удалось загрузить заявку'); return; }
+  const meta = parseJobMeta(j.description || '');
+  $('editJobId').value = j.id;
+  $('editJobTitle').value = j.title || '';
+  $('editJobDistrict').value = j.district || '';
+  $('editJobWhen').value = j.when_text || '';
+  $('editJobPrice').value = j.price ?? '';
+  $('editJobDesc').value = meta.cleanDesc || '';
+  $('editJobMsg').innerHTML = '';
+  $('modalEditJob').classList.add('open');
+};
+
+$('editJobForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const id = $('editJobId').value;
+  if(!id) return;
+  const { data: oldJob } = await sb.from('jobs').select('description').eq('id', id).single();
+  const oldDesc = oldJob?.description || '';
+  const prefixes = [];
+  const payM = oldDesc.match(/^\[pay:[^\]]+\]/);
+  const kindM = oldDesc.match(/\[kind:(gig|permanent)\]/);
+  const contactM = oldDesc.match(/^Контакт:\s*(.+)$/m);
+  if(payM) prefixes.push(payM[0]);
+  if(kindM) prefixes.push(kindM[0]);
+  if(contactM) prefixes.push(contactM[0]);
+  const newBody = $('editJobDesc').value.trim();
+  if(newBody) prefixes.push(newBody);
+
+  const priceVal = $('editJobPrice').value === '' ? null : Number($('editJobPrice').value);
+  const { error } = await sb.from('jobs').update({
+    title: $('editJobTitle').value.trim(),
+    district: $('editJobDistrict').value.trim(),
+    when_text: $('editJobWhen').value.trim(),
+    price: priceVal,
+    description: prefixes.join('\n')
+  }).eq('id', id);
+  if(error){ showMsg($('editJobMsg'), error.message); return; }
+  closeModal('editJob');
+  showToast('Заявка обновлена');
+  await loadJobs();
+  if($('modalCabinet').classList.contains('open')) await loadCabinetMyJobs();
+  if($('modalSub').classList.contains('open') && $('sub-pane-myjobs').style.display === 'block') await renderSubMyJobsPane();
+});
 
 /* ОКНО «ПОДПИСКА» */
 function renderSubPaymentBanner(){
@@ -1462,13 +1737,14 @@ function renderSubPaymentBanner(){
 
 function switchSubTab(tabName){
   document.querySelectorAll('#subTabs .ptab').forEach(b => b.classList.toggle('active', b.dataset.subtab === tabName));
-  ['pro','wallet','circle','alerts'].forEach(k => {
+  ['pro','wallet','myjobs','circle','alerts'].forEach(k => {
     const pane = $('sub-pane-' + k);
     if(pane) pane.style.display = (k === tabName) ? 'block' : 'none';
   });
   renderSubPaymentBanner();
   if(tabName === 'pro') renderProPane();
   if(tabName === 'wallet') renderWalletPane();
+  if(tabName === 'myjobs') renderSubMyJobsPane();
   if(tabName === 'circle') renderCirclePane();
   if(tabName === 'alerts') renderAlertsPane();
 }
@@ -1501,6 +1777,71 @@ function renderWalletPane(){
   $('walletSlotsText').textContent = `0/${activeSlotsLimit()}`;
 }
 
+async function renderSubMyJobsPane(){
+  const pane = $('sub-pane-myjobs');
+  if(!currentUser){ pane.innerHTML = '<div class="meta">Войдите, чтобы управлять объявлениями.</div>'; return; }
+  pane.innerHTML = '<div class="meta">Загрузка...</div>';
+  const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false });
+  const list = data || [];
+  if(!list.length){
+    pane.innerHTML = `<div class="list-item" style="text-align:center"><h4>Пока нет объявлений</h4><button type="button" class="btn-pill primary" style="margin-top:10px" onclick="closeModal('sub');openOrderModal()">Разместить заявку</button></div>`;
+    return;
+  }
+  pane.innerHTML = list.map(j => {
+    const meta = parseJobMeta(j.description || '');
+    return `
+      <div class="myjob-card">
+        <div class="myjob-top">
+          <div>
+            <b>${esc(j.title)}</b>
+            <div class="meta">${esc(j.category || '')} · ${esc(j.district || '')} · ${esc(formatJobPayPlain(j, meta))}</div>
+          </div>
+          <span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span>
+        </div>
+        <div class="myjob-actions">
+          <button type="button" class="btn-pill primary" onclick="boostJob('${j.id}')">Поднять (${BOOST_COST} Б)</button>
+          ${j.status === 'open'
+            ? `<button type="button" class="btn-pill" onclick="subToggleJobStatus('${j.id}','done')">Снять с публикации</button>`
+            : `<button type="button" class="btn-pill success" onclick="subToggleJobStatus('${j.id}','open')">Вернуть в ленту</button>`}
+          <button type="button" class="btn-pill" onclick="openEditJobModal('${j.id}')">Редактировать</button>
+          <button type="button" class="btn-pill danger" onclick="askDeleteJob('${j.id}','${esc(j.title).replace(/'/g,'')}')">Удалить</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.subToggleJobStatus = async function(jobId, nextStatus){
+  const { error } = await sb.from('jobs').update({ status: nextStatus }).eq('id', jobId);
+  if(error){ showToast(error.message); return; }
+  showToast(nextStatus === 'done' ? 'Снято с публикации' : 'Заявка снова в ленте');
+  await loadJobs();
+  await renderAdmin();
+  if($('modalCabinet').classList.contains('open')) await loadCabinetMyJobs();
+  if($('modalSub').classList.contains('open') && $('sub-pane-myjobs').style.display === 'block') await renderSubMyJobsPane();
+};
+
+window.downloadVCard = function(name, phone, note){
+  const cleanPhone = (phone || '').replace(/[^\d+]/g, '');
+  const vcf = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `FN:${(name || 'Контакт').replace(/\n/g, ' ')}`,
+    cleanPhone ? `TEL;TYPE=CELL:${cleanPhone}` : '',
+    note ? `NOTE:${note.replace(/\n/g, ' ')}` : '',
+    'END:VCARD'
+  ].filter(Boolean).join('\r\n');
+  const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${(name || 'contact').replace(/[^\wа-яА-ЯёЁ-]+/g, '_')}.vcf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('Файл контакта создан — откройте для сохранения в телефон');
+};
+
 function renderCirclePane(){
   const pro = isProActive();
   const limitReached = !pro && circleContacts.length >= 2;
@@ -1529,13 +1870,24 @@ function renderCirclePane(){
       <div style="margin-top:12px">
         ${circleContacts.length ? circleContacts.map(c => {
           const parsed = parseCircleNote(c.note || '');
-          const telDigits = (parsed.contact || '').replace(/\D/g, '');
+          const rawContact = parsed.contact || '';
+          const telDigits = rawContact.replace(/\D/g, '');
+          const isTg = rawContact.startsWith('@');
+          const safeName = esc(c.name).replace(/'/g, '');
+          const safeContact = esc(rawContact).replace(/'/g, '');
+          const safeNote = esc(parsed.note || '').replace(/'/g, '');
           return `
           <div class="circle-row">
-            <div>
+            <div style="min-width:0;flex:1">
               <b>${esc(c.name)}</b>
-              <div class="meta">${esc(parsed.note || '')}</div>
-              ${parsed.contact ? `<div class="inc-contacts" style="margin-top:4px">${telDigits.length >= 7 ? `<a class="contact-chip" href="tel:+${esc(telDigits)}">${esc(parsed.contact)}</a>` : `<span class="contact-chip">${esc(parsed.contact)}</span>`}</div>` : ''}
+              ${parsed.note ? `<div class="meta">${esc(parsed.note)}</div>` : ''}
+              ${rawContact ? `<div class="meta" style="color:var(--text);font-weight:700">${esc(rawContact)}</div>` : ''}
+              <div class="circle-actions">
+                ${telDigits.length >= 7 ? `<a class="btn-pill success" href="tel:+${esc(telDigits)}">Позвонить</a>` : ''}
+                ${isTg ? `<a class="btn-pill" href="https://t.me/${esc(rawContact.slice(1))}" target="_blank" rel="noopener">Telegram</a>` : ''}
+                ${telDigits.length >= 7 ? `<button type="button" class="btn-pill" onclick="downloadVCard('${safeName}','+${esc(telDigits)}','${safeNote}')">В контакты телефона</button>` : ''}
+                ${rawContact ? `<button type="button" class="btn-pill" onclick="copyText('${safeContact}','Контакт скопирован')">Копировать</button>` : ''}
+              </div>
             </div>
             <button type="button" class="btn-pill danger" onclick="deleteCircleContact('${c.id}')">Удалить</button>
           </div>`;
@@ -2202,7 +2554,7 @@ $('authForm').addEventListener('submit', async e => {
   finally{ $('authSubmit').disabled = false; }
 });
 
-$('btnProfile').onclick = () => openProfile();
+$('btnProfile').onclick = () => openCabinetModal();
 $('profileTabs').addEventListener('click', e => { const tab = e.target.closest('.ptab'); if(!tab) return; switchProfileTab(tab.dataset.tab); });
 
 function switchProfileTab(name){
@@ -2331,15 +2683,19 @@ function renderNotificationsPane(){
   if(!notificationsCache.length){ el.innerHTML = head + '<p style="color:var(--muted)">Уведомлений пока нет</p>'; return; }
   el.innerHTML = head + notificationsCache.map(n => {
     const dt = n.created_at ? new Date(n.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
-    return `<div class="notif-card ${n.is_read ? '' : 'unread'}" onclick="markNotificationRead('${n.id}')"><div class="notif-card-top"><div class="notif-card-title">${esc(n.title || 'Уведомление')}</div><span class="notif-card-time">${esc(dt)}</span></div>${n.body ? `<div class="notif-card-body">${esc(n.body)}</div>` : ''}</div>`;
+    return `<div class="notif-card ${n.is_read ? '' : 'unread'}" onclick="handleNotifClick('${n.id}','${esc(n.target_tab || '')}')"><div class="notif-card-top"><div class="notif-card-title">${esc(n.title || 'Уведомление')}</div><span class="notif-card-time">${esc(dt)}</span></div>${n.body ? `<div class="notif-card-body">${esc(n.body)}</div>` : ''}</div>`;
   }).join('');
 }
+window.handleNotifClick = async function(id, targetTab){
+  await markNotificationRead(id);
+  if(targetTab === 'jobs'){ closeModal('profile'); $('jobsList')?.scrollIntoView({ behavior:'smooth' }); }
+};
 window.markNotificationRead = async function(id){ await sb.from('notifications').update({ is_read:true }).eq('id', id); notificationsCache = notificationsCache.map(n => n.id === id ? { ...n, is_read:true } : n); updateNotifCounter(); renderNotificationsPane(); };
 window.markAllNotificationsRead = async function(){ if(!currentUser) return; await sb.from('notifications').update({ is_read:true }).eq('user_id', currentUser.id).eq('is_read', false); notificationsCache = notificationsCache.map(n => ({ ...n, is_read:true })); updateNotifCounter(); renderNotificationsPane(); };
 
 $('btnLogoutAsk').onclick = () => $('modalLogout').classList.add('open');
 $('btnLogoutCancel').onclick = () => closeModal('logout');
-$('btnLogoutConfirm').onclick = async () => { await sb.auth.signOut(); closeModal('logout'); closeModal('profile'); showToast('Вы вышли из аккаунта'); await refreshUser(); };
+$('btnLogoutConfirm').onclick = async () => { await sb.auth.signOut(); closeModal('logout'); closeModal('profile'); closeModal('cabinet'); showToast('Вы вышли из аккаунта'); await refreshUser(); };
 
 window.askDeleteJob = function(jobId, title){ pendingDeleteJobId = jobId; $('deleteJobText').textContent = `Заявка «${title || 'без названия'}» будет удалена навсегда.`; $('modalDeleteJob').classList.add('open'); };
 $('btnDeleteJobCancel').onclick = () => { pendingDeleteJobId = null; closeModal('deleteJob'); };
@@ -2350,6 +2706,8 @@ $('btnDeleteJobConfirm').onclick = async () => {
   showToast('Заявка удалена'); await loadJobs(); await renderAdmin();
   if($('pane-jobs').style.display === 'block') await renderMyJobs();
   if($('pane-incoming').style.display === 'block') await renderIncoming();
+  if($('modalCabinet').classList.contains('open')) await loadCabinetMyJobs();
+  if($('modalSub').classList.contains('open') && $('sub-pane-myjobs').style.display === 'block') await renderSubMyJobsPane();
 };
 
 window.openReportModal = function(jobId){ if(!currentUser){ openAuth(); showToast('Войдите, чтобы отправить жалобу'); return; } pendingReportJobId = jobId; $('rReason').value = 'Спам или реклама'; $('rComment').value = ''; $('reportMsg').innerHTML = ''; $('modalReport').classList.add('open'); };
@@ -2387,8 +2745,16 @@ async function refreshUser(){
 }
 
 function updateHeader(){
-  if(currentUser){ $('btnLogin').style.display = 'none'; $('btnProfile').style.display = 'inline-block'; $('btnProfile').textContent = currentProfile?.is_admin ? 'Админ' : (currentProfile?.name || 'Профиль'); }
-  else { $('btnLogin').style.display = 'inline-block'; $('btnProfile').style.display = 'none'; }
+  if(currentUser){
+    $('btnLogin').style.display = 'none';
+    $('btnProfile').style.display = 'inline-flex';
+    $('btnProfileLabel').textContent = currentProfile?.name || 'Кабинет';
+    $('btnAdminJump').style.display = currentProfile?.is_admin ? 'inline-block' : 'none';
+  } else {
+    $('btnLogin').style.display = 'inline-block';
+    $('btnProfile').style.display = 'none';
+    $('btnAdminJump').style.display = 'none';
+  }
 }
 function updateMinePill(){ $('pillMine').style.display = currentProfile?.age ? 'inline-block' : 'none'; }
 async function updateIncomingCounter(){
@@ -2401,6 +2767,9 @@ async function updateIncomingCounter(){
 
 function openOrderModal(){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы разместить заявку'); return; }
+  if(currentProfile?.is_banned){ showToast('Аккаунт заблокирован'); return; }
+  if(currentProfile?.is_frozen){ showToast('Аккаунт заморожен'); return; }
+  if(currentProfile?.muted_until && new Date(currentProfile.muted_until) > new Date()){ showToast('Временный мут: публикация ограничена'); return; }
   $('orderMsg').innerHTML = ''; $('oTeenHint').style.display = 'none';
   $('oDistrictCustom').style.display = $('oDistrict').value === '__custom' ? 'block' : 'none';
   if(!$('oPhoneDigits').value){ const pDigits = (currentProfile?.phone || '').replace(/\D/g, ''); if(pDigits.startsWith('375')) $('oPhoneDigits').value = pDigits.slice(3, 12); }
@@ -2473,7 +2842,15 @@ async function loadJobs(){
   const { data, error } = await sb.from('jobs').select('*, profiles(name, phone)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false });
   if(error){ console.error(error); return; }
   const now = new Date();
-  currentJobs = (data || []).filter(j => !j.expires_at || new Date(j.expires_at) > now);
+  const list = (data || []).filter(j => !j.expires_at || new Date(j.expires_at) > now);
+  list.sort((a, b) => {
+    const aBoost = a.boosted_until && new Date(a.boosted_until) > now ? 1 : 0;
+    const bBoost = b.boosted_until && new Date(b.boosted_until) > now ? 1 : 0;
+    if(aBoost !== bBoost) return bBoost - aBoost;
+    if(Boolean(a.is_urgent) !== Boolean(b.is_urgent)) return b.is_urgent ? 1 : -1;
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+  currentJobs = list;
   renderJobs();
   if($('modalSub').classList.contains('open') && $('sub-pane-alerts').style.display === 'block') updateAlertTestPreview();
 }
@@ -2516,8 +2893,9 @@ function renderJobs(){
       const age = ageLabel(j), left = timeLeft(j), meta = parseJobMeta(j.description || '');
       const kindLabel = meta.kind === 'permanent' ? 'Постоянная работа' : 'Подработка';
       const workersBadge = meta.workers > 1 ? `${meta.workers === 4 ? '4+' : meta.workers} чел. · ${meta.split === 'per_person' ? 'на каждого' : 'на всех'}` : null;
+      const isBoosted = j.boosted_until && new Date(j.boosted_until) > new Date();
       return `
-      <article class="job reveal in ${j.is_urgent ? 'urgent' : ''}" style="transition-delay:${Math.min(idx * 45, 220)}ms">
+      <article class="job reveal in ${j.is_urgent ? 'urgent' : ''} ${isBoosted ? 'boosted' : ''}" style="transition-delay:${Math.min(idx * 45, 220)}ms">
         <div class="job-top">
           <span class="job-cat">${esc(j.category || '')}</span>
           <div style="display:flex;align-items:center;gap:8px">
@@ -2530,6 +2908,7 @@ function renderJobs(){
         <div class="job-contact-box" id="contact-box-${j.id}"></div>
         <div class="job-meta">
           <span>${kindLabel}</span><span>${esc(j.district || '')}</span>
+          ${isBoosted ? `<span class="age">В топе 24ч</span>` : ''}
           ${workersBadge ? `<span>${workersBadge}</span>` : ''}
           ${age ? `<span class="age">${age}</span>` : ''}
           ${left ? `<span>${left}</span>` : ''}
@@ -2575,7 +2954,6 @@ function resetFilters(){
   document.querySelector('#fPills .pill[data-when="all"]').classList.add('active'); renderJobs();
 }
 
-/* Контакты открываются сразу для любого авторизованного пользователя без ожидания «Принять» */
 window.revealContactAndRespond = async function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы увидеть контакт'); return; }
   const job = currentJobs.find(j => String(j.id) === String(jobId));
@@ -2640,7 +3018,6 @@ async function renderMyResponses(){
   el.innerHTML = data.map(r => `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4>${esc(r.jobs?.title || 'Заявка')}</h4><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div><div class="inc-msg">${esc(r.message || '')}</div></div>`).join('');
 }
 
-/* Во «Входящих» контакты откликнувшихся открыты сразу */
 async function renderIncoming(){
   if(!currentUser) return;
   const { data: myJobs } = await sb.from('jobs').select('id, title, category, district').eq('user_id', currentUser.id).order('created_at', { ascending:false });
@@ -2671,6 +3048,86 @@ window.decideResponse = async function(id, status){
 $('adminTabPending').onclick = () => { adminTab = 'pending'; renderAdmin(); };
 $('adminTabActive').onclick = () => { adminTab = 'active'; renderAdmin(); };
 $('adminTabPayments')?.addEventListener('click', () => { adminTab = 'payments'; renderAdmin(); });
+$('adminTabUsers')?.addEventListener('click', () => { adminTab = 'users'; renderAdmin(); });
+
+async function renderAdminUsers(query = ''){
+  const q = (query || '').trim().toLowerCase();
+  const [{ data: profiles }, { data: ents }] = await Promise.all([
+    sb.from('profiles').select('id,name,phone,profile_code,is_admin,is_banned,is_frozen,muted_until,telegram_chat_id').order('created_at', { ascending:false }).limit(300),
+    sb.from('user_entitlements').select('user_id,pro_until')
+  ]);
+  const proMap = new Map((ents || []).map(e => [e.user_id, e.pro_until]));
+  const filtered = (profiles || []).filter(p => !q
+    || (p.profile_code || '').toLowerCase().includes(q)
+    || (p.name || '').toLowerCase().includes(q)
+    || (p.phone || '').toLowerCase().includes(q)
+  ).slice(0, 25);
+
+  $('adminList').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="adminUserSearch" placeholder="Поиск по коду (ID-4829), имени или телефону..." value="${esc(query)}"
+        oninput="renderAdminUsers(this.value)" style="flex:1;min-width:200px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:#fff">
+      <button type="button" class="btn-pill danger" onclick="revokeAllProConfirm()">Отключить PRO у всех</button>
+    </div>
+    ${filtered.map(p => {
+      const proUntil = proMap.get(p.id);
+      const hasPro = proUntil && new Date(proUntil) > new Date();
+      const muted = p.muted_until && new Date(p.muted_until) > new Date();
+      return `
+        <div class="admin-user-row">
+          <div class="admin-user-head">
+            <div>
+              <span class="code-pill">${esc(p.profile_code || '—')}</span>
+              <b>${esc(p.name || 'Без имени')}</b>
+              ${hasPro ? '<span class="badge open">PRO</span>' : ''}
+              ${muted ? '<span class="badge pending">МУТ</span>' : ''}
+              ${p.is_banned ? '<span class="badge rejected">БАН</span>' : ''}
+              ${p.is_frozen ? '<span class="badge pending">ЗАМОРОЖЕН</span>' : ''}
+            </div>
+            <span class="meta">${p.telegram_chat_id ? 'TG привязан' : 'TG нет'}</span>
+          </div>
+          <div class="myjob-actions">
+            ${hasPro ? `<button type="button" class="btn-pill" onclick="adminRevokeUserPro('${p.id}')">Снять PRO</button>` : ''}
+            <button type="button" class="btn-pill" onclick="adminMuteUser('${p.id}', 24)">Мут 24ч</button>
+            <button type="button" class="btn-pill" onclick="adminToggleUserFlag('${p.id}','is_frozen',${!p.is_frozen})">${p.is_frozen ? 'Разморозить' : 'Заморозить'}</button>
+            <button type="button" class="btn-pill danger" onclick="adminToggleUserFlag('${p.id}','is_banned',${!p.is_banned})">${p.is_banned ? 'Разбанить' : 'Забанить'}</button>
+          </div>
+        </div>`;
+    }).join('') || '<div class="empty">Пользователи не найдены</div>'}
+  `;
+}
+
+window.revokeAllProConfirm = async function(){
+  if(!confirm('Точно отключить PRO у ВСЕХ пользователей?')) return;
+  const nowIso = new Date().toISOString();
+  const { error } = await sb.from('user_entitlements').update({ pro_until: nowIso }).gt('pro_until', nowIso);
+  if(error){ showToast(error.message); return; }
+  showToast('PRO отключён у всех');
+  await loadBillingData();
+  await renderAdminUsers($('adminUserSearch')?.value || '');
+};
+
+window.adminRevokeUserPro = async function(userId){
+  const { error } = await sb.from('user_entitlements').update({ pro_until: new Date().toISOString() }).eq('user_id', userId);
+  if(error){ showToast(error.message); return; }
+  showToast('PRO снят');
+  await renderAdminUsers($('adminUserSearch')?.value || '');
+};
+
+window.adminMuteUser = async function(userId, hours){
+  const until = new Date(Date.now() + hours * 3600000).toISOString();
+  const { error } = await sb.from('profiles').update({ muted_until: until }).eq('id', userId);
+  if(error){ showToast(error.message); return; }
+  showToast(`Мут на ${hours}ч выдан`);
+  await renderAdminUsers($('adminUserSearch')?.value || '');
+};
+
+window.adminToggleUserFlag = async function(userId, field, nextVal){
+  const { error } = await sb.from('profiles').update({ [field]: nextVal }).eq('id', userId);
+  if(error){ showToast(error.message); return; }
+  showToast('Статус обновлён');
+  await renderAdminUsers($('adminUserSearch')?.value || '');
+};
 
 async function renderAdminPayments() {
   const [{ data: awaiting, error: e1 }, { data: pending, error: e2 }] = await Promise.all([
@@ -2686,7 +3143,7 @@ async function renderAdminPayments() {
   const userIds = [...new Set(adminPaymentsCache.map(o => o.user_id))];
   const profilesMap = {};
   if (userIds.length) {
-    const { data: profs } = await sb.from('profiles').select('id, name, phone, telegram_chat_id').in('id', userIds);
+    const { data: profs } = await sb.from('profiles').select('id, name, phone, profile_code, telegram_chat_id').in('id', userIds);
     (profs || []).forEach(p => { profilesMap[p.id] = p; });
   }
   if (!adminPaymentsCache.length) { $('adminList').innerHTML = '<div class="empty">Нет оплат, ожидающих подтверждения</div>'; return; }
@@ -2713,7 +3170,7 @@ async function renderAdminPayments() {
         </div>
         <div class="admin-grid">
           <div class="admin-kv"><span>Заказ</span><b>${esc(String(o.id).slice(0, 8))}</b></div>
-          <div class="admin-kv"><span>Пользователь</span><b>${esc(p.name || o.user_id.slice(0, 8))}</b></div>
+          <div class="admin-kv"><span>Пользователь</span><b>${esc(p.name || o.user_id.slice(0, 8))} ${p.profile_code ? `<span class="code-pill">${esc(p.profile_code)}</span>` : ''}</b></div>
           <div class="admin-kv"><span>Телефон</span><b>${esc(p.phone || '—')}</b></div>
           <div class="admin-kv"><span>Время</span><b>${esc(dtStr)}</b></div>
         </div>
@@ -2734,8 +3191,10 @@ window.adminApprovePayment = async function(orderId) {
   if (data?.user_id) {
     await sb.from('notifications').insert({
       user_id: data.user_id,
+      kind: 'payment_approved',
       title: Number(data.pro_days || 0) > 0 ? `PRO активирована (${data.pro_days} дн.)` : `Начислено +${data.points_amount} баллов`,
       body: 'Оплата подтверждена администратором.',
+      target_tab: 'jobs',
       is_read: false
     });
   }
@@ -2755,14 +3214,17 @@ async function renderAdmin(){
   $('adminSection').style.display = isAdmin ? 'block' : 'none';
   if(!isAdmin){ $('adminList').innerHTML = ''; return; }
   const [{ data: pendingData }, { data: activeData }] = await Promise.all([
-    sb.from('jobs').select('*, profiles(name, phone, age, role, district)').eq('status', 'pending').order('created_at', { ascending:false }),
-    sb.from('jobs').select('*, profiles(name, phone, age, role, district)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false })
+    sb.from('jobs').select('*, profiles(name, phone, age, role, district, profile_code)').eq('status', 'pending').order('created_at', { ascending:false }),
+    sb.from('jobs').select('*, profiles(name, phone, age, role, district, profile_code)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false })
   ]);
   const pList = pendingData || [], aList = activeData || [];
   $('adminTabPending').textContent = `На проверке (${pList.length})`; $('adminTabActive').textContent = `Действующие (${aList.length})`;
   $('adminTabPending').classList.toggle('active', adminTab === 'pending'); $('adminTabActive').classList.toggle('active', adminTab === 'active');
   $('adminTabPayments')?.classList.toggle('active', adminTab === 'payments');
-  await renderAdminPayments(); if (adminTab === 'payments') return;
+  $('adminTabUsers')?.classList.toggle('active', adminTab === 'users');
+  await renderAdminPayments();
+  if (adminTab === 'payments') return;
+  if (adminTab === 'users'){ await renderAdminUsers($('adminUserSearch')?.value || ''); return; }
   const list = adminTab === 'pending' ? pList : aList;
   if(!list.length){ $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`; return; }
   $('adminList').innerHTML = list.map(j => {
@@ -2792,7 +3254,7 @@ async function renderAdmin(){
         </div>
         <div class="admin-desc">${esc(meta.cleanDesc || 'Без описания').replace(/\n/g, '<br>')}</div>
         <div class="admin-author">
-          <div><b>Автор:</b> ${esc(p.name || 'Без имени')}${p.age ? ` · ${p.age} лет` : ''}${p.district ? ` · ${esc(p.district)}` : ''}${p.phone ? ` · тел. профил.: ${esc(p.phone)}` : ''}</div>
+          <div><b>Автор:</b> ${esc(p.name || 'Без имени')}${p.profile_code ? ` <span class="code-pill">${esc(p.profile_code)}</span>` : ''}${p.age ? ` · ${p.age} лет` : ''}${p.district ? ` · ${esc(p.district)}` : ''}${p.phone ? ` · тел. профил.: ${esc(p.phone)}` : ''}</div>
           <div>Создано: ${esc(j.created_at ? new Date(j.created_at).toLocaleString('ru-RU') : '—')}</div>
         </div>
         <div class="admin-actions">
