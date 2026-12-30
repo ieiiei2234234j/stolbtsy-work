@@ -30,6 +30,36 @@ body{
   background-attachment:fixed;
 }
 
+/* ЭКРАН ТЕХНИЧЕСКИХ НЕПОЛАДОК */
+body.maintenance-active{overflow:hidden;padding-bottom:0}
+.maint-screen{
+  position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;
+  padding:20px;background:var(--bg);
+  background-image:
+    radial-gradient(700px 420px at 80% 10%, rgba(255,106,0,.14), transparent 60%),
+    radial-gradient(520px 360px at 15% 85%, rgba(17,17,17,.06), transparent 60%);
+}
+.maint-screen.open{display:flex}
+.maint-card{
+  width:100%;max-width:480px;background:var(--surface);border:1px solid var(--line);
+  border-radius:28px;padding:30px 24px;text-align:center;box-shadow:0 24px 70px rgba(17,17,17,.14);
+}
+.maint-wrench{
+  width:78px;height:78px;margin:0 auto 18px;border-radius:24px;
+  background:#111;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 14px 32px rgba(255,106,0,.22);
+}
+.maint-wrench svg{width:46px;height:46px;animation:wrenchPulse 2.8s ease-in-out infinite}
+@keyframes wrenchPulse{
+  0%,100%{transform:rotate(-8deg)}
+  50%{transform:rotate(12deg)}
+}
+.maint-kicker{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--orange-deep);margin-bottom:8px}
+.maint-title{font-family:'Unbounded',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:10px}
+.maint-desc{font-size:14px;color:var(--muted);line-height:1.55;margin-bottom:20px}
+.maint-actions{display:flex;flex-direction:column;gap:9px}
+.maint-meta{margin-top:16px;font-size:11px;font-weight:700;color:var(--muted-2)}
+
 .finger-glow{
   position:fixed;left:0;top:0;width:240px;height:240px;border-radius:50%;
   pointer-events:none;z-index:55;opacity:0;
@@ -456,11 +486,32 @@ button{font-family:inherit;cursor:pointer}
   .phone-box select{width:100%;border-right:none !important;border-bottom:1px solid var(--line) !important}
 }
 @media(prefers-reduced-motion:reduce){
-  .reveal,.modal,.modal-bg,.pane-anim,.finger-glow{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important;filter:none !important}
+  .reveal,.modal,.modal-bg,.pane-anim,.finger-glow,.maint-wrench svg{transition:none !important;animation:none !important;opacity:1 !important;transform:none !important;filter:none !important}
 }
 </style>
 </head>
 <body>
+<!-- ЭКРАН ТЕХНИЧЕСКИХ НЕПОЛАДОК -->
+<div class="maint-screen" id="maintenanceScreen" aria-live="polite">
+  <div class="maint-card">
+    <div class="maint-wrench" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none">
+        <path d="M41.6 11.4a14 14 0 0 0-17.9 17.9L11.3 41.7a4.6 4.6 0 0 0 0 6.5l4.5 4.5a4.6 4.6 0 0 0 6.5 0l12.4-12.4a14 14 0 0 0 17.9-17.9l-7.2 7.2-6.4-6.4 7.2-7.2Z" fill="#FF6A00"/>
+        <circle cx="44" cy="20" r="3.2" fill="#111"/>
+      </svg>
+    </div>
+    <div class="maint-kicker">Технические работы</div>
+    <div class="maint-title" id="maintTitle">Идут технические работы</div>
+    <div class="maint-desc" id="maintDesc">Обновляем сервисы и базу заявок. Скоро всё вернётся в строй.</div>
+    <div class="maint-actions">
+      <button type="button" class="btn-pill primary" style="padding:13px;font-size:13px" onclick="checkMaintenanceAgain()">Проверить снова</button>
+      <button type="button" class="btn-pill success" id="btnDisableMaintenance" style="display:none;padding:13px;font-size:13px" onclick="setMaintenanceMode(false)">Выключить техработы</button>
+      <button type="button" class="btn-pill" id="btnMaintAdminLogin" style="padding:13px;font-size:13px" onclick="openAuth('login')">Вход для админа</button>
+    </div>
+    <div class="maint-meta" id="maintMeta">Синхронизация: app_settings + Realtime</div>
+  </div>
+</div>
+
 <div id="pwaBanner" class="pwa-banner" style="display:none;">
   <div class="pwa-banner-text">
     <b>Установите «Столбцы Работа» на экран «Домой»</b>
@@ -660,6 +711,7 @@ button{font-family:inherit;cursor:pointer}
     <div id="adminSection" class="admin-section" style="display:none">
       <div class="admin-head">
         <div class="admin-title">Управление заявками (админ)</div>
+        <button type="button" class="btn-pill" id="btnToggleMaintenance" onclick="toggleMaintenanceFromAdmin()">Техработы: ВЫКЛ</button>
       </div>
       <div class="admin-tabs">
         <button type="button" class="ptab active" id="adminTabPending">На проверке (0)</button>
@@ -1202,7 +1254,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <!-- МОДАЛКА ВХОДА -->
-<div class="modal-bg" id="modalAuth">
+<div class="modal-bg" id="modalAuth" style="z-index:100000">
   <div class="modal">
     <div class="modal-head">
       <div>
@@ -1563,6 +1615,7 @@ const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 let tgProfileChannel = null;
 let tgSubscribedUserId = null;
 let billingChannel = null;
+let maintenanceChannel = null;
 let deferredInstallPrompt = null;
 
 const JOB_STATUS_RU = {
@@ -1601,6 +1654,8 @@ let pendingReportJobId = null;
 let pendingRespondJobId = null;
 let renderJobsTimer = null;
 
+let maintenanceState = { enabled: false, title: 'Идут технические работы', message: 'Обновляем сервисы и базу заявок. Скоро всё вернётся в строй.' };
+
 let walletBalance = 0;
 let entitlements = { pro_until: null, extra_slots: 0, free_jobs_left: 2, last_plan: null };
 let circleContacts = [];
@@ -1636,6 +1691,74 @@ function isProActive(){
 function activeSlotsLimit(){
   return (isProActive() ? 15 : 3) + Number(entitlements?.extra_slots || 0);
 }
+
+/* ТЕХРАБОТЫ (app_settings + Realtime) */
+function renderMaintenanceScreen(){
+  const isAdmin = Boolean(currentProfile?.is_admin);
+  const showOverlay = Boolean(maintenanceState.enabled) && !isAdmin;
+  $('maintenanceScreen')?.classList.toggle('open', showOverlay);
+  document.body.classList.toggle('maintenance-active', showOverlay);
+
+  $('maintTitle').textContent = maintenanceState.title || 'Идут технические работы';
+  $('maintDesc').textContent = maintenanceState.message || 'Обновляем сервисы и базу заявок. Скоро всё вернётся в строй.';
+
+  const btnDisable = $('btnDisableMaintenance');
+  if(btnDisable) btnDisable.style.display = isAdmin && maintenanceState.enabled ? 'block' : 'none';
+
+  const btnAdminToggle = $('btnToggleMaintenance');
+  if(btnAdminToggle){
+    btnAdminToggle.textContent = maintenanceState.enabled ? 'Техработы: ВКЛ' : 'Техработы: ВЫКЛ';
+    btnAdminToggle.classList.toggle('danger', Boolean(maintenanceState.enabled));
+    btnAdminToggle.classList.toggle('success', !maintenanceState.enabled);
+  }
+}
+
+async function loadMaintenanceState(){
+  const { data, error } = await sb
+    .from('app_settings')
+    .select('key, value')
+    .in('key', ['maintenance_mode', 'maintenance_title', 'maintenance_message']);
+  if(error) return;
+  const map = new Map((data || []).map(r => [r.key, r.value]));
+  const rawMode = map.get('maintenance_mode');
+  maintenanceState.enabled = rawMode === true || rawMode === 'true' || rawMode?.enabled === true;
+  const rawTitle = map.get('maintenance_title');
+  if(rawTitle) maintenanceState.title = typeof rawTitle === 'string' ? rawTitle : (rawTitle.text || maintenanceState.title);
+  const rawMsg = map.get('maintenance_message');
+  if(rawMsg) maintenanceState.message = typeof rawMsg === 'string' ? rawMsg : (rawMsg.text || maintenanceState.message);
+  renderMaintenanceScreen();
+}
+
+function subscribeMaintenanceRealtime(){
+  if(maintenanceChannel) return;
+  maintenanceChannel = sb.channel('app-settings-maint')
+    .on('postgres_changes', { event:'*', schema:'public', table:'app_settings' }, async () => {
+      await loadMaintenanceState();
+    })
+    .subscribe();
+}
+
+window.checkMaintenanceAgain = async function(){
+  await loadMaintenanceState();
+  showToast(maintenanceState.enabled ? 'Техработы ещё идут' : 'Сервис снова доступен');
+};
+
+window.setMaintenanceMode = async function(enabled){
+  if(!currentProfile?.is_admin){ showToast('Доступно только администратору'); return; }
+  const { error } = await sb.from('app_settings').upsert({
+    key: 'maintenance_mode',
+    value: enabled ? 'true' : 'false',
+    updated_at: new Date().toISOString()
+  });
+  if(error){ showToast('Ошибка обновления техработ: ' + error.message); return; }
+  maintenanceState.enabled = Boolean(enabled);
+  renderMaintenanceScreen();
+  showToast(enabled ? 'Техработы включены' : 'Техработы выключены');
+};
+
+window.toggleMaintenanceFromAdmin = async function(){
+  await setMaintenanceMode(!maintenanceState.enabled);
+};
 
 function closeModal(type){
   const map = {
@@ -2418,8 +2541,8 @@ async function subscribeTelegramRealtime(){
     }).subscribe();
 }
 
-document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') refreshTelegramProfile(); });
-window.addEventListener('focus', () => refreshTelegramProfile());
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ refreshTelegramProfile(); loadMaintenanceState(); } });
+window.addEventListener('focus', () => { refreshTelegramProfile(); loadMaintenanceState(); });
 
 /* PWA */
 (function initPwaBanner(){
@@ -2727,11 +2850,11 @@ async function refreshUser(){
     if(unsubNotifications){ unsubNotifications(); unsubNotifications = null; }
     if(tgProfileChannel){ await sb.removeChannel(tgProfileChannel); tgProfileChannel = null; tgSubscribedUserId = null; }
     if(billingChannel){ await sb.removeChannel(billingChannel); billingChannel = null; }
-    await loadBillingData(); updateHeader(); updateNotifCounter();
+    await loadBillingData(); updateHeader(); updateNotifCounter(); renderMaintenanceScreen();
     $('adminSection').style.display = 'none'; $('adminList').innerHTML = ''; updateMinePill(); await loadJobs(); return;
   }
   const { data: prof } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
-  currentProfile = prof; updateHeader(); updateMinePill();
+  currentProfile = prof; updateHeader(); updateMinePill(); renderMaintenanceScreen();
   await subscribeTelegramRealtime(); await subscribeBillingRealtime(); await loadBillingData();
   await updateIncomingCounter(); await loadNotifications(); subscribeNotificationsRealtime();
   await loadJobs(); await renderAdmin();
@@ -3068,7 +3191,7 @@ async function renderAdminUsers(query = ''){
           </div>
           <div class="myjob-actions">
             ${hasPro ? `<button type="button" class="btn-pill" onclick="adminRevokeUserPro('${p.id}')">Снять PRO</button>` : ''}
-            <button type="button" class="btn-pill" onclick="adminMuteUser('${p.id}', 24)">Мут 24ч</button>
+            ${muted ? `<button type="button" class="btn-pill success" onclick="adminClearMute('${p.id}')">Снять мут</button>` : `<button type="button" class="btn-pill" onclick="adminMuteUser('${p.id}', 24)">Мут 24ч</button>`}
             <button type="button" class="btn-pill" onclick="adminToggleUserFlag('${p.id}','is_frozen',${!p.is_frozen})">${p.is_frozen ? 'Разморозить' : 'Заморозить'}</button>
             <button type="button" class="btn-pill danger" onclick="adminToggleUserFlag('${p.id}','is_banned',${!p.is_banned})">${p.is_banned ? 'Разбанить' : 'Забанить'}</button>
           </div>
@@ -3078,8 +3201,18 @@ async function renderAdminUsers(query = ''){
 }
 
 window.revokeAllProConfirm = async function(){ if(!confirm('Точно отключить PRO у ВСЕХ пользователей?')) return; const nowIso = new Date().toISOString(); const { error } = await sb.from('user_entitlements').update({ pro_until: nowIso }).gt('pro_until', nowIso); if(error){ showToast(error.message); return; } showToast('PRO отключён у всех'); await loadBillingData(); await renderAdminUsers($('adminUserSearch')?.value || ''); };
-window.adminRevokeUserPro = async function(userId){ const { error } = await sb.from('user_entitlements').update({ pro_until: new Date().toISOString() }).eq('user_id', userId); if(error){ showToast(error.message); return; } showToast('PRO снят'); await renderAdminUsers($('adminUserSearch')?.value || ''); };
+window.adminRevokeUserPro = async function(userId){
+  const { error } = await sb.rpc('admin_revoke_user_pro', { p_user_id: userId });
+  if(error){
+    const { error: fbErr } = await sb.from('user_entitlements').update({ pro_until: new Date().toISOString() }).eq('user_id', userId);
+    if(fbErr){ showToast(fbErr.message); return; }
+  }
+  showToast('PRO снят');
+  if(currentUser?.id === userId) await loadBillingData();
+  await renderAdminUsers($('adminUserSearch')?.value || '');
+};
 window.adminMuteUser = async function(userId, hours){ const until = new Date(Date.now() + hours * 3600000).toISOString(); const { error } = await sb.from('profiles').update({ muted_until: until }).eq('id', userId); if(error){ showToast(error.message); return; } showToast(`Мут на ${hours}ч выдан`); await renderAdminUsers($('adminUserSearch')?.value || ''); };
+window.adminClearMute = async function(userId){ const { error } = await sb.from('profiles').update({ muted_until: null }).eq('id', userId); if(error){ showToast(error.message); return; } showToast('Мут снят'); await renderAdminUsers($('adminUserSearch')?.value || ''); };
 window.adminToggleUserFlag = async function(userId, field, nextVal){ const { error } = await sb.from('profiles').update({ [field]: nextVal }).eq('id', userId); if(error){ showToast(error.message); return; } showToast('Статус обновлён'); await renderAdminUsers($('adminUserSearch')?.value || ''); };
 
 async function renderAdminPayments() {
@@ -3125,78 +3258,136 @@ async function renderAdminPayments() {
 }
 
 window.adminApprovePayment = async function(orderId) {
-  const { data, error } = await sb.rpc('admin_approve_payment_order', { p_order_id: orderId });
-  if (error) { showToast('Ошибка подтверждения: ' + error.message); return; }
-  if (data?.user_id) { await sb.from('notifications').insert({ user_id: data.user_id, kind: 'payment_approved', title: Number(data.pro_days || 0) > 0 ? `PRO активирована (${data.pro_days} дн.)` : `Начислено +${data.points_amount} баллов`, body: 'Оплата подтверждена администратором.', target_tab: 'jobs', is_read: false }); }
-  showToast('Оплата подтверждена, доступ выдан'); await renderAdmin(); await loadBillingData();
+  const { error } = await sb.rpc('rpc_approve_payment_order', { p_order_id: orderId });
+  if (error) { showToast(error.message); return; }
+  showToast('Оплата подтверждена, доступ выдан'); await renderAdmin();
+  if (currentUser) { await loadBillingData(); if ($('modalSub').classList.contains('open')) renderSubPaymentBanner(); }
 };
-
 window.adminRejectPayment = async function(orderId) {
-  const reason = prompt('Причина отклонения оплаты:', 'Перевод не поступил'); if (reason === null) return;
-  const { error } = await sb.rpc('admin_reject_payment_order', { p_order_id: orderId, p_reason: reason });
-  if (error) { showToast('Ошибка отклонения: ' + error.message); return; }
-  showToast('Заказ отклонён'); await renderAdmin();
+  const reason = prompt('Причина отклонения оплаты (необязательно):', 'Чек не найден или сумма не совпадает');
+  if (reason === null) return;
+  const { error } = await sb.rpc('rpc_reject_payment_order', { p_order_id: orderId, p_reason: reason.trim() || 'Отклонено администратором' });
+  if (error) { showToast(error.message); return; }
+  showToast('Оплата отклонена'); await renderAdmin();
+  if (currentUser) { await loadBillingData(); if ($('modalSub').classList.contains('open')) renderSubPaymentBanner(); }
 };
 
 async function renderAdmin(){
-  const isAdmin = currentProfile?.is_admin;
-  $('adminSection').style.display = isAdmin ? 'block' : 'none';
-  if(!isAdmin){ $('adminList').innerHTML = ''; return; }
-  const [{ data: pendingData }, { data: activeData }] = await Promise.all([
-    sb.from('jobs').select('*, profiles(name, phone, age, role, district, profile_code)').eq('status', 'pending').order('created_at', { ascending:false }),
-    sb.from('jobs').select('*, profiles(name, phone, age, role, district, profile_code)').eq('status', 'open').order('is_urgent', { ascending:false }).order('created_at', { ascending:false })
+  const sec = $('adminSection');
+  if(!currentUser || !currentProfile?.is_admin){ sec.style.display = 'none'; $('adminList').innerHTML = ''; return; }
+  sec.style.display = 'block'; renderMaintenanceScreen();
+
+  const [{ data: pending }, { data: active }, { data: awaitingPay }, { data: pendingPay }, { data: fbRows }] = await Promise.all([
+    sb.from('jobs').select('*, profiles(name, phone, age, district, is_banned, is_frozen, muted_until)').eq('status', 'pending').order('created_at', { ascending:false }),
+    sb.from('jobs').select('*, profiles(name, phone, age, district, is_banned, is_frozen, muted_until)').in('status', ['open', 'in_progress']).order('reported', { ascending:false }).order('created_at', { ascending:false }),
+    sb.from('payment_orders').select('id').eq('status', 'awaiting_proof'),
+    sb.from('payment_orders').select('id').eq('status', 'pending'),
+    sb.from('feedback').select('id, status')
   ]);
-  const pList = pendingData || [], aList = activeData || [];
-  $('adminTabPending').textContent = `На проверке (${pList.length})`; $('adminTabActive').textContent = `Действующие (${aList.length})`;
-  $('adminTabPending').classList.toggle('active', adminTab === 'pending'); $('adminTabActive').classList.toggle('active', adminTab === 'active');
-  $('adminTabPayments')?.classList.toggle('active', adminTab === 'payments'); $('adminTabUsers')?.classList.toggle('active', adminTab === 'users'); $('adminTabFeedback')?.classList.toggle('active', adminTab === 'feedback');
-  await renderAdminPayments();
-  await renderAdminFeedback();
-  if (adminTab === 'payments' || adminTab === 'feedback') return;
-  if (adminTab === 'users'){ await renderAdminUsers($('adminUserSearch')?.value || ''); return; }
-  const list = adminTab === 'pending' ? pList : aList;
-  if(!list.length){ $('adminList').innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке' : 'Нет действующих заявок'}</div>`; return; }
-  $('adminList').innerHTML = list.map(j => {
-    const meta = parseJobMeta(j.description || ''), p = j.profiles || {};
-    const hasReports = j.reported || meta.reports.length > 0, repCount = meta.reports.length || (j.reported ? 1 : 0);
-    const repRows = meta.reports.length ? meta.reports.slice().reverse().map(r => `<div class="report-row"><div><span class="report-who">${esc(r.name || 'Пользователь')}</span>: ${esc(r.text || '')}</div>${r.at ? `<span class="report-time">${esc(r.at)}</span>` : ''}</div>`).join('') : `<div class="report-row"><div>Причина не указана</div></div>`;
+  const pList = pending || [], aList = active || [], payCount = (awaitingPay?.length || 0) + (pendingPay?.length || 0);
+  const fbNewCount = (fbRows || []).filter(f => f.status !== 'done').length;
+
+  $('adminTabPending').textContent = `На проверке (${pList.length})`;
+  $('adminTabActive').textContent = `Действующие (${aList.length})`;
+  if ($('adminTabPayments')) $('adminTabPayments').textContent = `Оплаты (${payCount})`;
+  if ($('adminTabFeedback')) $('adminTabFeedback').textContent = `Обращения (${fbNewCount})`;
+
+  $('adminTabPending').classList.toggle('active', adminTab === 'pending');
+  $('adminTabActive').classList.toggle('active', adminTab === 'active');
+  if ($('adminTabPayments')) $('adminTabPayments').classList.toggle('active', adminTab === 'payments');
+  if ($('adminTabUsers')) $('adminTabUsers').classList.toggle('active', adminTab === 'users');
+  if ($('adminTabFeedback')) $('adminTabFeedback').classList.toggle('active', adminTab === 'feedback');
+
+  if(adminTab === 'payments'){ await renderAdminPayments(); return; }
+  if(adminTab === 'users'){ await renderAdminUsers($('adminUserSearch')?.value || ''); return; }
+  if(adminTab === 'feedback'){ await renderAdminFeedback(); return; }
+
+  const rows = adminTab === 'pending' ? pList : aList;
+  if(!rows.length){ $('adminList').innerHTML = '<div class="empty">Нет заявок в этом разделе</div>'; return; }
+
+  $('adminList').innerHTML = rows.map(j => {
+    const meta = parseJobMeta(j.description || ''), prof = j.profiles || {}, created = j.created_at ? new Date(j.created_at).toLocaleString('ru-RU') : '—';
+    const hasReports = Boolean(j.reported) || meta.reports.length > 0, repCount = meta.reports.length || (j.reported ? 1 : 0);
+    const repItems = meta.reports.length ? meta.reports : (j.reported ? [{ uid:'flag', name:'Пользователь', text: meta.reportReason || 'Помечена как жалоба', at:'' }] : []);
+    const authorMuted = prof.muted_until && new Date(prof.muted_until) > new Date();
+
     return `
       <div class="admin-card">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><h4 style="font-size:17px;font-weight:800">${esc(j.title)}</h4><div style="display:flex;gap:6px;flex-wrap:wrap">${hasReports ? `<span class="badge reported">Жалоб: ${repCount}</span>` : ''}${j.is_urgent ? '<span class="badge urgent">Срочно</span>' : ''}${jobAllowsTeens(j) ? '<span class="badge-junior">14–17 ок</span>' : ''}<span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span></div></div>
-        ${hasReports ? `<div class="report-summary"><span>Жалоб: ${repCount} · последняя: ${esc(meta.reportReason || 'не указана')}</span><button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Кто пожаловался</button></div><div class="report-items" id="rep-${j.id}">${repRows}</div>` : ''}
-        <div class="admin-grid">
-          <div class="admin-kv"><span>Формат</span><b>${esc(meta.kind === 'permanent' ? 'Постоянная работа' : 'Подработка')}</b></div>
-          <div class="admin-kv"><span>Категория</span><b>${esc(j.category || '—')}</b></div>
-          <div class="admin-kv"><span>Город / посёлок</span><b>${esc(j.district || '—')}</b></div>
-          <div class="admin-kv"><span>Оплата и люди</span><b>${esc(formatJobPayPlain(j, meta))}</b></div>
-          <div class="admin-kv"><span>Когда</span><b>${esc(j.when_text || '—')}</b></div>
-          <div class="admin-kv"><span>Возраст</span><b>${esc(ageLabel(j) || 'Не важно')}</b></div>
-          <div class="admin-kv"><span>Актуально до</span><b>${esc(j.expires_at ? new Date(j.expires_at).toLocaleString('ru-RU') : 'Без срока')}</b></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+          <h4 style="font-size:16px;font-weight:800">${esc(j.title)}</h4>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${j.is_urgent ? '<span class="badge urgent">СРОЧНО</span>' : ''}
+            ${hasReports ? `<span class="badge reported">Жалобы: ${repCount}</span>` : ''}
+            <span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span>
+          </div>
         </div>
-        <div class="admin-desc">${esc(meta.cleanDesc || 'Без описания').replace(/\n/g, '<br>')}</div>
-        <div class="admin-author"><div><b>Автор:</b> ${esc(p.name || 'Без имени')}${p.profile_code ? ` <span class="code-pill">${esc(p.profile_code)}</span>` : ''}${p.age ? ` · ${p.age} лет` : ''}${p.district ? ` · ${esc(p.district)}` : ''}${p.phone ? ` · тел. профил.: ${esc(p.phone)}` : ''}</div><div>Создано: ${esc(j.created_at ? new Date(j.created_at).toLocaleString('ru-RU') : '—')}</div></div>
-        <div class="admin-actions">${adminTab === 'pending' ? `<button class="btn-pill success" onclick="adminSetStatus('${j.id}','open')">Одобрить</button><button class="btn-pill danger" onclick="adminRejectJob('${j.id}')">Отклонить</button>` : `<button class="btn-pill" onclick="adminSetStatus('${j.id}','done')">Снять с публикации</button>`}<button class="btn-pill danger" onclick="askDeleteJob('${j.id}', '${esc(j.title).replace(/'/g, '')}')">Удалить навсегда</button></div>
+        <div class="admin-grid">
+          <div class="admin-kv"><span>Формат</span><b>${meta.kind === 'permanent' ? 'Постоянная' : 'Подработка'}</b></div>
+          <div class="admin-kv"><span>Категория</span><b>${esc(j.category || '—')}</b></div>
+          <div class="admin-kv"><span>Место</span><b>${esc(j.district || '—')}</b></div>
+          <div class="admin-kv"><span>Когда</span><b>${esc(j.when_text || '—')}</b></div>
+          <div class="admin-kv"><span>Оплата</span><b>${esc(formatJobPayPlain(j, meta))}</b></div>
+          <div class="admin-kv"><span>Возраст</span><b>${esc(ageLabel(j) || 'Не важно')}</b></div>
+          <div class="admin-kv"><span>Создана</span><b>${esc(created)}</b></div>
+        </div>
+        ${hasReports ? `<div class="report-summary"><span>⚑ Жалоб на заявку: ${repCount}</span><button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Показать жалобы</button></div><div class="report-items" id="rep-${j.id}">${repItems.map(item => `<div class="report-row"><span><span class="report-who">${esc(item.name || 'Пользователь')}:</span> ${esc(item.text || '')}</span>${item.at ? `<span class="report-time">${esc(item.at)}</span>` : ''}</div>`).join('')}</div>` : ''}
+        ${meta.contact ? `<div class="admin-desc"><b>Контакт в заявке:</b> ${esc(meta.contact)}</div>` : ''}
+        ${meta.cleanDesc ? `<div class="admin-desc">${esc(meta.cleanDesc)}</div>` : ''}
+        ${meta.reason ? `<div class="reject-reason">Причина: ${esc(meta.reason)}</div>` : ''}
+        <div class="admin-author">
+          <div><b>Автор:</b> ${esc(prof.name || 'Без имени')} · <b>Тел.:</b> ${esc(prof.phone || 'не указан')} ${prof.is_banned ? '<span class="badge rejected">БАН</span>' : ''} ${prof.is_frozen ? '<span class="badge pending">ЗАМОРОЖЕН</span>' : ''} ${authorMuted ? '<span class="badge pending">МУТ 24ч</span>' : ''}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${j.user_id ? `<button class="btn-pill" onclick="adminRevokeUserPro('${j.user_id}')">Снять PRO</button>` : ''}
+            ${j.user_id ? (authorMuted ? `<button class="btn-pill success" onclick="adminClearMute('${j.user_id}')">Снять мут</button>` : `<button class="btn-pill" onclick="adminMuteUser('${j.user_id}',24)">Мут 24ч</button>`) : ''}
+            ${j.user_id ? `<button class="btn-pill" onclick="adminToggleUserFlag('${j.user_id}','is_frozen',${!prof.is_frozen})">${prof.is_frozen ? 'Разморозить' : 'Заморозить'}</button>` : ''}
+            ${j.user_id ? `<button class="btn-pill danger" onclick="adminToggleUserFlag('${j.user_id}','is_banned',${!prof.is_banned})">${prof.is_banned ? 'Разбанить' : 'Забанить'}</button>` : ''}
+          </div>
+        </div>
+        <div class="admin-actions">
+          ${adminTab === 'pending' ? `<button class="btn-pill success" onclick="moderateJob('${j.id}','open')">Одобрить</button>` : ''}
+          ${hasReports ? `<button class="btn-pill" onclick="clearReport('${j.id}')">Снять жалобы</button>` : ''}
+          <button class="btn-pill danger" onclick="moderateJob('${j.id}','rejected')">Отклонить</button>
+          <button class="btn-pill danger" onclick="askDeleteJob('${j.id}', '${esc(j.title).replace(/'/g, '')}')">Удалить</button>
+        </div>
       </div>`;
   }).join('');
 }
 
-window.adminSetStatus = async function(id, status){ const { error } = await sb.from('jobs').update({ status }).eq('id', id); if(error){ showToast(error.message); return; } showToast(status === 'open' ? 'Заявка одобрена' : 'Статус обновлён'); await renderAdmin(); await loadJobs(); };
-window.adminRejectJob = async function(id){
-  const reason = prompt('Причина отклонения (необязательно):', 'Уточните детали или номер телефона'); if(reason === null) return;
-  const { data: job } = await sb.from('jobs').select('description').eq('id', id).single();
-  const base = (job?.description || '').replace(/\n?\[причина:.*\]$/, '');
-  const updatedDesc = reason.trim() ? `${base}\n[причина:${reason.trim()}]` : base;
-  const { error } = await sb.from('jobs').update({ status:'rejected', description: updatedDesc }).eq('id', id);
-  if(error){ showToast(error.message); return; } showToast('Заявка отклонена'); await renderAdmin(); await loadJobs();
+window.moderateJob = async function(jobId, nextStatus){
+  let reason = '';
+  if(nextStatus === 'rejected'){ reason = prompt('Причина отклонения (увидит автор):', 'Не соответствует правилам площадки') || ''; if(!reason.trim()) return; }
+  const { data: job } = await sb.from('jobs').select('description').eq('id', jobId).single();
+  let desc = (job?.description || '').replace(/\n?\[причина:.*\]/g, '');
+  if(reason) desc = `${desc}\n[причина:${reason.trim()}]`;
+  const { error } = await sb.from('jobs').update({ status: nextStatus, description: desc }).eq('id', jobId);
+  if(error){ showToast(error.message); return; }
+  showToast(nextStatus === 'open' ? 'Заявка одобрена' : 'Заявка отклонена'); await loadJobs(); await renderAdmin();
+};
+window.clearReport = async function(jobId){
+  const { data: job } = await sb.from('jobs').select('description').eq('id', jobId).single();
+  const cleanDesc = (job?.description || '').replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, '');
+  const { error } = await sb.from('jobs').update({ reported: false, description: cleanDesc }).eq('id', jobId);
+  if(error){ showToast(error.message); return; }
+  showToast('Жалобы сняты'); await loadJobs(); await renderAdmin();
 };
 
-sb.auth.onAuthStateChange(async () => { await refreshUser(); });
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
-$('btnInstallApp')?.addEventListener('click', async () => { if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted') $('installBanner').style.display = 'none'; } else $('modalInstall').classList.add('open'); });
-window.addEventListener('appinstalled', () => { $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
+$('btnInstallApp').addEventListener('click', async () => {
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; }
+  $('modalInstall').classList.add('open');
+});
 
-registerPwa(); observeReveals(); refreshUser();
-setInterval(() => { if(currentJobs.length) renderJobs(); }, 60000);
+sb.auth.onAuthStateChange(() => { refreshUser(); });
+
+(async () => {
+  registerPwa();
+  observeReveals();
+  await loadMaintenanceState();
+  subscribeMaintenanceRealtime();
+  await refreshUser();
+  sb.channel('jobs-live').on('postgres_changes', { event:'*', schema:'public', table:'jobs' }, () => { loadJobs(); renderAdmin(); }).subscribe();
+  sb.channel('feedback-live').on('postgres_changes', { event:'*', schema:'public', table:'feedback' }, () => { if(currentProfile?.is_admin) renderAdmin(); }).subscribe();
+})();
 </script>
 </body>
 </html>
