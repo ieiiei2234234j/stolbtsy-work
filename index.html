@@ -2128,12 +2128,16 @@ async function renderCabinet(){
         </div>
         <button type="button" class="btn-pill" onclick="copyText('${esc(code)}','Код профиля скопирован')">Копировать код</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-        <button type="button" class="btn-pill primary" onclick="closeModal('cabinet');openSubModal('pro')">${pro ? 'Управление подпиской' : 'Купить PRO'}</button>
-        ${pro ? `<button type="button" class="btn-pill danger" onclick="cancelMySubscription()">Отменить подписку</button>` : ''}
-        <button type="button" class="btn-pill" onclick="closeModal('cabinet');openProfile()">Настройки профиля</button>
-        <button type="button" class="btn-pill" onclick="closeModal('cabinet');openSupportModal()">Поддержка и идеи</button>
-        <button type="button" class="btn-pill" onclick="closeModal('cabinet');openOrderModal()">+ Новая заявка</button>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
+        <button type="button" class="btn-pill primary" style="width:100%;padding:10px 12px;text-align:center" onclick="closeModal('cabinet');openSubModal('pro')">
+          ${pro ? '⭐ Подписка PRO' : '⚡ Купить PRO'}
+        </button>
+        ${pro
+          ? `<button type="button" class="btn-pill danger" style="width:100%;padding:10px 12px;text-align:center" onclick="cancelMySubscription()">✖ Отменить PRO</button>`
+          : `<button type="button" class="btn-pill success" style="width:100%;padding:10px 12px;text-align:center" onclick="closeModal('cabinet');openOrderModal()">➕ Новая заявка</button>`}
+        <button type="button" class="btn-pill" style="width:100%;padding:10px 12px;text-align:center" onclick="closeModal('cabinet');openProfile()">⚙️ Настройки профиля</button>
+        <button type="button" class="btn-pill" style="width:100%;padding:10px 12px;text-align:center" onclick="closeModal('cabinet');openSupportModal()">💬 Поддержка и идеи</button>
+        ${pro ? `<button type="button" class="btn-pill success" style="grid-column:1 / -1;width:100%;padding:10px 12px;text-align:center" onclick="closeModal('cabinet');openOrderModal()">➕ Новая заявка</button>` : ''}
       </div>
     </div>
 
