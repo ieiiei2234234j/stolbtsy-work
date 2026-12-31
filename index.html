@@ -3429,18 +3429,16 @@ async function renderAdminUsers(){
             ${u.is_admin ? '<span class="badge open">Админ</span>' : ''}
             ${u.is_banned ? '<span class="badge rejected">Бан</span>' : ''}
             ${u.is_frozen ? '<span class="badge pending">Заморожен</span>' : ''}
-            ${muted ? '<span class="badge pending">Мут</span>' : ''}
-          </div>
+                      ${isMuted ? '<span class="badge pending">Мут</span>' : ''}
         </div>
-        <div class="admin-actions" style="margin-top:0">
-          <button type="button" class="btn-pill" onclick="adminMuteUser('${u.id}', 24)">Мут 24ч</button>
-          <button type="button" class="btn-pill" onclick="adminMuteUser('${u.id}', 0)">Снять мут</button>
-          <button type="button" class="btn-pill" onclick="adminToggleFreeze('${u.id}', ${!u.is_frozen})">${u.is_frozen ? 'Разморозить' : 'Заморозить'}</button>
-          <button type="button" class="btn-pill danger" onclick="adminToggleBan('${u.id}', ${!u.is_banned})">${u.is_banned ? 'Разбанить' : 'Забанить'}</button>
-          <button type="button" class="btn-pill" onclick="adminGrantPro('${u.id}', 7)">+7д PRO</button>
-          <button type="button" class="btn-pill" onclick="adminRevokePro('${u.id}')">Снять PRO</button>
-          <button type="button" class="btn-pill" onclick="adminGrantPoints('${u.id}', 50)">+50 Б</button>
-        </div>
+      </div>
+      <div class="admin-actions" style="margin-top:0">
+        <button type="button" class="btn-pill ${isMuted ? 'success' : ''}" onclick="adminMuteUser('${u.id}', ${isMuted ? 0 : 24})">${isMuted ? '🔊 Размутить' : '🔇 Мут 24ч'}</button>
+        <button type="button" class="btn-pill ${isFrozen ? 'success' : ''}" onclick="adminToggleFreeze('${u.id}', ${!isFrozen})">${isFrozen ? '❄️ Разморозить' : '🧊 Заморозить'}</button>
+        <button type="button" class="btn-pill ${isBanned ? 'success' : 'danger'}" onclick="adminToggleBan('${u.id}', ${!isBanned})">${isBanned ? '✅ Разбанить' : '⛔ Забанить'}</button>
+        <button type="button" class="btn-pill" onclick="adminGrantPro('${u.id}', 7)">⭐ +7д PRO</button>
+        <button type="button" class="btn-pill" onclick="adminRevokePro('${u.id}')">✖ Снять PRO</button>
+      </div>
       </div>`;
   }).join('');
 }
