@@ -3436,12 +3436,14 @@ async function renderAdminUsers(){
                       ${isMuted ? '<span class="badge pending">Мут</span>' : ''}
         </div>
       </div>
-      <div class="admin-actions" style="margin-top:0">
-        <button type="button" class="btn-pill ${isMuted ? 'success' : ''}" onclick="adminMuteUser('${u.id}', ${isMuted ? 0 : 24})">${isMuted ? '🔊 Размутить' : '🔇 Мут 24ч'}</button>
-        <button type="button" class="btn-pill ${isFrozen ? 'success' : ''}" onclick="adminToggleFreeze('${u.id}', ${!isFrozen})">${isFrozen ? '❄️ Разморозить' : '🧊 Заморозить'}</button>
-        <button type="button" class="btn-pill ${isBanned ? 'success' : 'danger'}" onclick="adminToggleBan('${u.id}', ${!isBanned})">${isBanned ? '✅ Разбанить' : '⛔ Забанить'}</button>
-        <button type="button" class="btn-pill" onclick="adminGrantPro('${u.id}', 7)">⭐ +7д PRO</button>
-        <button type="button" class="btn-pill" onclick="adminRevokePro('${u.id}')">✖ Снять PRO</button>
+            <div class="admin-actions" style="margin-top:0">
+        <button type="button" class="btn-pill ${isMuted ? 'success' : ''}" onclick="adminMuteUser('${u.id}', ${isMuted ? 0 : 24})">${svgIcon(isMuted ? 'unmute' : 'mute')} ${isMuted ? 'Размутить' : 'Мут 24ч'}</button>
+        <button type="button" class="btn-pill ${isFrozen ? 'success' : ''}" onclick="adminToggleFreeze('${u.id}', ${!isFrozen})">${svgIcon(isFrozen ? 'check' : 'freeze')} ${isFrozen ? 'Разморозить' : 'Заморозить'}</button>
+        <button type="button" class="btn-pill ${isBanned ? 'success' : 'danger'}" onclick="adminToggleBan('${u.id}', ${!isBanned})">${svgIcon(isBanned ? 'check' : 'ban')} ${isBanned ? 'Разбанить' : 'Забанить'}</button>
+        <button type="button" class="btn-pill" onclick="adminGrantPro('${u.id}', 7)">${svgIcon('star')} +7д PRO</button>
+        <button type="button" class="btn-pill" onclick="adminRevokePro('${u.id}')">${svgIcon('x')} Снять PRO</button>
+        <button type="button" class="btn-pill" onclick="adminAdjustPoints('${u.id}', 50)">${svgIcon('plus')} 50 Б</button>
+        <button type="button" class="btn-pill" onclick="adminAdjustPoints('${u.id}', -50)">${svgIcon('minus')} 50 Б</button>
       </div>
       </div>`;
   }).join('');
@@ -3473,16 +3475,25 @@ window.adminGrantPro = async function(userId, days){
   showToast(`Выдано +${days}д PRO`);
 };
 window.adminRevokePro = async function(userId){
-  const { error } = await sb.from('user_entitlements').upsert({ user_id: userId, pro_until: null, updated_at: new Date().toISOString() });
-  if(error){ showToast(error.message); return; }
-  showToast('PRO снята');
+  const { error } = await sb.rpc('admin_revoke_pro', { p_user_id: userId });
+  if(error){ showToast(error.message, 'err'); return; }
+  showToast('PRO снят');
+  await renderAdminUsers();
 };
+
+window.adminAdjustPoints = async function(userId, delta){
+  const { error } = await sb.rpc('admin_adjust_points', {
+    p_user_id: userId,
+    p_delta: Number(delta),
+    p_reason: 'admin_ui'
+  });
+  if(error){ showToast(error.message, 'err'); return; }
+  showToast(delta >= 0 ? `Начислено ${delta} Б` : `Списано ${Math.abs(delta)} Б`);
+  await renderAdminUsers();
+};
+
 window.adminGrantPoints = async function(userId, pts){
-  const { data: w } = await sb.from('points_wallets').select('balance').eq('user_id', userId).maybeSingle();
-  const nextBal = Number(w?.balance || 0) + Number(pts);
-  const { error } = await sb.from('points_wallets').upsert({ user_id: userId, balance: nextBal, updated_at: new Date().toISOString() });
-  if(error){ showToast(error.message); return; }
-  showToast(`Начислено +${pts} Б`);
+  await window.adminAdjustPoints(userId, Number(pts));
 };
 
 function renderAdminFeedback(list){
