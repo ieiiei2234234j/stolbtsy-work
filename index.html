@@ -3415,6 +3415,9 @@ async function renderAdminUsers(){
   box.innerHTML = users.map(u => {
     const code = u.profile_code || 'ID-0000';
     const muted = u.muted_until && new Date(u.muted_until) > new Date();
+          const isMuted = Boolean(u.muted_until && new Date(u.muted_until) > new Date());
+      const isFrozen = Boolean(u.is_frozen);
+      const isBanned = Boolean(u.is_banned);
     return `
       <div class="admin-user-row">
         <div class="admin-user-head">
