@@ -3312,16 +3312,18 @@ $('orderForm').addEventListener('submit', async e => {
   }
   const slotMode = slotCheck?.mode || 'free';
 if(isUrgent){
-  const { error: uErr } = await sb.rpc('rpc_spend_points', {
-    p_amount: URGENT_COST,
+  const urgentIdemKey = `urgent_${currentUser.id}_${Date.now()}`;
+  const { data: uData, error: uErr } = await sb.rpc('rpc_spend_points', {
+    p_idem_key: urgentIdemKey,
+    p_pts: URGENT_COST,
     p_reason: 'urgent_job',
-    p_idem_key: `urgent_${currentUser.id}_${Date.now()}`
   });
-  if(uErr){
+  if(uErr || uData?.ok === false){
     if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' });
-    const msg = String(uErr.message || '').includes('INSUFFICIENT_POINTS')
+    const rawMsg = uErr?.message || uData?.error || 'Ошибка списания баллов за срочность.';
+    const msg = String(rawMsg).toLowerCase().includes('insufficient_points')
       ? 'Для срочной заявки нужно 15 баллов.'
-      : (uErr.message || 'Ошибка списания баллов за срочность.');
+      : rawMsg;
     showMsg($('orderMsg'), msg);
     return;
   }
