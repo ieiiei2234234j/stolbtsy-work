@@ -3447,7 +3447,8 @@ async function renderAdmin(){
   if(adminTab === 'feedback'){ await renderAdminFeedback(box); return; }
 
   const statusFilter = adminTab === 'pending' ? 'pending' : 'open';
-  const { data } = await sb.from('jobs').select('*, profiles(name,phone,age,teen_parent_consent,district,muted_until,banned)').eq('status', statusFilter).order('created_at', { ascending:false });
+    const { data, error } = await sb.from('jobs').select('*, profiles(name,phone,age,teen_parent_consent,district,muted_until,banned)').eq('status', statusFilter).order('created_at', { ascending:false });
+  if(error){ box.innerHTML = `<div class="empty">Ошибка загрузки заявок: ${esc(error.message)}</div>`; return; }
   const list = data || [];
   if(!list.length){ box.innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Заявок на проверке нет' : 'Действующих заявок нет'}</div>`; return; }
 
