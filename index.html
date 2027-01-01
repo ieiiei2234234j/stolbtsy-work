@@ -1416,7 +1416,7 @@ body.xmas-theme .xmas-footer-note{display:inline}
         <textarea id="oDesc" placeholder="Адрес, график, детали, что важно знать"></textarea>
       </div>
       <label class="check">
-        <input type="checkbox" id="oUrgent"> Срочная заявка — нужен человек сегодня (будет выделена · 15 Б)
+        <input type="checkbox" id="oUrgent"> Срочная заявка — нужен человек сегодня (будет выделена · Стоимость 15 Баллов)
       </label>
       <div id="orderMsg"></div>
       <button class="btn-pill primary" type="submit" style="width:100%;padding:13px;font-size:14px">Опубликовать заявку</button>
@@ -3311,10 +3311,21 @@ $('orderForm').addEventListener('submit', async e => {
     showMsg($('orderMsg'), slotErr.message); return;
   }
   const slotMode = slotCheck?.mode || 'free';
-  if(isUrgent){
-    const { error: uErr } = await sb.rpc('rpc_spend_points', { p_amount: URGENT_COST, p_reason: 'urgent_job', p_idem_key: `urg_${currentUser.id}_${Date.now()}` });
-    if(uErr){ if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' }); showMsg($('orderMsg'), 'Для срочной заявки нужно 15 баллов.'); openSubModal('wallet'); return; }
+if(isUrgent){
+  const { error: uErr } = await sb.rpc('rpc_spend_points', {
+    p_amount: URGENT_COST,
+    p_reason: 'urgent_job',
+    p_idem_key: `urgent_${currentUser.id}_${Date.now()}`
+  });
+  if(uErr){
+    if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' });
+    const msg = String(uErr.message || '').includes('INSUFFICIENT_POINTS')
+      ? 'Для срочной заявки нужно 15 баллов.'
+      : (uErr.message || 'Ошибка списания баллов за срочность.');
+    showMsg($('orderMsg'), msg);
+    return;
   }
+}
   const { error } = await sb.from('jobs').insert({ user_id:currentUser.id, title:$('oTitle').value.trim(), category:$('oCategory').value, district, when_text:$('oWhen').value, price:priceNum, age_min:ageMin, age_max:ageMax, allows_teens:allowsTeens, is_urgent:isUrgent, description, status:'pending', expires_at:expiresAt });
   if(error){
     if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' });
