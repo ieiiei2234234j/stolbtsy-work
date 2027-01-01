@@ -1,4 +1,4 @@
-const CACHE_NAME = "stolbtsy-work-v1";
+const CACHE_NAME = "stolbtsy-work-v2";
 const STATIC_ASSETS = [
   "./manifest.json",
   "./icon-192.png",
@@ -28,20 +28,33 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Для HTML всегда пробуем сеть, при офлайне — кэш
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(req).catch(() => caches.match("./index.html"))
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match("./index.html"))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    caches.match(req).then((cached) => {
+      if (cached) return cached;
+      return fetch(req).then((res) => {
+        if (res.ok && STATIC_ASSETS.some((p) => url.pathname.endsWith(p.slice(1)))) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
   );
 });
 
-// Уведомление по сообщению со страницы
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || data.type !== "SHOW_NOTIFICATION") return;
@@ -52,6 +65,7 @@ self.addEventListener("message", (event) => {
       icon: "./icon-192.png",
       badge: "./icon-192.png",
       tag: data.tag || "sw-notif",
+      renotify: false,
       data: { url: data.url || "./" }
     })
   );
