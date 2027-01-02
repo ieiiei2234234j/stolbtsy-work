@@ -482,7 +482,9 @@ button{font-family:inherit;cursor:pointer}
 .pwa-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .pwa-banner-cta{border:none;background:var(--orange);color:#111;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:800}
 .pwa-banner-close{border:1px solid var(--line-2);background:#fff;color:var(--text);width:28px;height:28px;border-radius:50%;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
-
+html.is-tg-miniapp .pwa-banner,
+html.is-tg-miniapp #pwaBanner,
+html.is-tg-miniapp #installBanner{display:none !important}
 /* НОВОГОДНЯЯ ТЕМА (вкл/выкл через body.xmas-theme) */
 .xmas-garland{
   display:none;position:relative;height:54px;width:100%;overflow:hidden;
@@ -2914,15 +2916,46 @@ async function subscribeTelegramRealtime(){
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible'){ refreshTelegramProfile(); loadMaintenanceState(); } });
 window.addEventListener('focus', () => { refreshTelegramProfile(); loadMaintenanceState(); });
 
+function isTelegramMiniApp(){
+  const tg = window.Telegram?.WebApp;
+  if(!tg) return false;
+  const hasInitData = typeof tg.initData === 'string' && tg.initData.length > 0;
+  const hasUser = Boolean(tg.initDataUnsafe?.user?.id);
+  const isKnownPlatform = Boolean(tg.platform && tg.platform !== 'unknown');
+  return hasInitData || hasUser || isKnownPlatform;
+}
+
 /* PWA */
 (function initPwaBanner(){
   const banner = $('pwaBanner'), closeBtn = $('pwaBannerClose'), installBtn = $('pwaBannerInstall'), dontShowChk = $('pwaDontShow');
   if(!banner || !closeBtn) return;
+
+  const isTg = isTelegramMiniApp();
+  document.documentElement.classList.toggle('is-tg-miniapp', isTg);
+
   const isDismissed = localStorage.getItem('pwaBannerHidden') === '1';
-  if(!isStandaloneMode() && !isDismissed) banner.style.display = 'flex';
-  closeBtn.addEventListener('click', () => { if(dontShowChk && dontShowChk.checked) localStorage.setItem('pwaBannerHidden', '1'); banner.style.display = 'none'; });
+  if(!isTg && !isStandaloneMode() && !isDismissed){
+    banner.style.display = 'flex';
+  } else {
+    banner.style.display = 'none';
+  }
+
+  closeBtn.addEventListener('click', () => {
+    if(dontShowChk && dontShowChk.checked) localStorage.setItem('pwaBannerHidden', '1');
+    banner.style.display = 'none';
+  });
+
   installBtn?.addEventListener('click', async () => {
-    if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ banner.style.display = 'none'; $('installBanner').style.display = 'none'; } return; }
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if(outcome === 'accepted'){
+        banner.style.display = 'none';
+        $('installBanner').style.display = 'none';
+      }
+      return;
+    }
     $('modalInstall').classList.add('open');
   });
 })();
@@ -3804,7 +3837,7 @@ async function adminClearReports(id){
   if(error){ showToast(error.message); return; } showToast('Жалоба снята'); await renderAdmin(); await loadJobs();
 }
 
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
+window.addEventListener('beforeinstallprompt', e => { if(isTelegramMiniApp()) return; e.preventDefault(); deferredInstallPrompt = e; });
 $('btnInstallApp').addEventListener('click', async () => { if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; } $('modalInstall').classList.add('open'); });
 
 sb.auth.onAuthStateChange(async (event) => {
