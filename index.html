@@ -3655,6 +3655,7 @@ sb.auth.onAuthStateChange(async (event) => { if(event === 'SIGNED_IN' || event =
   observeReveals();
   await loadMaintenanceState();
   subscribeMaintenanceRealtime();
+  await tryTelegramMiniAppAutoLogin();
   await refreshUser();
   await loadJobs();
   sb.channel('public-jobs').on('postgres_changes', { event:'*', schema:'public', table:'jobs' }, () => loadJobs()).subscribe();
