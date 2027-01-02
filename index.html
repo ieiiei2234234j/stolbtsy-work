@@ -1618,6 +1618,9 @@ body.xmas-theme .xmas-footer-note{display:inline}
               <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
               <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
             </div>
+            <div class="field-hint" style="margin-top:4px">
+  При входе через Mini App Telegram привязывается автоматически. Если сообщения не приходят — откройте @stolbtsyworkbot и нажмите Start.
+</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
               <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
@@ -3040,10 +3043,15 @@ async function tryTelegramMiniAppAutoLogin() {
       token_hash: data.token_hash,
       type: 'magiclink',
     });
-    if (error) {
+        if (error) {
       console.error('TG auto-login verifyOtp error:', error);
       return false;
     }
+
+    if (data.tg_linked_auto) {
+      sessionStorage.setItem('tgAutoLinked', String(data.telegram_id || '1'));
+    }
+
     return true;
   } catch (e) {
     console.error('TG auto-login error:', e);
@@ -3124,12 +3132,20 @@ $('pAge').addEventListener('input', () => syncProfileTeenUI($('pAge').value, $('
 
 function syncTelegramProfileUI(p){
   const linked = Boolean(p?.telegram_chat_id);
-  $('tgStatusText').textContent = linked ? `Привязан (chat_id: ${p.telegram_chat_id})` : 'Не привязан';
-  const btnUnlink = $('btnUnlinkTelegram'); if(btnUnlink) btnUnlink.style.display = linked ? 'inline-flex' : 'none';
+  $('tgStatusText').textContent = linked
+    ? `Привязан к уведомлениям (chat_id: ${p.telegram_chat_id}). Для доставки в личку нажмите Start в @${TG_BOT_USERNAME}`
+    : 'Не привязан';
+  const btnUnlink = $('btnUnlinkTelegram');
+  if(btnUnlink) btnUnlink.style.display = linked ? 'inline-flex' : 'none';
   $('pNotifyTg').checked = p?.notify_tg !== false;
   $('pNotifyPush').checked = p?.notify_push !== false && ('Notification' in window) && Notification.permission === 'granted';
-  if(p?.tg_link_code && !linked){ $('tgLinkRow').style.display = 'flex'; $('tgLinkCode').textContent = p.tg_link_code; $('tgLinkHref').href = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`; }
-  else $('tgLinkRow').style.display = 'none';
+  if(p?.tg_link_code && !linked){
+    $('tgLinkRow').style.display = 'flex';
+    $('tgLinkCode').textContent = p.tg_link_code;
+    $('tgLinkHref').href = `https://t.me/${TG_BOT_USERNAME}?start=${encodeURIComponent(p.tg_link_code)}`;
+  } else {
+    $('tgLinkRow').style.display = 'none';
+  }
 }
 
 window.unlinkTelegram = async function(){
@@ -3657,6 +3673,13 @@ sb.auth.onAuthStateChange(async (event) => { if(event === 'SIGNED_IN' || event =
   subscribeMaintenanceRealtime();
   await tryTelegramMiniAppAutoLogin();
   await refreshUser();
+    const autoLinkedId = sessionStorage.getItem('tgAutoLinked');
+  if (autoLinkedId) {
+    sessionStorage.removeItem('tgAutoLinked');
+    showToast(
+      `Telegram привязан к уведомлениям. Если бот ещё не запускали — нажмите Start в @${TG_BOT_USERNAME}`
+    );
+  }
   await loadJobs();
   sb.channel('public-jobs').on('postgres_changes', { event:'*', schema:'public', table:'jobs' }, () => loadJobs()).subscribe();
 })();
