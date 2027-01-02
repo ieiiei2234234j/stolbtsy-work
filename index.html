@@ -1613,19 +1613,18 @@ body.xmas-theme .xmas-footer-note{display:inline}
         </div>
 
         <div class="tg-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <div>
-          <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
-          <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
-          <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
-        </div>
-      </div>
-      <div class="field-hint" style="margin-top:0">
-        При входе через Mini App Telegram привязывается автоматически. Если сообщения не приходят — откройте @stolbtsyworkbot и нажмите Start.
-      </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div>
+              <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
+              <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
+              <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
+            </div>
+          </div>
+          <div class="field-hint" style="margin-top:0">
+            При входе через Mini App Telegram привязывается автоматически. Если сообщения не приходят — откройте @stolbtsyworkbot и нажмите Start.
           </div>
           <div class="tg-code-row" id="tgLinkRow" style="display:none">
             <span class="tg-code-pill" id="tgLinkCode"></span>
@@ -3028,8 +3027,39 @@ async function tryTelegramMiniAppAutoLogin() {
   tg.ready();
   tg.expand();
 
+  const tgUserId = tg.initDataUnsafe?.user?.id;
+  if (tgUserId) {
+    localStorage.setItem('lastTgId', String(tgUserId));
+  }
+
   const { data: { session } } = await sb.auth.getSession();
-  if (session) return true;
+  if (session) {
+    if (!currentUser) {
+      const { data: { user } } = await sb.auth.getUser();
+      currentUser = user || null;
+    }
+    if (currentUser && !currentProfile) {
+      const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+      currentProfile = data || { id: currentUser.id };
+    }
+    if (currentUser && !currentProfile?.telegram_chat_id) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/tg-webapp-auth`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ initData }),
+        });
+        const data = await res.json();
+        const resolvedId = tgUserId || data?.telegram_id;
+        if (resolvedId) localStorage.setItem('lastTgId', String(resolvedId));
+        if (data?.tg_linked_auto) {
+          sessionStorage.setItem('tgAutoLinked', String(resolvedId || '1'));
+        }
+        await refreshTelegramProfile();
+      } catch (_) {}
+    }
+    return true;
+  }
 
   try {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/tg-webapp-auth`, {
@@ -3044,13 +3074,18 @@ async function tryTelegramMiniAppAutoLogin() {
       token_hash: data.token_hash,
       type: 'magiclink',
     });
-        if (error) {
+    if (error) {
       console.error('TG auto-login verifyOtp error:', error);
       return false;
     }
 
+    const resolvedId = tgUserId || data.telegram_id;
+    if (resolvedId) {
+      localStorage.setItem('lastTgId', String(resolvedId));
+    }
+
     if (data.tg_linked_auto) {
-      sessionStorage.setItem('tgAutoLinked', String(data.telegram_id || '1'));
+      sessionStorage.setItem('tgAutoLinked', String(resolvedId || '1'));
     }
 
     return true;
@@ -3060,11 +3095,29 @@ async function tryTelegramMiniAppAutoLogin() {
   }
 }
 
+async function mergeTelegramAccountIfNeeded(){
+  const rawId = window.Telegram?.WebApp?.initDataUnsafe?.user?.id || localStorage.getItem('lastTgId');
+  const tgId = Number(rawId);
+  if(!currentUser || !tgId || !Number.isFinite(tgId) || tgId <= 0) return;
+  const email = (currentUser.email || '').toLowerCase();
+  if(email.endsWith('@stolbtsy.local')) return;
+
+  const { data, error } = await sb.rpc('rpc_merge_telegram_account', { p_telegram_id: tgId });
+  if(error){ console.error('Merge TG account error:', error); return; }
+  if(data?.merged){
+    localStorage.removeItem('lastTgId');
+    await refreshUser();
+    await loadJobs();
+    showToast('Telegram-аккаунт объединён с основным профилем');
+  }
+}
+
 async function loginWithTelegram(){
   if (window.Telegram?.WebApp?.initData) {
     const ok = await tryTelegramMiniAppAutoLogin();
     if (ok) {
       await refreshUser();
+      consumeTgAutoLinkedToast();
       closeModal('auth');
       showToast('Вы вошли через Telegram');
       return;
@@ -3102,10 +3155,13 @@ $('authForm').addEventListener('submit', async e => {
       const { error } = await sb.auth.signUp({ email, password, options:{ data:{ name, age, teen_parent_consent: parentConsent } } }); if(error) throw error;
       const { error: e2 } = await sb.auth.signInWithPassword({ email, password }); if(e2) throw e2;
       await refreshUser(); if(currentUser && age){ await sb.from('profiles').update({ age, teen_parent_consent: parentConsent }).eq('id', currentUser.id); await refreshUser(); }
+      await mergeTelegramAccountIfNeeded();
       closeModal('auth'); showToast('Регистрация успешна');
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password }); if(error) throw error;
-      await refreshUser(); closeModal('auth'); showToast('Вы вошли');
+      await refreshUser();
+      await mergeTelegramAccountIfNeeded();
+      closeModal('auth'); showToast('Вы вошли');
     }
   }catch(err){ showMsg($('authMsg'), err.message || 'Ошибка входа'); }
   finally{ $('authSubmit').disabled = false; }
@@ -3305,236 +3361,265 @@ async function refreshUser(){
       if(tgProfileChannel){ await sb.removeChannel(tgProfileChannel); tgProfileChannel = null; tgSubscribedUserId = null; }
       if(billingChannel){ await sb.removeChannel(billingChannel); billingChannel = null; }
       if(adminPaymentsChannel){ await sb.removeChannel(adminPaymentsChannel); adminPaymentsChannel = null; }
-      updateHeader(); updateMinePill(); updateNotifCounter(); await loadBillingData(); await renderAdmin(); renderMaintenanceScreen(); renderBanScreen(); return;
+      renderBanScreen();
+      await loadBillingData(); updateNotifCounter(); updateHeader(); updateMinePill(); $('adminSection').style.display = 'none';
+      renderMaintenanceScreen();
+      return;
     }
-    const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
+    const { data } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
     currentProfile = data || { id: currentUser.id };
-    updateHeader(); updateMinePill(); await loadBillingData(); await loadNotifications();
-    subscribeNotificationsRealtime(); subscribeTelegramRealtime(); subscribeBillingRealtime();
-    await subscribeAdminPaymentsRealtime();
-    await updateIncomingCounter(); await renderAdmin(); renderMaintenanceScreen(); renderBanScreen();
+    renderBanScreen();
+    await loadBillingData(); subscribeBillingRealtime(); await subscribeTelegramRealtime();
+    await loadNotifications(); subscribeNotificationsRealtime(); updateHeader(); updateMinePill();
+    renderMaintenanceScreen();
+    if(currentProfile?.is_admin){
+      $('adminSection').style.display = 'block';
+      await subscribeAdminPaymentsRealtime();
+      await renderAdmin();
+    } else {
+      $('adminSection').style.display = 'none';
+      if(adminPaymentsChannel){ await sb.removeChannel(adminPaymentsChannel); adminPaymentsChannel = null; }
+    }
+    await updateIncomingCounter();
   } finally {
     isRefreshingUser = false;
   }
 }
 
-function updateHeader(){
-  const logged = Boolean(currentUser);
-  $('btnLogin').style.display = logged ? 'none' : 'inline-flex';
-  $('btnProfile').style.display = logged ? 'inline-flex' : 'none';
-  if(logged){ const rawName = (currentProfile?.name || currentUser.email || 'Профиль').trim(); $('btnProfileLabel').textContent = rawName.split(/\s+/)[0].slice(0, 12); }
-  const isAdmin = Boolean(currentProfile?.is_admin);
-  $('btnAdminJump').style.display = isAdmin ? 'inline-flex' : 'none';
-  $('adminSection').style.display = isAdmin ? 'block' : 'none';
+function consumeTgAutoLinkedToast(){
+  const marker = sessionStorage.getItem('tgAutoLinked');
+  if(!marker) return;
+  sessionStorage.removeItem('tgAutoLinked');
+  const linked = Boolean(currentProfile?.telegram_chat_id);
+  showToast(linked ? 'Telegram привязан к аккаунту' : 'Вход выполнен — откройте @stolbtsyworkbot и нажмите Start');
 }
 
+function updateHeader(){
+  const btnLogin = $('btnLogin'), btnProfile = $('btnProfile'), btnAdminJump = $('btnAdminJump');
+  if(currentUser){
+    btnLogin.style.display = 'none'; btnProfile.style.display = 'inline-flex';
+    const baseName = currentProfile?.name ? currentProfile.name.trim().split(/\s+/)[0] : 'Профиль';
+    $('btnProfileLabel').textContent = baseName;
+    btnAdminJump.style.display = currentProfile?.is_admin ? 'inline-flex' : 'none';
+  } else {
+    btnLogin.style.display = 'inline-flex'; btnProfile.style.display = 'none'; btnAdminJump.style.display = 'none';
+  }
+}
 function updateMinePill(){
-  const pill = $('pillMine'), canMatch = Boolean(currentProfile && (currentProfile.district || (currentProfile.categories && currentProfile.categories.length) || isTeenAge(Number(currentProfile.age))));
+  const pill = $('pillMine'), canMatch = Boolean(currentUser && currentProfile && (currentProfile.district || (currentProfile.categories && currentProfile.categories.length)));
   pill.style.display = canMatch ? 'inline-block' : 'none';
   if(!canMatch && state.mine){ state.mine = false; pill.classList.remove('active'); }
 }
 
 function openOrderModal(){
-  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); showToast('Аккаунт заблокирован'); return; }
+  if(!currentUser){ openAuth(); showToast('Войдите, чтобы разместить заявку'); return; }
+  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); return; }
+  const mutedUntil = currentProfile?.muted_until ? new Date(currentProfile.muted_until) : null;
+  if(mutedUntil && mutedUntil > new Date() && !currentProfile?.is_admin){ showToast('Вам временно запрещена публикация заявок'); return; }
   $('modalOrder').classList.add('open'); $('orderMsg').innerHTML = '';
+  const digits = (currentProfile?.phone || '').replace(/\D/g, '');
+  if(digits.startsWith('375')) $('oPhoneDigits').value = digits.slice(3, 12);
   payMode = 'fixed'; paySplit = 'per_person';
   document.querySelectorAll('#payModes .pay-mode').forEach(b => b.classList.toggle('active', b.dataset.mode === 'fixed'));
   document.querySelectorAll('#paySplitToggle .split-btn').forEach(b => b.classList.toggle('active', b.dataset.split === 'per_person'));
   $('oWorkers').value = '1'; $('oPay').value = ''; syncPayUI();
-  if(currentProfile){
-    const d = currentProfile.district || 'Столбцы', sel = $('oDistrict'), exists = Array.from(sel.options).some(o => o.value === d);
-    if(exists){ sel.value = d; $('oDistrictCustom').style.display = 'none'; $('oDistrictCustom').value = ''; }
-    else { sel.value = '__custom'; $('oDistrictCustom').style.display = 'block'; $('oDistrictCustom').value = d; }
-    const digits = (currentProfile.phone || '').replace(/\D/g, '');
-    $('oPhoneDigits').value = digits.startsWith('375') ? digits.slice(3, 12) : digits.slice(0, 9);
-    $('oTelegram').value = '';
-  }
 }
-
 $('oAge').addEventListener('change', () => { $('customAgeField').style.display = $('oAge').value === 'custom' ? 'block' : 'none'; });
-$('oAllowsTeens').addEventListener('change', e => { $('oTeenHint').style.display = e.target.checked ? 'flex' : 'none'; });
+$('oAllowsTeens').addEventListener('change', () => { $('oTeenHint').style.display = $('oAllowsTeens').checked ? 'flex' : 'none'; if($('oAllowsTeens').checked && !$('oAge').value) $('oAge').value = '14-17'; });
+
+function expireToIso(val){
+  const now = Date.now();
+  if(val === 'today'){ const end = new Date(); end.setHours(23,59,59,999); return end.toISOString(); }
+  if(val === '24h') return new Date(now + 24*3600*1000).toISOString();
+  if(val === '3d') return new Date(now + 3*24*3600*1000).toISOString();
+  if(val === 'week') return new Date(now + 7*24*3600*1000).toISOString();
+  return null;
+}
 
 $('orderForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); showToast('Аккаунт заблокирован'); return; }
-  if(!currentUser){ openAuth(); showToast('Войдите, чтобы опубликовать заявку'); return; }
-  const phoneDigits = $('oPhoneDigits').value.replace(/\D/g, ''), tg = $('oTelegram').value.trim();
-  if(!phoneDigits && !tg){ showMsg($('orderMsg'), 'Укажите телефон или @username в Telegram'); return; }
-  if(phoneDigits && (phoneDigits.length < 4 || phoneDigits.length > 9)){ showMsg($('orderMsg'), 'Введите 4–9 цифр номера после +375'); return; }
-  const phone = phoneDigits ? `+375${phoneDigits}` : '', contactParts = [];
-  if(phone) contactParts.push(`Тел.: ${phone}`); if(tg) contactParts.push(`TG: ${tg}`);
+  e.preventDefault(); if(!currentUser) return;
+  let ageMin=null, ageMax=null; const ageVal = $('oAge').value;
+  if(ageVal === '14-17'){ ageMin=14; ageMax=17; } else if(ageVal === '18-25'){ ageMin=18; ageMax=25; } else if(ageVal === '25-99'){ ageMin=25; ageMax=99; }
+  else if(ageVal === 'custom'){ ageMin = $('oAgeMin').value ? Number($('oAgeMin').value) : null; ageMax = $('oAgeMax').value ? Number($('oAgeMax').value) : null; }
+  const allowsTeens = Boolean($('oAllowsTeens').checked) || (ageMin !== null && ageMin <= 17);
+  const phoneDigits = $('oPhoneDigits').value.replace(/\D/g, ''), tgHandle = $('oTelegram').value.trim();
+  if(phoneDigits && (phoneDigits.length < 4 || phoneDigits.length > 9)){ showMsg($('orderMsg'), 'Введите остаток номера после +375 (от 4 до 9 цифр)'); return; }
+  const contacts = []; if(phoneDigits) contacts.push(`Тел.: +375${phoneDigits}`); if(tgHandle) contacts.push(`TG: ${tgHandle}`);
+  const contactLine = contacts.length ? `Контакт: ${contacts.join(' · ')}` : (currentProfile?.phone ? `Тел.: ${currentProfile.phone}` : '');
   const district = $('oDistrict').value === '__custom' ? $('oDistrictCustom').value.trim() : $('oDistrict').value;
-  if(!district){ showMsg($('orderMsg'), 'Укажите город или посёлок'); return; }
-  const ageSel = $('oAge').value; let ageMin = null, ageMax = null;
-  if(ageSel === 'custom'){ ageMin = $('oAgeMin').value ? Number($('oAgeMin').value) : null; ageMax = $('oAgeMax').value ? Number($('oAgeMax').value) : null; }
-  else if(ageSel){ const [a,b] = ageSel.split('-'); ageMin = Number(a); ageMax = Number(b); }
-  const allowsTeens = Boolean($('oAllowsTeens').checked); if(allowsTeens && (ageMin === null || ageMin > 14)) ageMin = 14;
-  const isUrgent = Boolean($('oUrgent').checked), kind = $('oKind').value, workers = Number($('oWorkers').value || 1), priceNum = payMode === 'negotiable' || !$('oPay').value ? null : Number($('oPay').value);
-  const expMap = { today:24, '24h':24, '3d':72, week:168 }, expiresAt = new Date(Date.now() + (expMap[$('oExpire').value] || 24)*3600*1000).toISOString();
-  const metaTag = `[pay:${payMode}|${workers}|${paySplit}][kind:${kind}]`, bodyDesc = $('oDesc').value.trim();
-  const description = `${metaTag}\nКонтакт: ${contactParts.join(' · ')}${bodyDesc ? '\n' + bodyDesc : ''}`;
+  if(!district){ showMsg($('orderMsg'), 'Укажите населённый пункт'); return; }
+  const kind = $('oKind').value, workers = Number($('oWorkers').value || 1), rawPay = $('oPay').value ? Number($('oPay').value) : null, effectivePay = payMode === 'negotiable' ? null : rawPay;
+  const descParts = [`[pay:${payMode}|${paySplit}|${workers}]`, `[kind:${kind}]`];
+  if(contactLine) descParts.push(contactLine); if($('oDesc').value.trim()) descParts.push($('oDesc').value.trim());
+  const isUrgent = Boolean($('oUrgent').checked);
 
-  const { data: slotCheck, error: slotErr } = await sb.rpc('rpc_consume_job_slot');
-  if(slotErr){
-    if(slotErr.message.includes('JOB_SLOT_LIMIT_REACHED')){ showMsg($('orderMsg'), 'Лимит открытых заявок исчерпан. Купите +1 слот (25 Б) или PRO.'); openSubModal('wallet'); return; }
-    showMsg($('orderMsg'), slotErr.message); return;
-  }
-  const slotMode = slotCheck?.mode || 'free';
-if(isUrgent){
-  const urgentIdemKey = `urgent_${currentUser.id}_${Date.now()}`;
-  const { data: uData, error: uErr } = await sb.rpc('rpc_spend_points', {
-    p_idem_key: urgentIdemKey,
-    p_pts: URGENT_COST,
-    p_reason: 'urgent_job',
+  const { data: created, error } = await sb.rpc('rpc_create_job_with_quota', {
+    p_title:$('oTitle').value.trim(), p_category:$('oCategory').value, p_district:district, p_when_text:$('oWhen').value,
+    p_price:effectivePay, p_description:descParts.join('\n'), p_age_min:ageMin, p_age_max:ageMax, p_allows_teens:allowsTeens,
+    p_is_urgent:isUrgent, p_expires_at:expireToIso($('oExpire').value), p_urgent_cost:URGENT_COST
   });
-  if(uErr || uData?.ok === false){
-    if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' });
-    const rawMsg = uErr?.message || uData?.error || 'Ошибка списания баллов за срочность.';
-    const msg = String(rawMsg).toLowerCase().includes('insufficient_points')
-      ? 'Для срочной заявки нужно 15 баллов.'
-      : rawMsg;
-    showMsg($('orderMsg'), msg);
+  if(error){
+    const m = error.message || '';
+    if(m.includes('JOB_LIMIT_REACHED')) showMsg($('orderMsg'), 'Достигнут лимит открытых заявок. Купите PRO или +1 слот за баллы.');
+    else if(m.includes('INSUFFICIENT_POINTS')) showMsg($('orderMsg'), `Для срочной заявки нужно ${URGENT_COST} баллов.`);
+    else if(m.includes('USER_MUTED')) showMsg($('orderMsg'), 'Вам временно запрещена публикация заявок.');
+    else showMsg($('orderMsg'), m || 'Ошибка публикации');
     return;
   }
-}
-  const { error } = await sb.from('jobs').insert({ user_id:currentUser.id, title:$('oTitle').value.trim(), category:$('oCategory').value, district, when_text:$('oWhen').value, price:priceNum, age_min:ageMin, age_max:ageMax, allows_teens:allowsTeens, is_urgent:isUrgent, description, status:'pending', expires_at:expiresAt });
-  if(error){
-    if(slotMode === 'points') await sb.rpc('rpc_refund_points', { p_amount: 25, p_reason: 'refund_slot' });
-    if(isUrgent) await sb.rpc('rpc_refund_points', { p_amount: URGENT_COST, p_reason: 'refund_urgent' });
-    showMsg($('orderMsg'), error.message); return;
-  }
-  await loadBillingData(); closeModal('order'); $('orderForm').reset(); $('customAgeField').style.display = 'none'; $('oTeenHint').style.display = 'none'; $('oDistrictCustom').style.display = 'none';
-  showToast('Заявка отправлена на проверку'); await renderAdmin();
+  if(created?.id && currentProfile?.phone && !phoneDigits) await sb.from('jobs').update({ contact_phone: currentProfile.phone }).eq('id', created.id);
+  closeModal('order'); $('orderForm').reset(); $('oDistrictCustom').style.display = 'none'; $('oTeenHint').style.display = 'none';
+  await loadBillingData(); showToast('Заявка отправлена на проверку'); await renderAdmin();
 });
 
 function parseJobMeta(desc){
-  const raw = desc || '', payMatch = raw.match(/^\[pay:(hourly|daily|fixed|negotiable)\|([1-4])\|(per_person|total)\]/), kindMatch = raw.match(/\[kind:(gig|permanent)\]/);
-  const reports = [];
-  const multiMatch = raw.match(/\[жалобы:(\{.*\})\]/);
-  if(multiMatch){ try{ const parsed = JSON.parse(multiMatch[1]); if(Array.isArray(parsed.items)) reports.push(...parsed.items); }catch(_){} }
-  if(!reports.length){ const singleRe = /\[жалоба:([^\]]+)\]/g; let m; while((m = singleRe.exec(raw)) !== null) reports.push({ uid:'', name:'Пользователь', text:m[1].trim(), at:'' }); }
-  const contactMatch = raw.match(/^Контакт:\s*(.+)$/m);
-  const cleanDesc = raw.replace(/^\[pay:[^\]]+\]/, '').replace(/\[kind:(gig|permanent)\]/, '').replace(/^Контакт:\s*.+$/m, '').replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, '').trim();
-  return { payMode: payMatch ? payMatch[1] : 'fixed', workers: payMatch ? Number(payMatch[2]) : 1, split: payMatch ? payMatch[3] : 'per_person', kind: kindMatch ? kindMatch[1] : 'gig', contact: contactMatch ? contactMatch[1].trim() : '', reports, cleanDesc };
+  const s = desc || '', payMatch = s.match(/^\[pay:(hourly|daily|fixed|negotiable)\|(per_person|total)\|(\d+)\]/), kindMatch = s.match(/\[kind:(gig|permanent)\]/), contactMatch = s.match(/^Контакт:\s*(.+)$/m);
+  let reports = [];
+  const multiMatch = s.match(/\[жалобы:(\{.*\})\]/);
+  if(multiMatch){ try{ const parsed = JSON.parse(multiMatch[1]); if(Array.isArray(parsed.items)) reports = parsed.items; }catch(_){} }
+  else { const legacyMatch = s.match(/\[жалоба:([^\]]+)\]/); if(legacyMatch) reports = [{ uid:'legacy', name:'Пользователь', text:legacyMatch[1].trim(), at:'' }]; }
+  const cleanDesc = s.replace(/^\[pay:[^\]]+\]\n?/, '').replace(/\[kind:(gig|permanent)\]\n?/g, '').replace(/^Контакт:\s*.+\n?/m, '').replace(/\n?\[жалобы:\{.*\}\]/g, '').replace(/\n?\[жалоба:[^\]]+\]/g, '').trim();
+  return { mode: payMatch ? payMatch[1] : 'fixed', split: payMatch ? payMatch[2] : 'per_person', workers: payMatch ? Number(payMatch[3]) : 1, kind: kindMatch ? kindMatch[1] : 'gig', contact: contactMatch ? contactMatch[1].trim() : '', reports, cleanDesc };
 }
 function formatJobPay(j, meta){
   if(!j.price) return 'Договорная';
-  const unit = meta.payMode === 'hourly' ? 'BYN/ч' : meta.payMode === 'daily' ? 'BYN/д' : 'BYN';
-  const suffix = meta.workers > 1 ? (meta.split === 'per_person' ? ' / чел.' : ' / всех') : '';
-  return `${esc(j.price)} <small>${unit}${esc(suffix)}</small>`;
+  const unit = meta.mode === 'hourly' ? 'BYN/час' : meta.mode === 'daily' ? 'BYN/день' : 'BYN';
+  const split = meta.workers > 1 ? (meta.split === 'per_person' ? 'на чел.' : 'на всех') : '';
+  return `${j.price} <small>${esc(unit)}${split ? ' · ' + esc(split) : ''}</small>`;
 }
 function formatJobPayPlain(j, meta){
   if(!j.price) return 'Договорная';
-  const unit = meta.payMode === 'hourly' ? 'BYN/ч' : meta.payMode === 'daily' ? 'BYN/д' : 'BYN';
-  const suffix = meta.workers > 1 ? (meta.split === 'per_person' ? ' / чел.' : ' / всех') : '';
-  return `${j.price} ${unit}${suffix}`;
+  const unit = meta.mode === 'hourly' ? 'BYN/час' : meta.mode === 'daily' ? 'BYN/день' : 'BYN';
+  return `${j.price} ${unit}`;
 }
-function jobAllowsTeens(j){ return Boolean(j.allows_teens) || (j.age_min !== null && Number(j.age_min) <= 17); }
-function ageLabel(j){
-  if(jobAllowsTeens(j)) return 'Можно 14–17';
-  if(j.age_min && j.age_max && j.age_max < 99) return `${j.age_min}–${j.age_max} лет`;
-  if(j.age_min && j.age_min >= 25) return `${j.age_min}+ лет`;
-  if(j.age_min) return `от ${j.age_min} лет`;
-  return '';
-}
+function ageLabel(j){ if(j.age_min && j.age_max) return j.age_max >= 99 ? `${j.age_min}+ лет` : `${j.age_min}–${j.age_max} лет`; if(j.age_min) return `от ${j.age_min} лет`; if(j.age_max) return `до ${j.age_max} лет`; return null; }
+function jobAllowsTeens(j){ return Boolean(j.allows_teens) || (j.age_min !== null && j.age_min <= 17); }
 function timeLeft(j){
-  if(!j.expires_at) return ''; const diff = new Date(j.expires_at) - Date.now(); if(diff <= 0) return 'истекло';
-  const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000); return h > 0 ? `ещё ${h}ч` : `ещё ${m}м`;
+  if(!j.expires_at) return null; const diff = new Date(j.expires_at) - Date.now(); if(diff <= 0) return 'истекло';
+  const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000);
+  if(h >= 24) return `${Math.floor(h/24)}д`; return h > 0 ? `${h}ч` : `${m}м`;
 }
 
 async function loadJobs(){
-  const { data, error } = await sb.from('jobs').select('*, profiles(name, phone, age, teen_parent_consent)').eq('status', 'open').order('created_at', { ascending:false });
+  const { data, error } = await sb.from('jobs').select('*, profiles(name, phone, district, categories, age, teen_parent_consent)').eq('status', 'open').order('created_at', { ascending: false });
   if(error){ console.error(error); return; }
   const now = Date.now();
   currentJobs = (data || []).filter(j => !j.expires_at || new Date(j.expires_at).getTime() > now);
-  renderJobs();
+  currentJobs.sort((a, b) => {
+    const aBoost = a.boosted_until && new Date(a.boosted_until).getTime() > now ? 1 : 0;
+    const bBoost = b.boosted_until && new Date(b.boosted_until).getTime() > now ? 1 : 0;
+    if(aBoost !== bBoost) return bBoost - aBoost;
+    if(Boolean(a.is_urgent) !== Boolean(b.is_urgent)) return b.is_urgent ? 1 : -1;
+    return new Date(b.created_at) - new Date(a.created_at);
+  });
+  scheduleRenderJobs();
 }
+function scheduleRenderJobs(){ const list = $('jobsList'); list.classList.add('swapping'); clearTimeout(renderJobsTimer); renderJobsTimer = setTimeout(() => { renderJobs(); list.classList.remove('swapping'); }, 110); }
 
 function renderJobs(){
-  const list = $('jobsList'); list.classList.add('swapping');
-  clearTimeout(renderJobsTimer);
-  renderJobsTimer = setTimeout(() => {
-    const filtered = currentJobs.filter(j => {
-      const meta = parseJobMeta(j.description || '');
-      if(state.kind !== 'all' && meta.kind !== state.kind) return false;
-      if(state.category !== 'all' && j.category !== state.category) return false;
-      if(state.district !== 'all' && j.district !== state.district) return false;
-      if(state.when !== 'all' && j.when_text !== state.when) return false;
-      if(state.teenOnly && !jobAllowsTeens(j)) return false;
+  const list = $('jobsList'), empty = $('emptyMsg'), counter = $('jobsCounter');
+  const filtered = currentJobs.filter(j => {
+    const meta = parseJobMeta(j.description || '');
+    if(state.kind !== 'all' && meta.kind !== state.kind) return false;
+    if(state.category !== 'all' && j.category !== state.category) return false;
+    if(state.district !== 'all' && j.district !== state.district) return false;
+    if(state.when !== 'all' && j.when_text !== state.when) return false;
+    if(state.teenOnly && !jobAllowsTeens(j)) return false;
+    if(state.age !== 'all'){
+      const min = j.age_min ?? 0, max = j.age_max ?? 99;
       if(state.age === 'teen' && !jobAllowsTeens(j)) return false;
-      if(state.age === 'young' && (j.age_max && j.age_max < 18)) return false;
-      if(state.age === 'adult' && (j.age_max && j.age_max < 25)) return false;
-      if(state.mine && currentProfile){
-        const pAge = currentProfile.age ? Number(currentProfile.age) : null, okDistrict = !currentProfile.district || j.district === currentProfile.district;
-        const okCat = !(currentProfile.categories && currentProfile.categories.length) || currentProfile.categories.includes(j.category);
-        const okAge = !pAge || (isTeenAge(pAge) ? jobAllowsTeens(j) : (!j.age_max || j.age_max >= pAge));
-        if(!(okDistrict && okCat && okAge)) return false;
-      }
-      return true;
-    }).sort((a, b) => {
-      const aBoost = a.boosted_until && new Date(a.boosted_until) > new Date() ? 1 : 0, bBoost = b.boosted_until && new Date(b.boosted_until) > new Date() ? 1 : 0;
-      if(bBoost !== aBoost) return bBoost - aBoost;
-      if(Boolean(b.is_urgent) !== Boolean(a.is_urgent)) return Number(b.is_urgent) - Number(a.is_urgent);
-      return new Date(b.created_at) - new Date(a.created_at);
-    });
-    $('jobsCounter').textContent = `${filtered.length} заявок`; $('emptyMsg').style.display = filtered.length ? 'none' : 'block';
-    list.innerHTML = filtered.map(j => {
-      const meta = parseJobMeta(j.description || ''), age = ageLabel(j), left = timeLeft(j), isBoosted = j.boosted_until && new Date(j.boosted_until) > new Date();
-      return `<article class="job ${j.is_urgent ? 'urgent' : ''} ${isBoosted ? 'boosted' : ''}" onclick="openJobDetail('${j.id}')"><div><div class="job-top"><span class="job-cat">${esc(j.category || 'Заявка')}</span><span class="job-time">${esc(j.when_text || '')}</span></div><div class="job-title">${esc(j.title)}</div><div class="job-meta"><span>${esc(j.district || '')}</span>${isBoosted ? `<span class="age">ТОП 24ч</span>` : ''}${age ? `<span class="age">${esc(age)}</span>` : ''}${left ? `<span>${esc(left)}</span>` : ''}</div></div><div class="job-foot"><div class="job-pay">${formatJobPay(j, meta)}</div><span class="job-open-pill">Открыть</span></div></article>`;
-    }).join('');
-    list.classList.remove('swapping'); observeReveals();
-  }, 80);
+      if(state.age === 'young' && !(min <= 25 && max >= 18)) return false;
+      if(state.age === 'adult' && max < 25) return false;
+    }
+    if(state.mine && currentProfile){
+      const dOk = !currentProfile.district || j.district === currentProfile.district;
+      const cats = currentProfile.categories || [];
+      const cOk = !cats.length || cats.includes(j.category);
+      if(!(dOk && cOk)) return false;
+    }
+    return true;
+  });
+  counter.textContent = `${filtered.length} ${filtered.length === 1 ? 'заявка' : (filtered.length >= 2 && filtered.length <= 4 ? 'заявки' : 'заявок')}`;
+  if(!filtered.length){ list.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.innerHTML = filtered.map(j => {
+    const meta = parseJobMeta(j.description || ''), age = ageLabel(j), left = timeLeft(j);
+    const isBoosted = j.boosted_until && new Date(j.boosted_until).getTime() > Date.now();
+    return `
+      <div class="job ${j.is_urgent ? 'urgent' : ''} ${isBoosted ? 'boosted' : ''}" onclick="openJobDetail('${j.id}')">
+        <div>
+          <div class="job-top">
+            <span class="job-cat">${esc(j.category || 'Заявка')}</span>
+            <span class="job-time">${esc(j.when_text || '')}</span>
+          </div>
+          <div class="job-title">${esc(j.title)}</div>
+          <div class="job-meta">
+            <span>${esc(j.district || '')}</span>
+            ${age ? `<span class="age">${esc(age)}</span>` : ''}
+            ${left ? `<span>${esc(left)}</span>` : ''}
+          </div>
+        </div>
+        <div class="job-foot">
+          <div class="job-pay">${formatJobPay(j, meta)}</div>
+          <span class="job-open-pill">Открыть</span>
+        </div>
+      </div>`;
+  }).join('');
+  observeReveals();
 }
 
-$('fKind').onchange = e => { state.kind = e.target.value; $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); renderJobs(); };
-$('fCategory').onchange = e => { state.category = e.target.value; renderJobs(); };
-$('fDistrict').onchange = e => { state.district = e.target.value; renderJobs(); };
-$('fWhen').onchange = e => { state.when = e.target.value; document.querySelectorAll('#fPills .pill[data-when]').forEach(p => p.classList.toggle('active', p.dataset.when === state.when)); renderJobs(); };
-$('fAge').onchange = e => { state.age = e.target.value; renderJobs(); };
-document.querySelectorAll('#fPills .pill[data-when]').forEach(p => p.onclick = () => { state.when = p.dataset.when; $('fWhen').value = state.when; document.querySelectorAll('#fPills .pill[data-when]').forEach(x => x.classList.toggle('active', x === p)); renderJobs(); });
-$('pillPermanent').onclick = () => { state.kind = state.kind === 'permanent' ? 'all' : 'permanent'; $('fKind').value = state.kind; $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); renderJobs(); };
-$('pillTeen').onclick = () => { state.teenOnly = !state.teenOnly; $('pillTeen').classList.toggle('active', state.teenOnly); if(state.teenOnly) $('fAge').value = 'teen'; else if($('fAge').value === 'teen') $('fAge').value = 'all'; state.age = $('fAge').value; renderJobs(); };
-$('pillMine').onclick = () => { state.mine = !state.mine; $('pillMine').classList.toggle('active', state.mine); renderJobs(); };
-function resetFilters(){ state = {kind:'all', category:'all', district:'all', when:'all', age:'all', teenOnly:false, mine:false}; $('fKind').value='all'; $('fCategory').value='all'; $('fDistrict').value='all'; $('fWhen').value='all'; $('fAge').value='all'; document.querySelectorAll('#fPills .pill').forEach(p => p.classList.remove('active')); document.querySelector('#fPills .pill[data-when="all"]').classList.add('active'); renderJobs(); }
+function resetFilters(){
+  state = {kind:'all', category:'all', district:'all', when:'all', age:'all', teenOnly:false, mine:false};
+  $('fKind').value='all'; $('fCategory').value='all'; $('fDistrict').value='all'; $('fWhen').value='all'; $('fAge').value='all';
+  document.querySelectorAll('#fPills .pill').forEach(p => p.classList.remove('active'));
+  document.querySelector('#fPills .pill[data-when="all"]').classList.add('active');
+  scheduleRenderJobs();
+}
+['fKind','fCategory','fDistrict','fWhen','fAge'].forEach(id => $(id).addEventListener('change', () => {
+  state.kind=$('fKind').value; state.category=$('fCategory').value; state.district=$('fDistrict').value; state.when=$('fWhen').value; state.age=$('fAge').value;
+  state.teenOnly = (state.age === 'teen'); $('pillTeen').classList.toggle('active', state.teenOnly);
+  $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); scheduleRenderJobs();
+}));
+document.querySelectorAll('#fPills .pill[data-when]').forEach(p => p.addEventListener('click', () => {
+  state.when = p.dataset.when; $('fWhen').value = state.when;
+  document.querySelectorAll('#fPills .pill[data-when]').forEach(x => x.classList.remove('active')); p.classList.add('active'); scheduleRenderJobs();
+}));
+$('pillPermanent').addEventListener('click', () => { state.kind = (state.kind === 'permanent') ? 'all' : 'permanent'; $('fKind').value = state.kind; $('pillPermanent').classList.toggle('active', state.kind === 'permanent'); scheduleRenderJobs(); });
+$('pillTeen').addEventListener('click', () => { state.teenOnly = !state.teenOnly; state.age = state.teenOnly ? 'teen' : 'all'; $('fAge').value = state.age; $('pillTeen').classList.toggle('active', state.teenOnly); scheduleRenderJobs(); });
+$('pillMine').addEventListener('click', () => { state.mine = !state.mine; $('pillMine').classList.toggle('active', state.mine); scheduleRenderJobs(); });
 
-window.respondJob = async function(jobId){
-  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); showToast('Аккаунт заблокирован'); return; }
+window.respondJob = function(jobId){
   if(!currentUser){ openAuth(); showToast('Войдите, чтобы откликнуться'); return; }
-  const job = currentJobs.find(x => String(x.id) === String(jobId));
-  if(job && job.user_id === currentUser.id){ showToast('Это ваша заявка'); return; }
+  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); return; }
+  const job = currentJobs.find(j => String(j.id) === String(jobId));
   pendingRespondJobId = jobId; $('respJobTitle').textContent = job?.title || 'Откликнуться'; $('respMessage').value = ''; $('respMsg').innerHTML = ''; $('btnRespSubmit').disabled = false; $('modalRespond').classList.add('open');
 };
-
 $('respondForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if(isProfileBanned(currentProfile) && !currentProfile?.is_admin){ renderBanScreen(); showToast('Аккаунт заблокирован'); return; }
-  if(!pendingRespondJobId || !currentUser) return;
-  const message = $('respMessage').value.trim(), btn = $('btnRespSubmit'); btn.disabled = true;
-  const { error } = await sb.from('responses').insert({ job_id: pendingRespondJobId, master_id: currentUser.id, message: message || null, status: 'sent' });
+  e.preventDefault(); if(!pendingRespondJobId || !currentUser) return;
+  const btn = $('btnRespSubmit'); btn.disabled = true;
+  const { error } = await sb.from('responses').insert({ job_id: pendingRespondJobId, master_id: currentUser.id, message: $('respMessage').value.trim() || null });
   btn.disabled = false;
-  if(error){ if(error.code === '23505' || /duplicate/i.test(error.message)){ closeModal('respond'); showToast('Вы уже откликались на эту заявку'); return; } showMsg($('respMsg'), error.message); return; }
-  pendingRespondJobId = null; closeModal('respond'); showToast('Отклик отправлен');
+  if(error){ showMsg($('respMsg'), error.message.includes('duplicate') ? 'Вы уже откликались на эту заявку' : error.message); return; }
+  pendingRespondJobId = null; closeModal('respond'); showToast('Отклик отправлен'); await updateIncomingCounter();
 });
 
 async function renderMyJobs(){
   const el = $('pane-jobs'); if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите</p>'; return; }
   const { data } = await sb.from('jobs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending:false });
-  const list = data || [];
-  if(!list.length){ el.innerHTML = '<p style="color:var(--muted)">Вы пока не размещали заявок</p>'; return; }
-  el.innerHTML = list.map(j => {
+  const jobs = data || []; if(!jobs.length){ el.innerHTML = '<p style="color:var(--muted)">Заявок пока нет</p>'; return; }
+  el.innerHTML = jobs.map(j => {
     const meta = parseJobMeta(j.description || '');
-    return `<div class="list-item"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(j.title)}</h4><span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span></div><div class="meta">${esc(j.category)} · ${esc(j.district)} · ${esc(j.when_text)} · ${esc(formatJobPayPlain(j, meta))}</div>${j.reject_reason ? `<div class="reject-reason">Причина отклонения: ${esc(j.reject_reason)}</div>` : ''}<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-pill danger" onclick='askDeleteJob("${j.id}",${jsAttr(j.title)})'>Удалить</button></div></div>`;
+    return `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h4>${esc(j.title)}</h4><div class="meta">${esc(j.category)} · ${esc(j.district)} · ${esc(j.when_text)} · ${esc(formatJobPayPlain(j, meta))}</div></div><span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span></div>${j.status === 'rejected' && j.reject_reason ? `<div class="reject-reason">Причина отклонения: ${esc(j.reject_reason)}</div>` : ''}<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${j.status === 'open' ? `<button class="btn-pill" onclick="toggleJobStatus('${j.id}','done')">Завершить</button>` : ''}${j.status === 'done' ? `<button class="btn-pill success" onclick="toggleJobStatus('${j.id}','open')">Открыть снова</button>` : ''}<button class="btn-pill" onclick="openEditJobModal('${j.id}')">Редактировать</button><button class="btn-pill danger" onclick='askDeleteJob("${j.id}",${jsAttr(j.title)})'>Удалить</button></div></div>`;
   }).join('');
 }
+async function toggleJobStatus(id, status){ const { error } = await sb.from('jobs').update({ status }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Статус обновлён'); await renderMyJobs(); await loadJobs(); }
 
 async function renderMyResponses(){
   const el = $('pane-responses'); if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите</p>'; return; }
-  const { data } = await sb.from('responses').select('*, jobs(title, district, price, description)').eq('master_id', currentUser.id).order('created_at', { ascending:false });
-  const list = data || [];
-  if(!list.length){ el.innerHTML = '<p style="color:var(--muted)">Откликов пока нет</p>'; return; }
+  const { data } = await sb.from('responses').select('*, jobs(title, category, district, price, when_text, description, profiles(phone))').eq('master_id', currentUser.id).order('created_at', { ascending:false });
+  const list = data || []; if(!list.length){ el.innerHTML = '<p style="color:var(--muted)">Откликов пока нет</p>'; return; }
   el.innerHTML = list.map(r => {
-    const meta = parseJobMeta(r.jobs?.description || '');
-    return `<div class="list-item"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><h4>${esc(r.jobs?.title || 'Заявка')}</h4><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div><div class="meta">${esc(r.jobs?.district || '')} · ${r.jobs?.price ? esc(r.jobs.price) + ' BYN' : 'Договорная'}</div>${meta.contact ? `<div class="meta" style="color:var(--text);font-weight:700;margin-top:6px">Контакт: ${esc(meta.contact)}</div>` : ''}${r.message ? `<div class="inc-msg">${esc(r.message)}</div>` : ''}</div>`;
+    const j = r.jobs || {}, meta = parseJobMeta(j.description || ''), contact = meta.contact || (j.profiles?.phone ? `Тел.: ${j.profiles.phone}` : '');
+    return `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><h4>${esc(j.title || 'Заявка')}</h4><div class="meta">${esc(j.category || '')} · ${esc(j.district || '')} · ${esc(formatJobPayPlain(j, meta))}</div></div><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div>${r.message ? `<div class="inc-msg">${esc(r.message)}</div>` : ''}${contact ? `<div class="inc-contacts"><span class="contact-chip">${esc(contact)}</span></div>` : ''}</div>`;
   }).join('');
 }
 
@@ -3542,27 +3627,35 @@ async function updateIncomingCounter(){
   const btn = $('tabIncomingBtn'); if(!btn || !currentUser){ if(btn) btn.textContent = 'Входящие'; return; }
   const { data: myJobs } = await sb.from('jobs').select('id').eq('user_id', currentUser.id);
   const jobIds = (myJobs || []).map(j => j.id); if(!jobIds.length){ btn.textContent = 'Входящие'; return; }
-  const { count } = await sb.from('responses').select('id', { count:'exact', head:true }).in('job_id', jobIds).eq('status', 'sent');
-  btn.innerHTML = (count || 0) > 0 ? `Входящие <span class="ptab-badge">${count}</span>` : 'Входящие';
+  const { data: resps } = await sb.from('responses').select('id, status').in('job_id', jobIds);
+  const total = (resps || []).length, fresh = (resps || []).filter(r => r.status === 'sent').length;
+  btn.innerHTML = fresh > 0 ? `Входящие <span class="ptab-badge">${fresh}</span>` : (total > 0 ? `Входящие (${total})` : 'Входящие');
 }
 
 async function renderIncoming(){
   const el = $('pane-incoming'); if(!currentUser){ el.innerHTML = '<p style="color:var(--muted)">Войдите</p>'; return; }
-  const { data: myJobs } = await sb.from('jobs').select('id, title, district, status, created_at').eq('user_id', currentUser.id).order('created_at', { ascending:false });
-  if(!(myJobs || []).length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок</p>'; return; }
-  const { data: resps } = await sb.from('responses').select('*, profiles(name, phone, age, teen_parent_consent, district, bio)').in('job_id', myJobs.map(j => j.id)).order('created_at', { ascending:false });
-  const byJob = new Map(); (resps || []).forEach(r => { if(!byJob.has(r.job_id)) byJob.set(r.job_id, []); byJob.get(r.job_id).push(r); });
-  el.innerHTML = myJobs.map(j => {
-    const items = byJob.get(j.id) || [];
-    return `<div class="inc-group"><div class="inc-group-head"><div><div class="inc-group-title">${esc(j.title)}</div><div class="inc-group-sub">${esc(j.district || '')} · ${esc(JOB_STATUS_RU[j.status] || j.status)}</div></div><span class="badge">${items.length} откл.</span></div><div class="inc-list">${items.length ? items.map(r => {
-      const p = r.profiles || {}, phone = p.phone || '', digits = phone.replace(/\D/g, '');
-      return `<div class="inc-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div><b>${esc(p.name || 'Исполнитель')}</b> ${renderJuniorBadge(p)}<div class="meta">${esc(p.district || '')}${p.age ? ` · ${p.age} лет` : ''}</div></div><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div>${r.message ? `<div class="inc-msg">${esc(r.message)}</div>` : ''}${p.bio ? `<div class="inc-bio">${esc(p.bio)}</div>` : ''}<div class="inc-contacts">${phone ? `<span class="contact-chip">${esc(phone)}</span><a class="btn-pill success" href="tel:+${esc(digits)}">Позвонить</a>` : '<span class="meta">Телефон не указан</span>'}<button class="btn-pill primary" onclick="setResponseStatus('${r.id}','accepted')">Принять</button><button class="btn-pill danger" onclick="setResponseStatus('${r.id}','rejected')">Отклонить</button></div></div>`;
-    }).join('') : '<div class="meta" style="padding:6px">Пока нет откликов</div>'}</div></div>`;
-  }).join('');
+  const { data: myJobs } = await sb.from('jobs').select('id, title, category, district, when_text, status').eq('user_id', currentUser.id).order('created_at', { ascending:false });
+  const jobs = myJobs || []; if(!jobs.length){ el.innerHTML = '<p style="color:var(--muted)">У вас пока нет заявок</p>'; return; }
+  const jobIds = jobs.map(j => j.id), { data: resps } = await sb.from('responses').select('*').in('job_id', jobIds).order('created_at', { ascending:false });
+  const list = resps || []; if(!list.length){ el.innerHTML = '<p style="color:var(--muted)">Откликов пока нет</p>'; return; }
+  const masterIds = [...new Set(list.map(r => r.master_id).filter(Boolean))], { data: masters } = await sb.from('profiles').select('id, name, phone, district, bio, age, teen_parent_consent').in('id', masterIds);
+  const masterMap = new Map((masters || []).map(m => [m.id, m])), grouped = new Map();
+  list.forEach(r => { if(!grouped.has(r.job_id)) grouped.set(r.job_id, []); grouped.get(r.job_id).push(r); });
+  let html = '';
+  for(const j of jobs){
+    const jr = grouped.get(j.id) || []; if(!jr.length) continue;
+    html += `<div class="inc-group"><div class="inc-group-head"><div><div class="inc-group-title">${esc(j.title)}</div><div class="inc-group-sub">${esc(j.category)} · ${esc(j.district)} · ${esc(JOB_STATUS_RU[j.status] || j.status)}</div></div><span class="badge">${jr.length} откл.</span></div><div class="inc-list">`;
+    for(const r of jr){
+      const m = masterMap.get(r.master_id) || {}, cleanDigits = (m.phone || '').replace(/[^\d+]/g, '');
+      html += `<div class="inc-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><b>${esc(m.name || 'Исполнитель')}</b> ${renderJuniorBadge(m)}<div class="meta">${esc(m.district || '')}${m.age ? ` · ${m.age} лет` : ''}</div></div><span class="badge ${r.status}">${esc(RESP_STATUS_RU[r.status] || r.status)}</span></div>${m.bio ? `<div class="inc-bio">${esc(m.bio)}</div>` : ''}${r.message ? `<div class="inc-msg">${esc(r.message)}</div>` : ''}<div class="inc-contacts">${m.phone ? `<span class="contact-chip">Тел.: ${esc(m.phone)}</span>` : ''}${cleanDigits ? `<a class="btn-pill success" href="tel:${esc(cleanDigits)}">Позвонить</a>` : ''}${r.status !== 'accepted' ? `<button class="btn-pill success" onclick="setResponseStatus('${r.id}','accepted')">Принять</button>` : ''}${r.status !== 'rejected' ? `<button class="btn-pill" onclick="setResponseStatus('${r.id}','rejected')">Отклонить</button>` : ''}</div></div>`;
+    }
+    html += `</div></div>`;
+  }
+  el.innerHTML = html || '<p style="color:var(--muted)">Откликов пока нет</p>';
 }
+async function setResponseStatus(id, status){ const { error } = await sb.from('responses').update({ status }).eq('id', id); if(error){ showToast(error.message); return; } showToast(status === 'accepted' ? 'Отклик принят' : 'Отклик отклонён'); await renderIncoming(); await updateIncomingCounter(); }
 
-window.setResponseStatus = async function(respId, status){ const { error } = await sb.from('responses').update({ status }).eq('id', respId); if(error){ showToast(error.message); return; } showToast(status === 'accepted' ? 'Отклик принят' : 'Отклик отклонён'); await renderIncoming(); await updateIncomingCounter(); };
-
+/* АДМИНКА */
 function setAdminTab(tab){
   adminTab = tab;
   $('adminTabPending').classList.toggle('active', tab === 'pending');
@@ -3579,104 +3672,147 @@ $('adminTabUsers').onclick = () => setAdminTab('users');
 $('adminTabFeedback').onclick = () => setAdminTab('feedback');
 
 async function renderAdmin(){
+  renderMaintenanceScreen();
   if(!currentProfile?.is_admin) return;
   const [pendRes, actRes, payRes, fbRes] = await Promise.all([
-    sb.from('jobs').select('*, profiles(name, phone, age, teen_parent_consent)').eq('status', 'pending').order('created_at', { ascending:false }),
-    sb.from('jobs').select('*, profiles(name, phone, age, teen_parent_consent)').in('status', ['open','in_progress','done','rejected']).order('created_at', { ascending:false }),
-    sb.from('payment_orders').select('*').order('created_at', { ascending:false }).limit(40),
-    sb.from('feedback').select('*').order('created_at', { ascending:false }).limit(40)
+    sb.from('jobs').select('*, profiles(name, phone, email, age, teen_parent_consent, profile_code)').eq('status', 'pending').order('created_at', { ascending:false }),
+    sb.from('jobs').select('*, profiles(name, phone, email, age, teen_parent_consent, profile_code)').in('status', ['open','in_progress','done','rejected']).order('created_at', { ascending:false }),
+    sb.from('payment_orders').select('*').order('created_at', { ascending:false }).limit(80),
+    sb.from('feedback').select('*').order('created_at', { ascending:false }).limit(60)
   ]);
-  const pending = pendRes.data || [], active = actRes.data || [], payments = payRes.data || [], feedback = fbRes.error ? [] : (fbRes.data || []);
+  const pending = pendRes.data || [], active = actRes.data || [], payments = payRes.data || [];
+  const feedback = fbRes.error ? [] : (fbRes.data || []);
   adminPaymentsCache = payments;
-  payments.forEach(o => { if(o?.id && o?.status) knownOrderStatusMap.set(o.id, o.status); });
+  const reportedCount = active.filter(j => j.reported || parseJobMeta(j.description || '').reports.length > 0).length;
+  const reviewPayCount = payments.filter(p => p.status === 'awaiting_proof' || p.status === 'pending').length;
+  const newFbCount = feedback.filter(f => f.status !== 'done').length;
 
-  const openPayCount = payments.filter(o => o.status === 'awaiting_proof' || o.status === 'pending').length;
-  const newFbCount = feedback.filter(f => f.status === 'new').length;
   $('adminTabPending').textContent = `На проверке (${pending.length})`;
-  $('adminTabActive').textContent = `Действующие (${active.length})`;
-  $('adminTabPayments').textContent = `Оплаты (${openPayCount})`;
+  $('adminTabActive').textContent = `Действующие (${active.length})${reportedCount ? ` · ⚑ ${reportedCount}` : ''}`;
+  $('adminTabPayments').textContent = `Оплаты (${reviewPayCount})`;
   $('adminTabFeedback').textContent = `Обращения (${newFbCount})`;
 
-  const box = $('adminList');
+  const list = $('adminList');
+
   if(adminTab === 'payments'){
-    if(!payments.length){ box.innerHTML = '<div class="empty">Заказов на оплату пока нет.</div>'; return; }
-    const userIds = Array.from(new Set(payments.map(o => o.user_id).filter(Boolean)));
-    const { data: profilesData } = userIds.length ? await sb.from('profiles').select('id, name, phone, profile_code, telegram_chat_id').in('id', userIds) : { data: [] };
-    const pMap = new Map((profilesData || []).map(p => [p.id, p]));
-    const rows = await Promise.all(payments.map(async o => {
-      const p = pMap.get(o.user_id) || {}, parsed = parseProofValue(o.proof_note || o.reject_reason || '');
-      let receiptUrl = '';
-      if(parsed.path){ const { data: signed } = await sb.storage.from(RECEIPTS_BUCKET).createSignedUrl(parsed.path, 3600); receiptUrl = signed?.signedUrl || ''; }
-      return `<div class="admin-card"><div class="admin-user-head"><div><b>${esc(paymentSkuLabel(o.sku))}</b> · <b>${esc(o.amount_byn)} BYN</b> <span class="code-pill">${esc(String(o.id).slice(0,8))}</span></div><span class="badge ${o.status === 'paid' ? 'open' : o.status === 'rejected' ? 'rejected' : 'pending'}">${esc(PAYMENT_STATUS_RU[o.status] || o.status)}</span></div><div class="meta" style="margin-top:6px">Пользователь: <b>${esc(p.name || 'Без имени')}</b> ${p.profile_code ? `<span class="code-pill">${esc(p.profile_code)}</span>` : ''} · ${esc(p.phone || '')}</div>${parsed.note ? `<div class="admin-desc" style="margin-top:8px">Комментарий: ${esc(parsed.note)}</div>` : ''}${receiptUrl ? `<div style="margin-top:8px"><a href="${esc(receiptUrl)}" target="_blank" rel="noopener"><img src="${esc(receiptUrl)}" class="receipt-preview show" alt="Чек оплаты"></a></div>` : ''}<div class="admin-actions">${o.status !== 'paid' ? `<button class="btn-pill success" onclick="adminApproveOrder('${o.id}')">Подтвердить оплату</button><button class="btn-pill danger" onclick="adminRejectOrder('${o.id}')">Отклонить чек</button>` : '<span class="meta">Оплата подтверждена</span>'}</div></div>`;
-    }));
-    box.innerHTML = rows.join(''); return;
+    if(!payments.length){ list.innerHTML = '<div class="empty">Заказов на оплату пока нет.</div>'; return; }
+    const userIds = [...new Set(payments.map(p => p.user_id).filter(Boolean))];
+    const { data: profs } = await sb.from('profiles').select('id, name, phone, email, profile_code').in('id', userIds);
+    const pMap = new Map((profs || []).map(p => [p.id, p]));
+    list.innerHTML = payments.map(p => {
+      const pr = pMap.get(p.user_id) || {}, parsed = parseProofValue(p.reject_reason || p.proof_note || '');
+      return `<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><b>${esc(paymentSkuLabel(p.sku))} · ${esc(p.amount_byn)} BYN</b> <span class="code-pill">${esc(String(p.id).slice(0,8))}</span><div class="meta">Пользователь: <b>${esc(pr.name || pr.email || p.user_id)}</b> ${pr.profile_code ? `<span class="code-pill">${esc(pr.profile_code)}</span>` : ''} ${pr.phone ? `· ${esc(pr.phone)}` : ''}</div></div><span class="badge ${p.status}">${esc(PAYMENT_STATUS_RU[p.status] || p.status)}</span></div><div class="admin-desc" style="margin-top:10px">Комментарий/чек: <b>${esc(parsed.note)}</b>${parsed.path ? `<div style="margin-top:8px"><button type="button" class="btn-pill" onclick="viewReceiptProof('${p.id}',${jsAttr(parsed.path)})">Открыть скрин чека</button><div id="receiptBox-${p.id}" style="margin-top:8px"></div></div>` : ''}</div>${p.status !== 'paid' ? `<div class="admin-actions"><button type="button" class="btn-pill success" onclick="adminApprovePayment('${p.id}')">Подтвердить оплату</button><button type="button" class="btn-pill danger" onclick="adminRejectPayment('${p.id}')">Отклонить</button></div>` : ''}</div>`;
+    }).join('');
+    return;
   }
 
   if(adminTab === 'users'){
-    const { data: users } = await sb.from('profiles').select('id, name, phone, district, age, profile_code, is_admin, banned, is_banned, muted_until, telegram_chat_id').order('created_at', { ascending:false }).limit(60);
-    const list = users || [];
-    if(!list.length){ box.innerHTML = '<div class="empty">Пользователей пока нет.</div>'; return; }
-    box.innerHTML = list.map(u => {
+    const { data: users } = await sb.from('profiles').select('id, name, phone, email, district, role, age, teen_parent_consent, is_admin, muted_until, banned, is_banned, profile_code').order('created_at', { ascending:false }).limit(100);
+    const uids = (users || []).map(u => u.id);
+    const [wRes, eRes] = await Promise.all([
+      sb.from('points_wallets').select('user_id, balance').in('user_id', uids),
+      sb.from('user_entitlements').select('user_id, pro_until').in('user_id', uids)
+    ]);
+    const wMap = new Map((wRes.data || []).map(w => [w.user_id, Number(w.balance || 0)]));
+    const eMap = new Map((eRes.data || []).map(e => [e.user_id, e.pro_until]));
+    list.innerHTML = (users || []).map(u => {
+      const bal = wMap.get(u.id) || 0, proUntil = eMap.get(u.id), isPro = proUntil && new Date(proUntil) > new Date();
       const isMuted = u.muted_until && new Date(u.muted_until) > new Date(), isBanned = isProfileBanned(u);
-      return `<div class="admin-user-row"><div class="admin-user-head"><div><b>${esc(u.name || 'Без имени')}</b> <span class="code-pill">${esc(u.profile_code || 'ID')}</span> ${u.is_admin ? '<span class="badge open">Админ</span>' : ''} ${isBanned ? '<span class="badge rejected">Бан</span>' : ''} ${isMuted ? '<span class="badge pending">Мут</span>' : ''}<div class="meta">${esc(u.phone || '')} · ${esc(u.district || '')}${u.age ? ` · ${u.age} лет` : ''}</div></div><div class="myjob-actions"><button type="button" class="btn-pill success" onclick="adminGrantPoints('${u.id}',25)">+25 Б</button><button type="button" class="btn-pill" onclick="adminGrantPoints('${u.id}',-25)">-25 Б</button><button type="button" class="btn-pill primary" onclick="adminGrantPro('${u.id}',7)">+7д PRO</button><button type="button" class="btn-pill danger" onclick="adminCancelPro('${u.id}')">Снять PRO</button><button type="button" class="btn-pill" onclick="adminMuteUser('${u.id}',${isMuted ? 0 : 24})">${isMuted ? 'Снять мут' : 'Мут 24ч'}</button><button type="button" class="btn-pill danger" onclick="adminToggleBan('${u.id}',${!isBanned})">${isBanned ? 'Разбанить' : 'Забанить'}</button></div></div></div>`;
-    }).join(''); return;
+      return `<div class="admin-user-row"><div class="admin-user-head"><div><b>${esc(u.name || u.email || 'Пользователь')}</b> <span class="code-pill">${esc(u.profile_code || 'ID-0000')}</span> ${u.is_admin ? '<span class="badge open">АДМИН</span>' : ''} ${isPro ? '<span class="badge accepted">PRO</span>' : ''} ${isBanned ? '<span class="badge rejected">БАН</span>' : ''} ${isMuted ? '<span class="badge pending">МУТ</span>' : ''}<div class="meta">${esc(u.phone || '')} · ${esc(u.district || '')} · Баллов: <b>${bal} Б</b></div></div><div class="myjob-actions"><button type="button" class="btn-pill success" onclick="adminAdjustPoints('${u.id}',25)">+25 Б</button><button type="button" class="btn-pill" onclick="adminAdjustPoints('${u.id}',-25)">-25 Б</button><button type="button" class="btn-pill primary" onclick="adminGrantPro('${u.id}',30)">PRO 30д</button><button type="button" class="btn-pill" onclick="adminRevokePro('${u.id}')">Снять PRO</button><button type="button" class="btn-pill" onclick="adminToggleMute('${u.id}',${isMuted?'true':'false'})">${isMuted ? svgIcon('unmute') + ' Снять мут' : svgIcon('mute') + ' Мут 24ч'}</button><button type="button" class="btn-pill danger" onclick="adminToggleBan('${u.id}',${isBanned?'true':'false'})">${isBanned ? 'Разбанить' : svgIcon('ban') + ' Бан'}</button></div></div></div>`;
+    }).join('');
+    return;
   }
 
   if(adminTab === 'feedback'){
-    if(!feedback.length){ box.innerHTML = '<div class="empty">Обращений пока нет.</div>'; return; }
-    box.innerHTML = feedback.map(f => `<div class="admin-card"><div class="admin-user-head"><div><span class="badge ${f.status === 'new' ? 'pending' : 'open'}">${esc(FEEDBACK_TYPE_RU[f.kind] || f.kind)}</span> <b>${esc(f.title)}</b></div><span class="meta">${f.created_at ? new Date(f.created_at).toLocaleString('ru-RU') : ''}</span></div><div class="admin-desc" style="margin-top:8px">${esc(f.body)}</div><div class="admin-author"><span>Контакт: <b>${esc(f.contact || 'не указан')}</b></span>${f.status === 'new' ? `<button class="btn-pill success" onclick="adminResolveFeedback('${f.id}')">Отметить решённым</button>` : '<span class="badge open">Решено</span>'}</div></div>`).join(''); return;
+    if(!feedback.length){ list.innerHTML = '<div class="empty">Обращений от пользователей пока нет.</div>'; return; }
+    list.innerHTML = feedback.map(f => {
+      const dt = f.created_at ? new Date(f.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '';
+      return `<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap"><div><b>[${esc(FEEDBACK_TYPE_RU[f.kind] || f.kind)}] ${esc(f.title)}</b><div class="meta">${esc(dt)} ${f.contact ? `· Контакт: <b>${esc(f.contact)}</b>` : ''}</div></div><span class="badge ${f.status === 'done' ? 'done' : 'pending'}">${f.status === 'done' ? 'Закрыто' : 'Новое'}</span></div><div class="admin-desc" style="margin-top:10px">${esc(f.body)}</div><div class="admin-actions">${f.status !== 'done' ? `<button type="button" class="btn-pill success" onclick="adminCloseFeedback('${f.id}')">Отметить решённым</button>` : `<button type="button" class="btn-pill" onclick="adminReopenFeedback('${f.id}')">Открыть снова</button>`}</div></div>`;
+    }).join('');
+    return;
   }
 
-  const list = adminTab === 'pending' ? pending : active;
-  if(!list.length){ box.innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Заявок на проверке нет.' : 'Действующих заявок нет.'}</div>`; return; }
-  box.innerHTML = list.map(j => {
-    const meta = parseJobMeta(j.description || ''), age = ageLabel(j);
-    const reportsHtml = meta.reports.length ? `<div class="report-summary"><span>Жалоб: ${meta.reports.length}</span><button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Показать причины</button></div><div class="report-items" id="rep-${j.id}">${meta.reports.map(r => `<div class="report-row"><span><span class="report-who">${esc(r.name)}:</span> ${esc(r.text)}</span>${r.at ? `<span class="report-time">${esc(r.at)}</span>` : ''}</div>`).join('')}</div>` : '';
-    return `<div class="admin-card"><div class="admin-user-head"><div><b>${esc(j.title)}</b> <span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span> ${j.is_urgent ? '<span class="badge urgent">СРОЧНО</span>' : ''} ${meta.reports.length ? `<span class="badge reported">Жалоб: ${meta.reports.length}</span>` : ''}</div><span class="meta">${j.created_at ? new Date(j.created_at).toLocaleString('ru-RU') : ''}</span></div><div class="admin-grid"><div class="admin-kv"><span>Категория</span><b>${esc(j.category || '')}</b></div><div class="admin-kv"><span>Город / посёлок</span><b>${esc(j.district || '')}</b></div><div class="admin-kv"><span>Когда</span><b>${esc(j.when_text || '')}</b></div><div class="admin-kv"><span>Оплата</span><b>${esc(formatJobPayPlain(j, meta))}</b></div><div class="admin-kv"><span>Возраст</span><b>${esc(age || 'Не важно')}</b></div></div>${meta.cleanDesc ? `<div class="admin-desc">${esc(meta.cleanDesc)}</div>` : ''}${reportsHtml}${j.reject_reason ? `<div class="reject-reason">Причина отклонения: ${esc(j.reject_reason)}</div>` : ''}<div class="admin-author"><span>Автор: <b>${esc(j.profiles?.name || 'Без имени')}</b> · ${esc(meta.contact || j.profiles?.phone || '')}</span></div><div class="admin-actions">${j.status !== 'open' ? `<button class="btn-pill success" onclick="adminSetJob('${j.id}','open')">Одобрить</button>` : ''}${j.status !== 'rejected' ? `<button class="btn-pill danger" onclick="adminRejectJob('${j.id}')">Отклонить</button>` : ''}${meta.reports.length ? `<button class="btn-pill" onclick="adminClearReports('${j.id}')">Снять жалобы</button>` : ''}<button class="btn-pill danger" onclick='askDeleteJob("${j.id}",${jsAttr(j.title)})'>Удалить</button></div></div>`;
+  const rows = adminTab === 'pending' ? pending : active;
+  if(!rows.length){ list.innerHTML = `<div class="empty">${adminTab === 'pending' ? 'Нет заявок на проверке.' : 'Нет действующих заявок.'}</div>`; return; }
+
+  list.innerHTML = rows.map(j => {
+    const p = j.profiles || {}, meta = parseJobMeta(j.description || ''), age = ageLabel(j) || 'Не важно';
+    const hasReports = Boolean(j.reported) || meta.reports.length > 0, contact = meta.contact || (p.phone ? `Тел.: ${p.phone}` : 'Не указан');
+    const reportsHtml = meta.reports.length ? `<div class="report-summary"><span>⚑ Жалоб: ${meta.reports.length}</span><button type="button" class="report-toggle" onclick="toggleReports('${j.id}')">Показать причины</button></div><div class="report-items" id="rep-${j.id}">${meta.reports.map(r => `<div class="report-row"><span><span class="report-who">${esc(r.name)}:</span> ${esc(r.text)}</span><span class="report-time">${esc(r.at || '')}</span></div>`).join('')}</div>` : '';
+    return `<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap"><div><b>${esc(j.title)}</b> <span class="code-pill">${esc(p.profile_code || 'ID-0000')}</span><div class="meta">${esc(j.category)} · ${esc(j.district)} · ${esc(j.when_text)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">${j.is_urgent ? '<span class="badge urgent">СРОЧНО</span>' : ''}${hasReports ? '<span class="badge reported">ЖАЛОБА</span>' : ''}<span class="badge ${j.status}">${esc(JOB_STATUS_RU[j.status] || j.status)}</span></div></div>${reportsHtml}<div class="admin-grid"><div class="admin-kv"><span>Формат</span><b>${meta.kind === 'permanent' ? 'Постоянная работа' : 'Подработка'}</b></div><div class="admin-kv"><span>Оплата</span><b>${esc(formatJobPayPlain(j, meta))}</b></div><div class="admin-kv"><span>Возраст</span><b>${esc(age)}</b></div><div class="admin-kv"><span>14–17 лет</span><b>${jobAllowsTeens(j) ? 'Да' : 'Нет'}</b></div></div><div class="admin-desc">${esc(meta.cleanDesc || 'Описание не указано')}</div>${j.status === 'rejected' && j.reject_reason ? `<div class="reject-reason">Причина отклонения: ${esc(j.reject_reason)}</div>` : ''}<div class="admin-author"><span>Автор: <b>${esc(p.name || 'Без имени')}</b> · ${esc(contact)}</span></div><div class="admin-actions">${j.status === 'pending' ? `<button class="btn-pill success" onclick="adminApproveJob('${j.id}')">Одобрить</button><button class="btn-pill danger" onclick="adminRejectJob('${j.id}')">Отклонить</button>` : ''}${j.status !== 'open' ? `<button class="btn-pill success" onclick="adminSetJobStatus('${j.id}','open')">Вернуть в ленту</button>` : `<button class="btn-pill" onclick="adminSetJobStatus('${j.id}','done')">Завершить</button>`}${hasReports ? `<button class="btn-pill" onclick="adminClearReports('${j.id}')">Снять жалобу</button>` : ''}<button class="btn-pill danger" onclick='askDeleteJob("${j.id}",${jsAttr(j.title)})'>Удалить</button></div></div>`;
   }).join('');
 }
 
-window.adminApproveOrder = async function(orderId){
+window.viewReceiptProof = async function(orderId, path){
+  const box = $('receiptBox-' + orderId); if(!box) return;
+  box.innerHTML = '<span class="meta">Загрузка чека...</span>';
+  const { data, error } = await sb.storage.from(RECEIPTS_BUCKET).createSignedUrl(path, 300);
+  if(error || !data?.signedUrl){ box.innerHTML = `<span class="meta" style="color:#b42318">Не удалось открыть чек: ${esc(error?.message || 'ошибка')}</span>`; return; }
+  box.innerHTML = `<a href="${esc(data.signedUrl)}" target="_blank" rel="noopener"><img src="${esc(data.signedUrl)}" class="receipt-preview show" alt="Скриншот чека"></a>`;
+};
+
+window.adminApprovePayment = async function(orderId){
   const { error } = await sb.rpc('rpc_admin_approve_payment', { p_order_id: orderId });
   if(error){ showToast(error.message); return; }
   knownOrderStatusMap.set(orderId, 'paid');
-  showToast('Оплата подтверждена');
-  await refreshTelegramProfile();
-  await loadBillingData();
-  await renderAdmin();
+  showToast('Оплата подтверждена, PRO/баллы начислены'); await renderAdmin(); await loadBillingData();
 };
-window.adminRejectOrder = async function(orderId){ const reason = prompt('Причина отклонения чека:', 'Чек не читается или сумма не совпадает'); if(reason === null) return; const { error } = await sb.rpc('rpc_admin_reject_payment', { p_order_id: orderId, p_reason: reason.trim() || 'Отклонено' }); if(error){ showToast(error.message); return; } knownOrderStatusMap.set(orderId, 'rejected'); showToast('Чек отклонён'); await renderAdmin(); };
-window.adminGrantPoints = async function(uid, delta){ const { error } = await sb.rpc('rpc_admin_adjust_points', { p_user_id: uid, p_delta: delta, p_reason: 'admin_adjust' }); if(error){ showToast(error.message); return; } showToast('Баланс обновлён'); await renderAdmin(); };
-window.adminGrantPro = async function(uid, days){ const { error } = await sb.rpc('rpc_admin_grant_pro', { p_user_id: uid, p_days: days }); if(error){ showToast(error.message); return; } showToast(`PRO выдана на ${days} дн.`); await renderAdmin(); };
-window.adminCancelPro = async function(uid){ const { error } = await sb.rpc('rpc_admin_cancel_pro', { p_user_id: uid }); if(error){ showToast(error.message); return; } showToast('PRO снята'); await renderAdmin(); };
-window.adminMuteUser = async function(uid, hours){ const until = hours > 0 ? new Date(Date.now() + hours * 3600 * 1000).toISOString() : null; const { error } = await sb.from('profiles').update({ muted_until: until }).eq('id', uid); if(error){ showToast(error.message); return; } showToast(hours > 0 ? `Мут на ${hours}ч` : 'Мут снят'); await renderAdmin(); };
-window.adminToggleBan = async function(uid, banned){
-  const { error } = await sb.from('profiles').update({ banned, is_banned: banned }).eq('id', uid);
+window.adminRejectPayment = async function(orderId){
+  const reason = prompt('Причина отклонения оплаты:', 'Чек не подтверждён'); if(reason === null) return;
+  const { error } = await sb.rpc('rpc_admin_reject_payment', { p_order_id: orderId, p_reason: reason.trim() || 'Отклонено' });
   if(error){ showToast(error.message); return; }
-  showToast(banned ? 'Аккаунт заблокирован' : 'Блокировка снята');
-  await renderAdmin();
+  knownOrderStatusMap.set(orderId, 'rejected');
+  showToast('Оплата отклонена'); await renderAdmin();
 };
-window.adminResolveFeedback = async function(id){ const { error } = await sb.from('feedback').update({ status: 'resolved' }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Отмечено решённым'); await renderAdmin(); };
-window.adminSetJob = async function(id, status){ const { error } = await sb.from('jobs').update({ status, reject_reason: null }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Статус обновлён'); await loadJobs(); await renderAdmin(); };
-window.adminRejectJob = async function(id){ const reason = prompt('Причина отклонения:', 'Не прошло проверку'); if(reason === null) return; const { error } = await sb.from('jobs').update({ status:'rejected', reject_reason: reason.trim() || 'Отклонено' }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Заявка отклонена'); await loadJobs(); await renderAdmin(); };
-window.adminClearReports = async function(id){ const { data: job } = await sb.from('jobs').select('description').eq('id', id).single(); const cleanDesc = (job?.description || '').replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, ''); const { error } = await sb.from('jobs').update({ reported: false, description: cleanDesc }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Жалобы сняты'); await loadJobs(); await renderAdmin(); };
-
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
-$('btnInstallApp').onclick = async () => { if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; } $('modalInstall').classList.add('open'); };
-function consumeTgAutoLinkedToast(){
-  const autoLinkedId = sessionStorage.getItem('tgAutoLinked');
-  if (autoLinkedId && currentUser) {
-    sessionStorage.removeItem('tgAutoLinked');
-    showToast(
-      `Telegram привязан к уведомлениям. Если бот ещё не запускали — нажмите Start в @${TG_BOT_USERNAME}`
-    );
-  }
+window.adminAdjustPoints = async function(userId, delta){
+  const idem = `admin_pts_${userId}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`;
+  const { error } = await sb.rpc('rpc_admin_adjust_points', { p_user_id: userId, p_delta: delta, p_idem_key: idem });
+  if(error){ showToast(error.message); return; }
+  showToast(delta > 0 ? `Начислено +${delta} Б` : `Списано ${delta} Б`); await renderAdmin();
+};
+window.adminGrantPro = async function(userId, days){
+  const { error } = await sb.rpc('rpc_admin_grant_pro', { p_user_id: userId, p_days: days });
+  if(error){ showToast(error.message); return; }
+  showToast(`PRO выдана на ${days} дн.`); await renderAdmin();
+};
+window.adminRevokePro = async function(userId){
+  const { error } = await sb.rpc('rpc_admin_revoke_pro', { p_user_id: userId });
+  if(error){ showToast(error.message); return; }
+  showToast('PRO снята'); await renderAdmin();
+};
+window.adminToggleMute = async function(userId, currentlyMuted){
+  const until = currentlyMuted ? null : new Date(Date.now() + 24 * 3600 * 1000).toISOString();
+  const { error } = await sb.from('profiles').update({ muted_until: until }).eq('id', userId);
+  if(error){ showToast(error.message); return; }
+  showToast(currentlyMuted ? 'Мут снят' : 'Выдан мут на 24ч'); await renderAdmin();
+};
+window.adminToggleBan = async function(userId, currentlyBanned){
+  const nextVal = !currentlyBanned;
+  const { error } = await sb.from('profiles').update({ banned: nextVal, is_banned: nextVal }).eq('id', userId);
+  if(error){ showToast(error.message); return; }
+  showToast(nextVal ? 'Пользователь заблокирован' : 'Пользователь разблокирован'); await renderAdmin();
+};
+window.adminCloseFeedback = async function(id){ const { error } = await sb.from('feedback').update({ status:'done' }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Обращение закрыто'); await renderAdmin(); };
+window.adminReopenFeedback = async function(id){ const { error } = await sb.from('feedback').update({ status:'new' }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Обращение открыто'); await renderAdmin(); };
+async function adminApproveJob(id){ const { error } = await sb.from('jobs').update({ status:'open', reject_reason:null }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Заявка одобрена'); await renderAdmin(); await loadJobs(); }
+async function adminRejectJob(id){ const reason = prompt('Укажите причину отклонения:', 'Недостаточно деталей или некорректные контакты'); if(reason === null) return; const { error } = await sb.from('jobs').update({ status:'rejected', reject_reason:reason.trim() || 'Отклонено модератором' }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Заявка отклонена'); await renderAdmin(); await loadJobs(); }
+async function adminSetJobStatus(id, status){ const { error } = await sb.from('jobs').update({ status }).eq('id', id); if(error){ showToast(error.message); return; } showToast('Статус обновлён'); await renderAdmin(); await loadJobs(); }
+async function adminClearReports(id){
+  const { data: job } = await sb.from('jobs').select('description').eq('id', id).single();
+  const cleanDesc = (job?.description || '').replace(/\n?\[жалобы:.*\]/g, '').replace(/\n?\[жалоба:.*\]/g, '').trim();
+  const { error } = await sb.from('jobs').update({ reported:false, description:cleanDesc }).eq('id', id);
+  if(error){ showToast(error.message); return; } showToast('Жалоба снята'); await renderAdmin(); await loadJobs();
 }
 
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
+$('btnInstallApp').addEventListener('click', async () => { if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; } $('modalInstall').classList.add('open'); });
+
 sb.auth.onAuthStateChange(async (event) => {
-  if(event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED'){
+  if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
     await refreshUser();
-    consumeTgAutoLinkedToast();
+    if (event === 'SIGNED_IN') consumeTgAutoLinkedToast();
+  } else if (event === 'SIGNED_OUT') {
+    await refreshUser();
   }
 });
 
@@ -3684,15 +3820,13 @@ sb.auth.onAuthStateChange(async (event) => {
   initXmasTheme();
   registerPwa();
   observeReveals();
+  syncPayUI();
   await loadMaintenanceState();
   subscribeMaintenanceRealtime();
-  const loggedInByTg = await tryTelegramMiniAppAutoLogin();
-  if(!loggedInByTg || isRefreshingUser){
-    await refreshUser();
-  }
+  await tryTelegramMiniAppAutoLogin();
+  await refreshUser();
   consumeTgAutoLinkedToast();
   await loadJobs();
-  sb.channel('public-jobs').on('postgres_changes', { event:'*', schema:'public', table:'jobs' }, () => loadJobs()).subscribe();
 })();
 </script>
 </body>
