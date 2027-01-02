@@ -1613,18 +1613,19 @@ body.xmas-theme .xmas-footer-note{display:inline}
         </div>
 
         <div class="tg-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div>
-              <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
-              <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
-            </div>
-            <div class="field-hint" style="margin-top:4px">
-  При входе через Mini App Telegram привязывается автоматически. Если сообщения не приходят — откройте @stolbtsyworkbot и нажмите Start.
-</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">
-              <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
-              <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
-            </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div>
+          <b style="font-size:13px">Telegram-уведомления (@stolbtsyworkbot)</b>
+          <div class="field-hint" id="tgStatusText" style="margin-top:2px">Не привязан</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-pill primary" id="btnLinkTelegram">Привязать Telegram</button>
+          <button type="button" class="btn-pill" id="btnUnlinkTelegram" style="display:none" onclick="unlinkTelegram()">Отвязать Telegram</button>
+        </div>
+      </div>
+      <div class="field-hint" style="margin-top:0">
+        При входе через Mini App Telegram привязывается автоматически. Если сообщения не приходят — откройте @stolbtsyworkbot и нажмите Start.
+      </div>
           </div>
           <div class="tg-code-row" id="tgLinkRow" style="display:none">
             <span class="tg-code-pill" id="tgLinkCode"></span>
@@ -3662,8 +3663,22 @@ window.adminClearReports = async function(id){ const { data: job } = await sb.fr
 
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; if(!isStandaloneMode()) $('installBanner').style.display = 'flex'; });
 $('btnInstallApp').onclick = async () => { if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); const { outcome } = await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; if(outcome === 'accepted'){ $('installBanner').style.display = 'none'; $('pwaBanner').style.display = 'none'; } return; } $('modalInstall').classList.add('open'); };
+function consumeTgAutoLinkedToast(){
+  const autoLinkedId = sessionStorage.getItem('tgAutoLinked');
+  if (autoLinkedId && currentUser) {
+    sessionStorage.removeItem('tgAutoLinked');
+    showToast(
+      `Telegram привязан к уведомлениям. Если бот ещё не запускали — нажмите Start в @${TG_BOT_USERNAME}`
+    );
+  }
+}
 
-sb.auth.onAuthStateChange(async (event) => { if(event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') await refreshUser(); });
+sb.auth.onAuthStateChange(async (event) => {
+  if(event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED'){
+    await refreshUser();
+    consumeTgAutoLinkedToast();
+  }
+});
 
 (async function init(){
   initXmasTheme();
@@ -3671,15 +3686,11 @@ sb.auth.onAuthStateChange(async (event) => { if(event === 'SIGNED_IN' || event =
   observeReveals();
   await loadMaintenanceState();
   subscribeMaintenanceRealtime();
-  await tryTelegramMiniAppAutoLogin();
-  await refreshUser();
-    const autoLinkedId = sessionStorage.getItem('tgAutoLinked');
-  if (autoLinkedId) {
-    sessionStorage.removeItem('tgAutoLinked');
-    showToast(
-      `Telegram привязан к уведомлениям. Если бот ещё не запускали — нажмите Start в @${TG_BOT_USERNAME}`
-    );
+  const loggedInByTg = await tryTelegramMiniAppAutoLogin();
+  if(!loggedInByTg || isRefreshingUser){
+    await refreshUser();
   }
+  consumeTgAutoLinkedToast();
   await loadJobs();
   sb.channel('public-jobs').on('postgres_changes', { event:'*', schema:'public', table:'jobs' }, () => loadJobs()).subscribe();
 })();
