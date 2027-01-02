@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Unbounded:wght@400;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
   --bg:#F7F6F3;--bg-2:#EFEDE8;--surface:#FFFFFF;--surface-2:#FAF9F6;
@@ -3014,7 +3015,58 @@ async function loginWithApple(){
   const { error } = await sb.auth.signInWithOAuth({ provider:'apple', options:{ redirectTo: window.location.origin } });
   if(error) showToast(error.message || 'Вход через Apple ID не настроен в Supabase');
 }
-async function loginWithTelegram(){ const { error } = await sb.auth.signInWithOAuth({ provider:'custom:telegram', options:{ redirectTo: window.location.origin } }); if(error) showToast(error.message); }
+async function tryTelegramMiniAppAutoLogin() {
+  const tg = window.Telegram?.WebApp;
+  const initData = tg?.initData;
+
+  if (!initData) return false;
+
+  tg.ready();
+  tg.expand();
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) return true;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/tg-webapp-auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData }),
+    });
+    const data = await res.json();
+    if (!data?.ok || !data?.token_hash) return false;
+
+    const { error } = await sb.auth.verifyOtp({
+      token_hash: data.token_hash,
+      type: 'magiclink',
+    });
+    if (error) {
+      console.error('TG auto-login verifyOtp error:', error);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error('TG auto-login error:', e);
+    return false;
+  }
+}
+
+async function loginWithTelegram(){
+  if (window.Telegram?.WebApp?.initData) {
+    const ok = await tryTelegramMiniAppAutoLogin();
+    if (ok) {
+      await refreshUser();
+      closeModal('auth');
+      showToast('Вы вошли через Telegram');
+      return;
+    }
+  }
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'custom:telegram',
+    options: { redirectTo: window.location.origin },
+  });
+  if (error) showToast(error.message);
+}
 async function loginWithGoogle(){ const { error } = await sb.auth.signInWithOAuth({ provider:'google', options:{ redirectTo: window.location.origin } }); if(error) showToast(error.message); }
 
 $('btnLogin').onclick = () => openAuth();
